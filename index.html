@@ -3393,6 +3393,31 @@ function fileToDataURL(file){
   });
 }
 
+// A Patient Contact / Training Record photo, shrunk to 2400 px on its long side (a high-quality JPEG, about 1 MB
+// instead of a phone's 4–5 MB; still easy to read). PDFs, and photos already that small, stay as they are.
+const PHOTO_MAX_PX = 2400;
+async function photoToDataURL_(file){
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '')) return { dataUrl: await fileToDataURL(file), mime: file.type };
+  try{
+    let img;
+    try{ img = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch(e){
+      img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = URL.createObjectURL(file); });
+    }
+    const w = img.width, h = img.height, scale = Math.min(1, PHOTO_MAX_PX / Math.max(w, h));
+    if(scale === 1 && file.size < 1.5 * 1024 * 1024) return { dataUrl: await fileToDataURL(file), mime: file.type };
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); // (a see-through PNG gets a white page)
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return { dataUrl: canvas.toDataURL('image/jpeg', 0.85), mime: 'image/jpeg' };
+  }catch(err){
+    console.error("photoToDataURL_ error:", err);
+    return { dataUrl: await fileToDataURL(file), mime: file.type };
+  }
+}
+
 /* ---------------------------------------------------------
    SUBMIT HANDLERS
    --------------------------------------------------------- */
@@ -3617,8 +3642,19 @@ function pcAddToggleCollapse(){
 // EDITED (not deleted) so the backend force-overwrites that one specific
 // file even if a same-named one already exists — otherwise an edit to an
 // already-saved contact would get silently skipped as "already saved".
+// What gets sent (Dec 2026): the list of contacts without their pictures, plus only the pictures that changed — the
+// contact just added or edited (and any an earlier save couldn't send), and the Clinical Training Record only when it
+// changed. Sending every photo on every save went over Google's 50 MB limit around the 8th contact.
+// c.pending / trPending: changed here, not confirmed saved in their Drive folder yet.
+let trPending = false;
+const pcMeta_ = c => c ? { index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 } : null;
+const pcFull_ = c => ({ index: c.index, fileBase64: c.fileBase64, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 });
+function pcUploads_(){
+  return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
+}
 async function pcSyncDraft(forceContactIndex){
   try{
+    const uploads = pcUploads_(), sentIdx = uploads.contacts.map(c => c.index), sentTr = !!uploads.trainingRecord;
     const res = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify({
@@ -3627,12 +3663,15 @@ async function pcSyncDraft(forceContactIndex){
         fullName: pcName,
         email: pcEmail,
         adminPassword: pcAdminPassword,
-        draft: { contacts: pcContacts, trainingRecord: trRecord, locked: pcLocked },
-        forceContactIndex: forceContactIndex || null
+        draft: { contacts: pcContacts.map(pcMeta_), trainingRecord: pcMeta_(trRecord), locked: pcLocked },
+        forceContactIndex: forceContactIndex || null,
+        uploads: uploads
       })
     });
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message);
+    pcContacts.forEach(c => { if(sentIdx.includes(c.index)) c.pending = false; });
+    if(sentTr) trPending = false;
     document.getElementById('pc-sync-status').textContent = "Synced ✓";
   }catch(err){
     console.error("pcSyncDraft error:", err);
@@ -3765,10 +3804,25 @@ function pcRenderContactsList(){
   `).join('');
 }
 
-function pcDownloadContact(index){
+async function pcDownloadContact(index){
   const c = pcContacts.find(x => x.index === index);
   if(!c) return;
-  downloadDataUrl_(c.fileBase64, "Patient Contact " + c.index + extFromMime_(c.fileMimeType));
+  const file = c.fileBase64 ? { dataUrl: c.fileBase64, mime: c.fileMimeType } : await pcFetchFile_(c.index);
+  if(file) downloadDataUrl_(file.dataUrl, "Patient Contact " + c.index + extFromMime_(file.mime));
+}
+// A saved contact (number) or the Training Record ("tr") from their Drive folder: the draft no longer keeps the
+// pictures, so Download reads it back from the server.
+async function pcFetchFile_(which){
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + "?action=contactFile&which=" + encodeURIComponent(which) + "&cohort=" + encodeURIComponent(pcCohort) + "&fullName=" + encodeURIComponent(pcName) + "&email=" + encodeURIComponent(pcEmail) + "&adminPassword=" + encodeURIComponent(pcAdminPassword));
+    const data = await res.json();
+    if(data.status === "error") throw new Error(data.message);
+    return { dataUrl: "data:" + data.mimeType + ";base64," + data.base64, mime: data.mimeType };
+  }catch(err){
+    console.error("pcFetchFile_ error:", err);
+    alert("Couldn't download that right now — please try again in a moment.");
+    return null;
+  }
 }
 
 function pcEditContact(index){
@@ -4002,6 +4056,7 @@ async function trAutosaveNow_(){
     method: 'Filled on Form',
     inkBase64: trInkCanvas.toDataURL('image/png')
   };
+  trPending = true;
   await pcSyncDraft();
   pcRenderProgress();
   document.getElementById('tr-saved-note').style.display = 'block';
@@ -4014,12 +4069,14 @@ async function trAutosaveNow_(){
 document.getElementById('tr-photo-upload').addEventListener('change', async function(){
   const file = this.files[0];
   if(!file) return;
+  const photo = await photoToDataURL_(file);
   trRecord = {
-    fileBase64: await fileToDataURL(file),
-    fileMimeType: file.type,
+    fileBase64: photo.dataUrl,
+    fileMimeType: photo.mime,
     method: 'Uploaded Photo',
     inkBase64: undefined
   };
+  trPending = true;
   await pcSyncDraft();
   pcRenderProgress();
   document.getElementById('tr-saved-note').style.display = 'block';
@@ -4100,8 +4157,9 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
       setStatus(status, false, "Please choose a photo to upload.");
       return;
     }
-    fileBase64 = await fileToDataURL(file);
-    fileMimeType = file.type;
+    const photo = await photoToDataURL_(file);
+    fileBase64 = photo.dataUrl;
+    fileMimeType = photo.mime;
     methodLabel = 'Uploaded Photo';
   }
 
@@ -4110,12 +4168,12 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
     const existing = pcContacts.find(c => c.index === pcEditingIndex);
     if(existing){
       existing.fileBase64 = fileBase64; existing.fileMimeType = fileMimeType; existing.method = methodLabel;
-      existing.inkBase64 = inkBase64;
+      existing.inkBase64 = inkBase64; existing.pending = true;
     }
     savedIndex = pcEditingIndex;
   }else{
     const nextIndex = pcContacts.length ? Math.max(...pcContacts.map(c => c.index)) + 1 : 1;
-    pcContacts.push({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64 });
+    pcContacts.push({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true });
     savedIndex = nextIndex;
   }
   // Pass the just-changed index so the backend force-overwrites that one
@@ -4156,9 +4214,10 @@ function downloadDataUrl_(dataUrl, filename){
 // they've saved one, their in-progress writing if they haven't saved yet,
 // or a blank copy of the form if they haven't started at all — so they can
 // switch to finishing it on paper any time.
-function trDownload(){
+async function trDownload(){
   if(trRecord){
-    downloadDataUrl_(trRecord.fileBase64, "Clinical Training Record" + extFromMime_(trRecord.fileMimeType));
+    const file = trRecord.fileBase64 ? { dataUrl: trRecord.fileBase64, mime: trRecord.fileMimeType } : await pcFetchFile_('tr');
+    if(file) downloadDataUrl_(file.dataUrl, "Clinical Training Record" + extFromMime_(file.mime));
   }else if(trMethod === 'form' && trInk.hasContent()){
     downloadDataUrl_(flattenCanvases_(trPdfCanvas, trInkCanvas), "Clinical Training Record (in progress).png");
   }else{
@@ -4191,12 +4250,14 @@ async function trSave(){
       setStatus(status, false, "Please choose a photo to upload.");
       return;
     }
-    fileBase64 = await fileToDataURL(file);
-    fileMimeType = file.type;
+    const photo = await photoToDataURL_(file);
+    fileBase64 = photo.dataUrl;
+    fileMimeType = photo.mime;
     methodLabel = 'Uploaded Photo';
   }
 
   trRecord = { fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64 };
+  trPending = true;
   pcSyncDraft();
   pcRenderProgress();
   document.getElementById('tr-saved-note').style.display = 'block';
@@ -4241,13 +4302,15 @@ async function pcConfirmSubmit(){
         fullName: pcName,
         email: pcEmail,
         adminPassword: pcAdminPassword,
-        contacts: pcContacts,
-        trainingRecord: trRecord
+        contacts: pcContacts.map(pcMeta_),
+        trainingRecord: pcMeta_(trRecord),
+        uploads: pcUploads_()
       })
     });
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
     pcLocked = true;
+    pcContacts.forEach(c => { c.pending = false; }); trPending = false;
     // Collapse back to the summary view — an explicit reopen is required
     // again to keep editing/resubmitting, so it's always clear when
     // they're actively making a change vs. just done.
