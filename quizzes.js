@@ -100,13 +100,15 @@ function qzPaint(){
 function qzQuizRow_(key){
   const q = QZ && QZ.quizzes && QZ.quizzes[key];
   if(!q) return QZ ? '' : '<div class="qz-row qz-wait">Loading quiz…</div>';
-  const took = q.best != null, pass = q.passMark ? (took && q.best >= q.passMark) : null;
-  const score = took ? `<span class="qz-score ${pass === false ? 'low' : pass ? 'ok' : ''}">Best ${qzPct(q.best)}</span><span class="qz-sub">${q.tries} ${q.tries === 1 ? 'try' : 'tries'}</span>`
-    : `<span class="qz-sub">Not taken yet</span>`;
+  const took = q.best != null, pass = q.passMark ? (took && q.best >= q.passMark) : null, missed = !took && q.closed;
+  // The grade (their best try) big on the right, by the button: green / amber (80%, or the quiz's own pass mark), rose when missed.
+  const tone = missed ? 'miss' : !took ? '' : (q.passMark ? pass : q.best >= 80) ? 'ok' : 'low';
+  const grade = took || missed ? `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${took ? qzPct(q.best) : '0%'}</b>${missed ? '<span class="qz-grade-l qz-grade-x">missed</span>' : ''}</span>` : '';
+  const tries = took ? `<span class="qz-sub">${q.tries} ${q.tries === 1 ? 'try' : 'tries'}</span>` : `<span class="qz-sub">Not taken yet</span>`;
   const tag = q.passMark ? (pass ? '<span class="qz-tag ok">✓ Passed</span>' : `<span class="qz-tag">${q.passMark}% to pass</span>`) : '';
   const btn = q.closed || !qzCanTake() ? '' : `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">${took ? 'Retake' : 'Start quiz'}</button>`;
   return `<div class="qz-row ${took ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">📝</span>
-    <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${score}${q.closed ? `<span class="qz-sub">Closed${took ? '' : ' · counts as 0'}</span>` : q.dueText ? qzDue_(q) : ''}</span></span>${btn}</div>`;
+    <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${tries}${q.closed ? '<span class="qz-sub">Closed</span>' : q.dueText ? qzDue_(q) : ''}</span></span>${grade}${btn}</div>`;
 }
 
 const qzDue_ = x => `<span class="qz-due">${x.extended ? 'Extended to' : 'Due'} ${qzEsc(x.dueText)}</span>`;

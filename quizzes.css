@@ -16,6 +16,13 @@
 .qz-tag{ font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:20px;
   background:var(--cream-deep); color:#9a8a5e; }
 .qz-tag.ok{ background:#e6f4ea; color:#1e7e34; }
+.qz-grade{ flex:none; display:flex; flex-direction:column; align-items:center; min-width:56px; line-height:1; color:var(--navy); }
+.qz-grade b{ font-size:22px; font-weight:800; }
+.qz-grade-l{ font-size:9.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#5a6b76; margin-bottom:3px; }
+.qz-grade .qz-grade-x{ margin:3px 0 0; }
+.qz-grade.ok b{ color:#1e7e34; }
+.qz-grade.low b{ color:#a34e14; }
+.qz-grade.miss b, .qz-grade.miss .qz-grade-x{ color:#b42318; }
 .qz-btn{ flex:none; background:var(--orange); color:#fff; border:0; border-radius:8px; padding:9px 16px; font:700 13px 'Manrope',sans-serif; cursor:pointer; }
 .qz-btn:hover{ background:var(--deep-orange, #F47324); }
 .qz-row.taken .qz-btn{ background:var(--navy); }
@@ -26,8 +33,10 @@
 .module-exam-reminder.qz-holder .qz-final{ margin-top:10px; padding:10px 14px; background:#fdf1e7; color:#a34e14; border-left:3px solid var(--orange);
   border-radius:6px; font-size:13px; font-weight:700; text-align:center; }
 @media(max-width:640px){
-  .qz-row{ flex-wrap:wrap; }
-  .qz-btn{ width:100%; }
+  .qz-row{ gap:10px; padding:10px 12px; }
+  .qz-grade{ min-width:44px; }
+  .qz-grade b{ font-size:18px; }
+  .qz-btn{ padding:8px 12px; }
 }
 
 /* Grades card (top of Assignments) */
