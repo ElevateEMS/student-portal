@@ -1267,7 +1267,7 @@
 <link rel="stylesheet" href="quizzes.css?v=2">
 <script src="exam-player.js?v=1"></script>
 <script src="practice.js?v=1"></script>
-<script src="quizzes.js?v=4"></script>
+<script src="quizzes.js?v=5"></script>
 </head>
 <body>
 
@@ -4643,7 +4643,7 @@ let siteLoginGeneration = 0;
 // Signed in on this device for 30 days: the script's session token + their email. Every request the script gets
 // re-checks their roster status, so a Paused/Blocked student is stopped on their next click, not 30 days later.
 const SITE_SESSION_DAYS = 30;
-let siteLoginToken = "", siteCohortName = "", siteAccess = "full";
+let siteLoginToken = "", siteCohortName = "", siteAccess = "full", siteQzPass = ""; // (siteQzPass: the quiz pass, see quizzes.js)
 function siteSaveLogin(){
   try{ localStorage.setItem(SITE_LOGIN_KEY, JSON.stringify({ token: siteLoginToken, email: siteEmail, until: Date.now() + SITE_SESSION_DAYS * 864e5 })); }
   catch(err){ console.error("siteSaveLogin error:", err); }
@@ -4675,11 +4675,12 @@ async function sitePost_(body){
   if(data.status === "error") throw new Error(data.message || "error");
   return data;
 }
-// What the script answers once they're in: { token, email, fullName, cohort, cohortName, access }.
+// What the script answers once they're in: { token, email, fullName, cohort, cohortName, access, qzPass }.
 // access: 'full' | 'limited' (Limited / Paused: Assignments only) | 'resources' (Former, within 6 months of Academy Week) | 'blocked'
 function siteApplySession_(d){
   siteLoginToken = d.token || ""; siteEmail = d.email || siteEmail; siteName = d.fullName || "";
   siteCohort = d.cohort || ""; siteCohortName = d.cohortName || d.cohort || ""; siteAccess = d.access || "full";
+  siteQzPass = d.qzPass || "";
   siteAdminPassword = "";
 }
 
@@ -4814,7 +4815,7 @@ function forceReturnToLogin(){
   if(siteLoginToken) sitePost_({ type: "endSession", token: siteLoginToken }).catch(() => {}); // (the script forgets this device)
   siteClearLogin();
   siteCohort = ""; siteName = ""; siteEmail = ""; siteAdminPassword = "";
-  siteLoginToken = ""; siteCohortName = ""; siteAccess = "full";
+  siteLoginToken = ""; siteCohortName = ""; siteAccess = "full"; siteQzPass = "";
   document.getElementById('site-login-email').value = '';
   document.getElementById('site-login-code').value = '';
   siteShowStage_('email');

@@ -10,8 +10,11 @@
      Assignments    → Grades card at the top (#qzGradesCard, "View all grades" pop-up)
                     → Clinical Readiness Quiz card (data-type="quiz", data-qz-card="ride")
 
-   Server (POST, same token/email/cohort as every other request; Cloud Functions later):
-     quizStatus → { quizzes: { key: { title, best, tries, passMark, dueText, closed, extended, intro, count } },
+   Server: the Cloud Function (QZ_FN_URL; "Elevate EMS Admin/Cloud Functions/functions/index.js"), POST { pass, type, … }.
+   pass = the quiz pass the Student Hub script gives at sign-in (siteQzPass; only classes that get quizzes have one: no
+   pass = no quizzes). A pass lasts 12 hours: when the function says "pass", the page asks the script for a fresh one
+   (resumeSession) and tries once more.
+     quizStatus → { quizzes: { key: { title, best, tries, passMark, dueText, closed, extended, intro, count } }, practice,
                     exams: { "1": { title, count, minutes, state: notOpen|open|done|retake|closed, opensText, dueText,
                                     extended, score, tries, retake: none|unlocked|used, intro } },
                     weights: { quizzes: 20, exams: 50, final: 30 } }
@@ -30,7 +33,14 @@
    Exam activity (events): leaving the exam screen and coming back, sent with the answers at Submit.
    ========================================================= */
 let QZ = null; // the last quizStatus answer
+const QZ_FN_URL = 'https://us-central1-academy-week-5k7tx.cloudfunctions.net/portal';
 const QZ_ERRORS = {
+  off: 'Quizzes aren’t open in the portal yet.',
+  missing: 'That quiz isn’t available.',
+  expired: 'That try has expired. Please start the quiz again.',
+  alreadySubmitted: 'That try was already turned in.',
+  notYet: 'That isn’t open yet.',
+  pass: 'Please sign in again.',
   closed: 'This one is closed: its deadline has passed.',
   notOpen: 'This exam isn’t open yet.',
   openElsewhere: 'This exam is already open on another device. You can only take it on one device. If that wasn’t you, or your other device is stuck, contact Elevate EMS staff.',
@@ -39,10 +49,18 @@ const QZ_ERRORS = {
 };
 const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-async function qzPost_(body){
-  const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(Object.assign({
-    token: siteLoginToken, email: siteEmail, cohort: siteCohort, adminPassword: siteAdminPassword }, body)) });
+async function qzPost_(body, again){
+  if(!siteQzPass){
+    if(body.type === 'quizStatus') return { off: true, quizzes: {}, exams: {} }; // (a class without quizzes, or staff preview)
+    throw new Error(QZ_ERRORS.off);
+  }
+  const res = await fetch(QZ_FN_URL, { method: 'POST', body: JSON.stringify(Object.assign({ pass: siteQzPass }, body)) });
   const data = await res.json();
+  if(data.status === 'error' && data.message === 'pass' && !again && siteLoginToken){
+    // The quiz pass ran out (12 hours): a fresh one from the script, then once more.
+    siteApplySession_(await sitePost_({ type: 'resumeSession', token: siteLoginToken, email: siteEmail }));
+    return qzPost_(body, true);
+  }
   if(data.status === 'error') throw new Error(QZ_ERRORS[data.message] || data.message || 'Something went wrong. Please try again.');
   return data;
 }
@@ -70,6 +88,8 @@ function qzPaint(){
   const off = !QZ || !!QZ.off || !!QZ.failed; // (they start hidden in the page; shown only once quizzes are on)
   [document.getElementById('qzGradesCard'), document.querySelector('[data-qz-card="ride"]'), document.getElementById('practiceCard')]
     .forEach(el => { if(el) el.style.display = off ? 'none' : ''; });
+  const prac = document.getElementById('practiceCard'); // (NREMT Practice: once the server says it's ready)
+  if(prac && !off && QZ.practice === false) prac.style.display = 'none';
   if(off){ document.querySelectorAll('[data-qz],[data-qz-exam]').forEach(el => { el.innerHTML = ''; }); return; }
   document.querySelectorAll('[data-qz]').forEach(el => { el.innerHTML = qzQuizRow_(el.dataset.qz); });
   document.querySelectorAll('[data-qz-exam]').forEach(el => { el.innerHTML = qzExamRow_(el.dataset.qzExam); });
@@ -131,7 +151,7 @@ function qzPaintGrades_(){
       <div><div class="qzg-label">Coursework so far</div>
         <div class="qz-sub">${g.pct == null ? 'Shows up after your first quiz or exam.' : 'Based on what you’ve taken so far. Missed work counts as 0.'}</div>
         ${g.missed ? `<div class="qz-sub qzg-missed">${g.missed} missed (closed, never taken)</div>` : ''}</div></div>
-    <div class="qzg-counts"><span><b>${g.quizzes}</b> of ${g.quizTotal} quizzes</span><span><b>${g.exams}</b> of ${g.examTotal} exams</span>
+    <div class="qzg-counts"><span><b>${g.quizzes}</b> of ${g.quizTotal} quizzes</span>${g.examTotal ? `<span><b>${g.exams}</b> of ${g.examTotal} exams</span>` : ''}
       ${other.map(q => `<span>${qzEsc(q.title.replace(/ Quiz$/, ''))} ${q.passMark && q.best != null && q.best >= q.passMark ? '<b class="ok">✓</b>' : '<span class="qz-sub">not passed yet</span>'}</span>`).join('')}</div>
     <div class="qzg-weights">Quizzes ${g.w.quizzes}% · Module exams ${g.w.exams}% · Final exam ${g.w.final}% (at Academy Week)</div>
     <button type="button" class="ai-btn" onclick="qzOpenGrades()">View all grades</button>`;
