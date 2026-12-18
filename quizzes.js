@@ -104,7 +104,7 @@ function qzQuizRow_(key){
   // The grade (their best try) big on the right, by the button: green / amber (80%, or the quiz's own pass mark), rose when missed.
   const tone = missed ? 'miss' : !took ? '' : (q.passMark ? pass : q.best >= 80) ? 'ok' : 'low';
   const grade = took || missed ? `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${took ? qzPct(q.best) : '0%'}</b>${missed ? '<span class="qz-grade-l qz-grade-x">missed</span>' : ''}</span>` : '';
-  const tries = took ? `<span class="qz-sub">${q.tries} ${q.tries === 1 ? 'try' : 'tries'}</span>` : `<span class="qz-sub">Not taken yet</span>`;
+  const tries = took ? `<span class="qz-sub">${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}</span>` : `<span class="qz-sub">Not taken yet</span>`;
   const tag = q.passMark ? (pass ? '<span class="qz-tag ok">✓ Passed</span>' : `<span class="qz-tag">${q.passMark}% to pass</span>`) : '';
   const btn = q.closed || !qzCanTake() ? '' : `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">${took ? 'Retake' : 'Start quiz'}</button>`;
   return `<div class="qz-row ${took ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">📝</span>
@@ -162,7 +162,7 @@ function qzOpenGrades(){
   if(!QZ) return;
   const mods = (typeof modules !== 'undefined' ? modules : []);
   const cell = q => q.best == null ? (q.closed ? '<b class="qzg-zero">0%</b> <span class="qz-sub">missed</span>' : `<span class="qz-sub">${q.dueText ? (q.extended ? 'extended to ' : 'due ') + qzEsc(q.dueText) : '–'}</span>`)
-    : `<b>${qzPct(q.best)}</b> <span class="qz-sub">${q.tries} ${q.tries === 1 ? 'try' : 'tries'}</span>`;
+    : `<b>${qzPct(q.best)}</b> <span class="qz-sub">${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}</span>`;
   const examCell = e => e.score != null ? `<b>${qzPct(e.score)}</b>${e.retake === 'used' ? ' <span class="qz-sub">retake taken</span>' : e.state === 'retake' ? ' <span class="qz-sub">retake unlocked</span>' : ''}`
     : e.state === 'closed' ? '<b class="qzg-zero">0%</b> <span class="qz-sub">missed</span>'
     : `<span class="qz-sub">${e.state === 'notOpen' ? 'Opens ' + qzEsc(e.opensText) : (e.extended ? 'Extended to ' : 'Due ') + qzEsc(e.dueText)}</span>`;
@@ -202,7 +202,7 @@ function qzPaintRide_(){
   if(passed && !wasDone) setAssignmentCollapsed_(card, true); else if(!passed) setAssignmentCollapsed_(card, false);
   card.querySelector('.ai-due').textContent = passed || !q.dueText ? '' : q.closed ? 'Closed: ask your instructor if you still need to take it' : (q.extended ? 'Extended to ' : 'Due ') + q.dueText;
   card.querySelector('[data-qz-ride-line]').innerHTML = q.best != null
-    ? `Best score: <b>${qzPct(q.best)}</b> · ${q.tries} ${q.tries === 1 ? 'try' : 'tries'} · ${q.passMark}% to pass` : `${q.passMark}% to pass. You can retake it as many times as you need.`;
+    ? `Grade: <b>${qzPct(q.best)}</b> · ${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'} · ${q.passMark}% to pass` : `${q.passMark}% to pass. You can retake it as many times as you need.`;
   const btn = card.querySelector('[data-qz-ride-btn]');
   btn.style.display = q.closed || passed ? 'none' : ''; // (pass / fail: once passed, nothing more to do)
   btn.disabled = !qzCanTake();
