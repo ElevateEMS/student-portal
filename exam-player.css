@@ -431,3 +431,6 @@ body.pr-open { overflow: hidden; }
 }
 /* The hidden trap choice on module exams (see exam-player.js): off screen, never seen, never tabbed to. */
 .xp-choice.xp-dc{ position:absolute !important; left:-10000px !important; top:auto !important; width:1px !important; height:1px !important; overflow:hidden !important; }
+/* The portal's own page footer style (index.html footer { max-width; margin: auto }) also hit this bar, which squeezed it
+   to the middle on phones and hid most of SUBMIT. Full width, like it's meant to be. */
+.xp-root footer.xp-foot{ max-width:none; margin:0; text-align:left; font-size:inherit; color:inherit; }
