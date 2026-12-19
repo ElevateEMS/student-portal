@@ -5,9 +5,9 @@
   --hm-ok:#1e7e34; --hm-ok-bg:#e6f4ea; --hm-low:#a34e14; --hm-burnt:#c2611a; }
 
 /* ---------- Progress card ---------- */
-.hm-progress{ width:calc(100% - 48px); max-width:992px; margin:24px auto 0; display:flex; flex-wrap:wrap; background:var(--hm-peach); border:1px solid var(--hm-peach-line);
+.hm-progress{ width:calc(100% - 48px); max-width:992px; margin:24px auto 0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); background:var(--hm-peach); border:1px solid var(--hm-peach-line);
   border-radius:14px; overflow:hidden; }
-.hm-stat{ flex:1 1 200px; min-width:0; padding:16px 22px; display:flex; flex-direction:column; justify-content:center; gap:7px; border-left:1px solid var(--hm-peach-line); }
+.hm-stat{ min-width:0; padding:16px 22px; display:flex; flex-direction:column; justify-content:center; gap:7px; border-left:1px solid var(--hm-peach-line); }
 .hm-stat:first-child{ border-left:0; }
 .hm-stat-l{ font-size:12.5px; font-weight:700; color:var(--hm-muted); }
 .hm-stat-v{ font-size:14px; color:var(--hm-muted); }
@@ -18,7 +18,7 @@
 .hm-bar.navy i{ background:var(--navy); }
 
 /* ---------- Tiles ---------- */
-.hm-tiles{ width:calc(100% - 48px); max-width:992px; margin:18px auto 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+.hm-tiles{ width:calc(100% - 48px); max-width:992px; margin:18px auto 0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; }
 .hm-tile{ display:flex; align-items:center; gap:14px; padding:15px 18px; background:var(--white); border:1px solid var(--line); border-radius:14px;
   text-decoration:none; color:var(--navy); font-family:'Manrope',sans-serif; text-align:left; cursor:pointer; width:100%; transition:border-color .15s, box-shadow .15s; }
 .hm-tile:hover{ border-color:var(--orange); box-shadow:var(--shadow); }
@@ -30,11 +30,12 @@
 .hm-tile-t b{ display:block; font-size:15.5px; font-weight:800; }
 .hm-tile-t span{ display:block; font-size:12.5px; color:var(--hm-muted); margin-top:2px; }
 .hm-tile-go{ flex:none; width:18px; height:18px; fill:none; stroke:var(--hm-burnt); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.hm-tile-t .hm-soon{ display:inline-block; vertical-align:2px; margin:0 0 0 6px; }
 .hm-soon{ flex:none; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#9a8a5e; background:var(--cream-deep);
   border-radius:20px; padding:3px 9px; }
 
 /* ---------- Modules ---------- */
-.hm-mods{ display:flex; flex-direction:column; gap:14px; }
+.hm-mods{ display:flex; flex-direction:column; gap:14px; container-type:inline-size; }
 .hm-mod{ background:var(--white); border:1px solid var(--line); border-radius:14px; overflow:visible; }
 .hm-mod-head{ border-radius:13px 13px 0 0; }
 .hm-mod:not(.open) .hm-mod-head{ border-radius:13px; }
@@ -161,22 +162,35 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px){
-  .hm-row{ grid-template-columns:minmax(0, 1fr) auto; padding:12px 16px; }
-  .hm-links{ grid-column:1 / -1; grid-row:2; justify-content:flex-start; flex-wrap:wrap; margin-left:52px; }
-  .hm-quiz{ min-width:0; }
   .hm-mod-head{ padding:12px 16px; gap:12px; flex-wrap:wrap; }
   .hm-num{ width:44px; font-size:32px; padding-right:10px; }
   .hm-mod-sum{ min-width:0; order:3; flex-basis:100%; align-items:flex-start; }
   .hm-mod-sum .hm-bar{ width:100%; }
   .hm-exam, .sv-row{ padding:12px 16px; }
-  .hm-stat{ flex-basis:45%; padding:12px 16px; }
-  .hm-stat:nth-child(3){ border-left:0; }
-  .hm-stat:nth-child(n+3){ border-top:1px solid var(--hm-peach-line); }
+  .hm-stat{ padding:12px 16px; }
   .sv-overlay{ padding:0; }
   .sv-box{ border-radius:0; height:100%; }
 }
-@media (max-width: 420px){
+/* Medium widths (half a laptop screen, tablets): the progress card goes 2 × 2 and the tiles one per line, so nothing
+   is left alone on a row. */
+@media (max-width: 860px){
+  .hm-progress{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .hm-stat:nth-child(3){ border-left:0; }
+  .hm-stat:nth-child(n+3){ border-top:1px solid var(--hm-peach-line); }
+  .hm-tiles{ grid-template-columns:minmax(0, 1fr); gap:12px; }
+}
+/* Chapter rows: one line when the module is wide enough for it; otherwise title + grade on top and the links on their
+   own line underneath (by the rows' own width, so any window size works). */
+@container (max-width: 960px){
+  .hm-row{ grid-template-columns:minmax(0, 1fr) auto; padding:12px 18px; }
+  .hm-links{ grid-column:1 / -1; grid-row:2; justify-content:flex-start; flex-wrap:wrap; margin-left:52px; }
+  .hm-quiz{ min-width:0; }
+}
+@container (max-width: 420px){
   .hm-links{ margin-left:0; }
+  .hm-row{ padding:12px 14px; }
+}
+@media (max-width: 420px){
   .hm-btn{ padding:0 12px; }
 }
 @media (prefers-reduced-motion: reduce){ .hm-caret, .hm-bar i{ transition:none; } }
