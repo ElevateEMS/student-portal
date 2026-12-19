@@ -9,7 +9,8 @@
      attempts: [{ at, mode: 'study' | 'sim', label, total, right, pct, secs, passed, sample, canReview }],
      onStudy(settings), onSim(), onReview(attemptIndex), onClose(),
    })
-   settings = { by: 'cat' | 'ch', cats: [keys], chapters: [cids], count, cases (specialty-style on), wrong, timer (stopwatch shown) }
+   settings = { by: 'cat' | 'ch', cats: [keys], chapters: [cids], count, cases (specialty-style on), wrong, right, timer (stopwatch shown) }
+   (wrong = missed ones come first with the new ones; right = ones they got right are mixed in with everything instead of after)
    Practice.refresh({ cats, modules, attempts }) after a test ends. */
 const Practice = (() => {
   let st = null, root = null;
@@ -21,7 +22,7 @@ const Practice = (() => {
 
   function open(cfg) {
     close();
-    st = { cfg, page: 'home', s: { by: 'cat', cats: new Set(cfg.cats.map(c => c.key)), chapters: new Set(), count: 10, cases: true, wrong: false, timer: true }, openMods: new Set() };
+    st = { cfg, page: 'home', s: { by: 'cat', cats: new Set(cfg.cats.map(c => c.key)), chapters: new Set(), count: 10, cases: true, wrong: false, right: false, timer: true }, openMods: new Set() };
     root = document.createElement('div');
     root.className = 'xp-root pr-root';
     document.body.appendChild(root);
@@ -104,6 +105,7 @@ const Practice = (() => {
           ${toggle('timer', s.timer, 'Timer', '')}
           ${toggle('cases', s.cases, 'Specialty-style questions', 'Select all that apply, drag and drop, dropdowns')}
           ${toggle('wrong', s.wrong, 'Include questions I got wrong before', 'Mixed in with new ones.')}
+          ${toggle('right', s.right, 'Include questions I got right before', 'Mixed in with everything else. Off: new ones come first.')}
         </div>
         <button class="xp-btn primary pr-start" data-p="gostudy" ${n ? '' : 'disabled'}>${startLabel(n)}</button></section></div>`;
   }
@@ -172,7 +174,7 @@ const Practice = (() => {
     if (p === 'by') s.by = b.dataset.v;
     else if (p === 'count') s.count = Number(b.dataset.v);
     else if (p === 'fold') st.openMods.has(Number(b.dataset.m)) ? st.openMods.delete(Number(b.dataset.m)) : st.openMods.add(Number(b.dataset.m));
-    else if (p === 'gostudy') { if (avail()) c.onStudy({ by: s.by, cats: [...s.cats], chapters: [...s.chapters], count: howMany(), cases: s.cases, wrong: s.wrong, timer: s.timer }); return; }
+    else if (p === 'gostudy') { if (avail()) c.onStudy({ by: s.by, cats: [...s.cats], chapters: [...s.chapters], count: howMany(), cases: s.cases, wrong: s.wrong, right: s.right, timer: s.timer }); return; }
     else if (p === 'gosim') { c.onSim(); return; }
     else if (p === 'rev') { c.onReview(Number(b.dataset.i)); return; }
     keep();
