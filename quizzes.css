@@ -94,7 +94,7 @@ body.qz-stale .hm-btn, body.qz-stale .qz-btn, body.qz-stale #practiceCard, body.
   background:none; cursor:pointer; font:inherit; color:inherit; }
 .qz-redo:hover{ background:rgba(2,39,61,.06); }
 .qz-redo:focus-visible{ outline:2px solid var(--orange); outline-offset:1px; }
-.qz-redo-ic{ flex:none; width:30px; height:30px; border:1px solid var(--navy); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--navy); background:var(--white); }
-.qz-redo-ic svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-.qz-redo:hover .qz-redo-ic{ background:var(--navy); color:#fff; }
+.qz-redo-ic{ flex:none; width:20px; height:20px; display:flex; color:var(--navy); }
+.qz-redo-ic svg{ width:20px; height:20px; }
+.qz-redo:hover .qz-redo-ic{ color:#000f1a; }
 body.qz-stale .qz-redo{ opacity:.5; pointer-events:none; }

@@ -57,7 +57,9 @@ const QZ_ERRORS = {
   evalEmpty: 'Please answer the first two questions.',
   device: 'This browser can’t start the exam. Please try another browser (Chrome or Safari).',
   limited: 'Quizzes and exams are paused while your portal access is limited.',
-  released: 'This exam was moved to another device by Elevate EMS staff. Please continue it there.',
+  released: 'This exam was moved to another device. Please continue it there.',
+  moveAsk: 'This exam is open on another device. Use “Continue here” on Course Content to move it to this device.',
+  moveUsed: 'This exam has already been moved to another device once. Continue it on the device you’re using now, or contact Elevate EMS staff.',
 };
 const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -243,7 +245,7 @@ function qzQuizRow_(key){
 
 // A taken quiz: the grade and a small redo arrow are one button (click either one to take it again; it opens the quiz's
 // start page first). can = false: just the grade.
-const QZ_REDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
+const QZ_REDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 13.6A6.6 6.6 0 1 0 12.2 7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12.6 2.9V11.3L7.1 7.1Z" fill="currentColor"/></svg>';
 function qzRedo_(key, grade, can, best){
   if(!can) return grade;
   return `<button type="button" class="qz-redo" onclick="qzStartQuiz('${key}')" title="Retake quiz" aria-label="Retake quiz, grade ${qzPct(best)}">${grade}<span class="qz-redo-ic">${QZ_REDO}</span></button>`;
@@ -258,6 +260,11 @@ function qzExamRow_(m){
   let line = '', btn = '';
   const can = qzCanTake(), own = e.dueText && (e.extended || e.dueText !== QZ.lockText); // (its date only when it isn't the class's usual one)
   if(e.state === 'notOpen') line = `<span class="qz-sub">Opens ${qzEsc(e.opensText)}</span>`;
+  else if(e.inProgress && e.elsewhere){ // (open on another device: they can move it here once; after that, staff)
+    line = `<span class="qz-due">In progress on another device · ${Math.max(1, Math.round((e.secondsLeft || 0) / 60))} min left</span>`
+      + (e.canMove ? '' : '<span class="qz-sub">Continue it on the device you’re using for it. If that device isn’t working, contact Elevate EMS staff.</span>');
+    if(can && e.canMove) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Continue here</button>`;
+  }
   else if(e.inProgress){ line = `<span class="qz-due">In progress · ${Math.max(1, Math.round((e.secondsLeft || 0) / 60))} min left</span>`; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Resume exam</button>`; }
   else if(e.state === 'open'){ line = own ? qzDue_(e) : ''; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Start exam</button>`; }
   else if(e.state === 'closed') line = '<span class="qz-sub">Closed · not taken</span>';
@@ -508,9 +515,26 @@ function qzStartExam(m){
   if(!e || typeof ExamPlayer === 'undefined') return;
   if(qxIsPhone_()){ qxNotice_('Use a laptop or iPad', 'Module exams can’t be taken on a phone. Please open the Student Portal on a laptop, desktop or iPad to take this exam.'); return; }
   if(!e.evalDone && !e.inProgress){ qxEvalOpen_(m); return; }
+  if(e.inProgress && e.elsewhere){
+    if(e.canMove) qxMoveAsk_(m);
+    else qxNotice_('Open on another device', QZ_ERRORS.moveUsed);
+    return;
+  }
   qxOpenExam_(m);
 }
-function qxOpenExam_(m){
+// Moving an exam that's open on another device to this one (once per exam; the other device gets signed out).
+function qxMoveAsk_(m){
+  qxEvalClose_();
+  const o = document.createElement('div');
+  o.className = 'ai-modal-overlay qx-eval'; o.id = 'qxEval';
+  o.innerHTML = `<div class="ai-modal"><h3>Continue on this device?</h3>
+    <p>This exam is open on another device. If you continue here, the other device will be signed out. Your saved answers come with you, and your timer keeps running.</p>
+    <p><b>You can only do this once during this exam.</b></p>
+    <div class="qx-eval-btns"><button type="button" class="ai-modal-close-btn qx-ghost" onclick="qxEvalClose_()">Not now</button>
+      <button type="button" class="qz-btn" onclick="qxEvalClose_(); qxOpenExam_('${m}', true)">Continue here</button></div></div>`;
+  document.body.appendChild(o);
+}
+function qxOpenExam_(m, move){
   const e = QZ.exams[m];
   qzLock_(true);
   ExamPlayer.open({
@@ -518,7 +542,7 @@ function qxOpenExam_(m){
     beforeStart: () => { QX.events = []; QX.input = { moves: 0, touches: 0, keys: 0, clicks: 0, untrusted: 0 }; QX.small = false; QX.fsBroken = false; QX.noFsLater = false; qxFsGo_(); },
     load: async () => {
       let r;
-      try{ r = await qzPost_({ type: 'examStart', module: m, device: qxDevice_(), ua: navigator.userAgent }); }
+      try{ r = await qzPost_({ type: 'examStart', module: m, device: qxDevice_(), ua: navigator.userAgent, move: !!move }); }
       catch(err){ qxFsLeave_(); throw err; }
       QX.attempt = r.attempt; QX.module = m; QX.on = true; QX.awayAt = 0;
       if(QX.noFsLater || QX.fsBroken){ QX.noFsLater = false; qxEvent_('noFs'); } // (it said no before the exam loaded)
