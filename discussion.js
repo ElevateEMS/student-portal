@@ -4,7 +4,7 @@
    shows "Anonymous classmate" to classmates (Bella and Nick always see the real name in Admin). Photos are shrunk here
    before they're sent. Tag an instructor / Report email Bella and Nick right away (the quiz server + Admin script).
    Server: the Cloud Function (QZ_FN_URL through quizzes.js qzPost_): discList, discThread, discPost, discReply, discFlag,
-   discDelete, discPhoto. The Resources card (#discCard) shows once the quiz status says this class gets portal features
+   discDelete, discPhoto. The Resources panel (#discPanel: the 4 newest posts) shows once the quiz status says this class gets portal features
    (discAfterStatus, called by quizzes.js qzLoad). New replies: how many replies each opened post had is kept in this
    browser (localStorage elevateDiscSeen:<email>); more now = new.
    ========================================================= */
@@ -25,31 +25,37 @@ function discAgo(ms){
 }
 const discText = s => discEsc(s).replace(/\n/g, '<br>');
 
-/* ---------- The Resources card ---------- */
+/* ---------- The Resources panel: the 4 newest posts ---------- */
 async function discAfterStatus(){
-  const card = document.getElementById('discCard');
-  if(!card) return;
+  const panel = document.getElementById('discPanel'), wrap = document.getElementById('rsPanels');
+  if(!panel) return;
   const on = QZ && !QZ.off && !QZ.failed && siteAccess === 'full';
-  card.style.display = on ? '' : 'none';
+  panel.style.display = on ? '' : 'none';
+  if(wrap) wrap.classList.toggle('solo', !on);
   if(!on) return;
   try{ DISC.threads = (await qzPost_({ type: 'discList' })).threads || []; }catch(err){ console.error('discList:', err); return; }
   discCardLine();
 }
 function discCardLine(){
-  const el = document.getElementById('discSub'); if(!el || !DISC.threads) return;
-  const n = DISC.threads.reduce((t, x) => t + discNew(x), 0);
-  el.innerHTML = n ? `<b class="disc-new-n">${n} new repl${n === 1 ? 'y' : 'ies'}</b>` : 'Ask your classmates';
+  const el = document.getElementById('discPanelList'); if(!el || !DISC.threads) return;
+  const top = DISC.threads.slice(0, 4);
+  el.innerHTML = top.length ? '<div class="disc-plist">' + top.map(t => { const n = discNew(t);
+    return `<button type="button" class="disc-prow" onclick="discOpen('thread', '${t.id}')"><span class="disc-prow-t">${n ? '<i class="disc-dot" aria-label="new replies"></i>' : ''}${discEsc(t.title)}</span>
+      <span class="disc-meta">${discEsc(t.by)}${t.instructor ? ' · Instructor' : ''} · ${discTopicName(t.topic)} · ${t.replies} repl${t.replies === 1 ? 'y' : 'ies'}${n ? ` <b>(${n} new)</b>` : ''} · ${discAgo(t.lastAt)}</span></button>`; }).join('') + '</div>'
+    : '<p class="rs-panel-empty">No posts yet. Ask a question or start a conversation with your classmates.</p>';
 }
 
 /* ---------- The board (full screen, over the portal) ---------- */
-function discOpen(){
+function discOpen(view, id){
   DISC.view = 'list'; DISC.open = null;
   let w = document.getElementById('discWrap');
   if(!w){ w = document.createElement('div'); w.id = 'discWrap'; w.className = 'disc-wrap'; document.body.appendChild(w); w.addEventListener('click', discClick); }
   w.style.display = 'flex'; document.body.classList.add('disc-on');
+  if(view === 'thread' && id) return discOpenThread(id);
+  if(view === 'new'){ DISC.view = 'new'; discDraw(); discChapters(); return; }
   discDraw(); discLoad();
 }
-function discClose(){ const w = document.getElementById('discWrap'); if(w) w.style.display = 'none'; document.body.classList.remove('disc-on'); discCardLine(); }
+function discClose(){ const w = document.getElementById('discWrap'); if(w) w.style.display = 'none'; document.body.classList.remove('disc-on'); discCardLine(); qzPost_({ type: 'discList' }).then(r => { DISC.threads = r.threads || []; discCardLine(); }).catch(() => {}); }
 async function discLoad(){
   try{ DISC.threads = (await qzPost_({ type: 'discList' })).threads || []; }catch(err){ DISC.err = err.message; }
   discDraw();

@@ -1259,12 +1259,12 @@
 <link rel="stylesheet" href="exam-player.css?v=4">
 <link rel="stylesheet" href="quizzes.css?v=9">
 <link rel="stylesheet" href="home.css?v=11">
-<link rel="stylesheet" href="resources.css?v=2">
+<link rel="stylesheet" href="resources.css?v=3">
 <link rel="stylesheet" href="discussion.css?v=1">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=21"></script>
-<script src="discussion.js?v=1"></script>
+<script src="discussion.js?v=2"></script>
 <script src="skills.js?v=3"></script>
 </head>
 <body>
@@ -1615,16 +1615,20 @@
       <span class="hm-tile-t"><b>Tuition Payment Portal</b><span id="resTuitionSub">Make a tuition payment</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </div>
-  <div class="hm-tiles rs-tiles rs-two">
-    <button type="button" class="hm-tile" onclick="resOpenReview()">
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg></span>
-      <span class="hm-tile-t"><b>Review Sessions</b><span id="resReviewSub">Sign up for a session</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-    <!-- Discussion Board (discussion.js): current students only; shown once the quiz status loads -->
-    <button type="button" class="hm-tile" id="discCard" onclick="discOpen()" style="display:none;">
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 15 14H9l-4 3v-3H4a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 4 5z"/><path d="M19.5 9h.5A1.5 1.5 0 0 1 21.5 10.5v6a1.5 1.5 0 0 1-1.5 1.5h-.5V21l-4-3H11"/></svg></span>
-      <span class="hm-tile-t"><b>Discussion Board</b><span id="discSub">Ask your classmates</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
+  <!-- Row 3 (panels, not cards): the Discussion Board's newest posts (discussion.js discRenderPanel; current students
+       only, so it starts hidden and the Review Sessions panel is full width until it shows) and the upcoming Review
+       Session dates (resReviewPanel_; any date or the button opens the Review Sessions pop-up). -->
+  <div class="rs-panels solo" id="rsPanels">
+    <section class="rs-panel" id="discPanel" style="display:none;" aria-label="Discussion Board">
+      <div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 15 14H9l-4 3v-3H4a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 4 5z"/><path d="M19.5 9h.5A1.5 1.5 0 0 1 21.5 10.5v6a1.5 1.5 0 0 1-1.5 1.5h-.5V21l-4-3H11"/></svg></span><b>Discussion Board</b>
+        <span class="rs-panel-btns"><button type="button" class="rs-btn ghost small" onclick="discOpen('new')">New post</button><button type="button" class="rs-btn small" onclick="discOpen()">Open board</button></span></div>
+      <div id="discPanelList"><p class="rs-panel-empty">Loading…</p></div>
+    </section>
+    <section class="rs-panel" id="reviewPanel" aria-label="Review Sessions">
+      <div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg></span><b>Review Sessions</b></div>
+      <div id="reviewPanelList"><p class="rs-panel-empty">Loading…</p></div>
+      <button type="button" class="rs-btn ghost rs-panel-foot" onclick="resOpenReview()">Sign up &amp; questions</button>
+    </section>
   </div>
   <!-- JB Learning / Tuition pop-up (resOpenJbl / resOpenTuition fill it) -->
   <div class="ai-modal-overlay rs-pop" id="resPop" style="display:none;" onclick="if(event.target === this) resClosePop()">
@@ -6135,12 +6139,14 @@ function resOpenTuition(){
 }
 function resOpenReview(){ document.getElementById('reviewPop').style.display = 'flex'; }
 function resCloseReview(){ document.getElementById('reviewPop').style.display = 'none'; }
-// The Review Sessions card's line: their next signed-up date, or sign up / none scheduled.
+// The Review Sessions panel: the upcoming dates ("Sat, Jan 9 · Signed up ✓"); any of them opens the pop-up.
 function resReviewSub_(available, selected){
-  const el = document.getElementById('resReviewSub'); if(!el) return;
-  const toTime = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]).getTime() : NaN; };
-  const next = selected.filter(d => available.includes(d) && !isNaN(toTime(d))).sort((a, b) => toTime(a) - toTime(b))[0];
-  el.textContent = next ? 'Next: ' + next : available.length ? 'Sign up for a session' : 'No sessions scheduled yet';
+  const el = document.getElementById('reviewPanelList'); if(!el) return;
+  const toDate = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]) : null; };
+  const mine = new Set(selected);
+  const rows = available.map(d => ({ d, t: toDate(d) })).filter(x => x.t).sort((a, b) => a.t - b.t);
+  el.innerHTML = rows.length ? '<div class="rs-dates">' + rows.map(x => `<button type="button" class="rs-date ${mine.has(x.d) ? 'on' : ''}" onclick="resOpenReview()"><span>${x.t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>${mine.has(x.d) ? '<b>Signed up ✓</b>' : '<em>Sign up</em>'}</button>`).join('') + '</div>'
+    : '<p class="rs-panel-empty">No review sessions are scheduled yet. Check back soon.</p>';
 }
 
 // See the comment inside loadResourcesPageInfo above for why this is a

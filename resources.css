@@ -54,3 +54,28 @@
 .rs-disc{ font-size:13px; margin:0 0 12px !important; color:#5a6b76 !important; }
 .rs-paid-box{ background:#e6f4ea !important; color:#1e7e34 !important; }
 @media(max-width:520px){ .rs-inst{ grid-template-columns:1fr auto; } }
+/* Row 3: panels with real content (the Discussion Board's newest posts, the Review Session dates), not cards. */
+.rs-panels{ width:calc(100% - 48px); max-width:992px; margin:16px auto 0; display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:16px; align-items:stretch; }
+.rs-panels.solo{ grid-template-columns:minmax(0, 1fr); }
+.rs-panel{ background:var(--white); border:1px solid var(--line); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:12px; }
+.rs-panel-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.rs-panel-head > b{ font-size:15.5px; font-weight:800; color:var(--navy); }
+.rs-panel-btns{ margin-left:auto; display:flex; gap:8px; }
+.rs-panel-empty{ margin:0; font-size:13.5px; color:#5a6b76; line-height:1.5; }
+.rs-panel-foot{ align-self:flex-start; }
+.disc-plist{ display:grid; }
+.disc-prow{ display:grid; gap:3px; text-align:left; width:100%; padding:10px 4px; border:0; border-top:1px solid var(--line); background:none; cursor:pointer; font:inherit; color:var(--navy); }
+.disc-prow:first-child{ border-top:0; }
+.disc-prow:hover .disc-prow-t{ color:var(--orange); }
+.disc-prow-t{ font-weight:800; font-size:14.5px; display:flex; align-items:center; gap:8px; }
+.disc-prow .disc-meta{ font-size:12.5px; color:#5a6b76; }
+.disc-prow .disc-meta b{ color:var(--orange); }
+.disc-prow .disc-dot{ width:9px; height:9px; border-radius:50%; background:var(--orange); flex:none; }
+.rs-dates{ display:grid; gap:6px; }
+.rs-date{ display:flex; align-items:center; justify-content:space-between; gap:10px; height:40px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--white); cursor:pointer;
+  font:700 13.5px 'Manrope',sans-serif; color:var(--navy); }
+.rs-date:hover{ border-color:var(--navy); }
+.rs-date em{ font-style:normal; font-weight:600; font-size:12.5px; color:var(--orange); }
+.rs-date b{ font-size:12.5px; color:#1e7e34; }
+.rs-date.on{ background:#f0f7f2; border-color:#b9dcc2; }
+@media(max-width:860px){ .rs-panels{ grid-template-columns:minmax(0, 1fr); } .rs-panel-btns{ margin-left:0; width:100%; } }
