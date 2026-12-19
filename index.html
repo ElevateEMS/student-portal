@@ -1257,11 +1257,11 @@
 </style>
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=4">
-<link rel="stylesheet" href="quizzes.css?v=5">
-<link rel="stylesheet" href="home.css?v=10">
+<link rel="stylesheet" href="quizzes.css?v=6">
+<link rel="stylesheet" href="home.css?v=11">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=13"></script>
+<script src="quizzes.js?v=14"></script>
 <script src="skills.js?v=3"></script>
 </head>
 <body>
@@ -4602,7 +4602,7 @@ function siteSaveLogin(){
   catch(err){ console.error("siteSaveLogin error:", err); }
 }
 function siteClearLogin(){
-  try{ localStorage.removeItem(SITE_LOGIN_KEY); }
+  try{ localStorage.removeItem(SITE_LOGIN_KEY); localStorage.removeItem('elevateQzCache'); } // (+ the saved quiz page: quizzes.js QZ_CACHE_KEY)
   catch(err){ console.error("siteClearLogin error:", err); }
 }
 function siteGetLogin(){
@@ -4973,6 +4973,7 @@ async function enterAppShell(){
   // they stay. Covers both full and resources-only logins; denied
   // attempts already returned above and aren't logged.
   logLoginEvent();
+  qzFromCache(); // the last load first (no jump on a reload), then the fresh one
   qzLoad(); // quiz / exam scores: Course Content rows, Grades card, Clinical Readiness Quiz
 
   if(access === 'resources'){

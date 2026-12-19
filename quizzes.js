@@ -85,12 +85,30 @@ function qzErrText_(m){
 
 // After sign-in (and after every quiz / exam): load the student's scores and fill every row, the Grades card and the
 // Clinical Readiness card.
+// The last answer is kept in this browser (QZ_CACHE_KEY, with their email and class), so a reload draws the progress
+// card, tiles, grades and exam rows right away instead of the page without them; the fresh answer replaces it a moment
+// later. While the saved copy shows (body.qz-stale), Start / Retake / Resume buttons are greyed out. Logging out (or a
+// sign-in that didn't work) clears it: siteClearLogin in index.html. Classes without quizzes never get one.
+const QZ_CACHE_KEY = 'elevateQzCache';
+function qzFromCache(){
+  let c = null;
+  try{ c = JSON.parse(localStorage.getItem(QZ_CACHE_KEY) || 'null'); }catch(e){ c = null; }
+  if(!c || !c.data || c.email !== siteEmail || c.cohort !== siteCohort) return;
+  QZ = c.data; QZ.cached = true;
+  document.body.classList.add('qz-stale');
+  qzPaint();
+}
 async function qzLoad(){
   const myGeneration = siteLoginGeneration;
   try{
     const data = await qzPost_({ type: 'quizStatus' });
     if(myGeneration !== siteLoginGeneration) return;
     QZ = data;
+    document.body.classList.remove('qz-stale');
+    try{
+      if(data.off) localStorage.removeItem(QZ_CACHE_KEY);
+      else localStorage.setItem(QZ_CACHE_KEY, JSON.stringify({ email: siteEmail, cohort: siteCohort, at: Date.now(), data }));
+    }catch(e){}
   }catch(err){
     console.error('qzLoad error:', err);
     if(!QZ) QZ = { quizzes: {}, exams: {}, failed: true };
@@ -226,14 +244,14 @@ function qzExamRow_(m){
   if(!e) return QZ ? '' : '<div class="qz-row qz-exam qz-wait">Loading exam…</div>';
   const meta = `${e.count} questions · ${e.minutes / 60} hour${e.minutes === 60 ? '' : 's'}`;
   let line = '', btn = '';
-  const can = qzCanTake();
+  const can = qzCanTake(), own = e.dueText && (e.extended || e.dueText !== QZ.lockText); // (its date only when it isn't the class's usual one)
   if(e.state === 'notOpen') line = `<span class="qz-sub">Opens ${qzEsc(e.opensText)}</span>`;
   else if(e.inProgress){ line = `<span class="qz-due">In progress · ${Math.max(1, Math.round((e.secondsLeft || 0) / 60))} min left</span>`; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Resume exam</button>`; }
-  else if(e.state === 'open'){ line = qzDue_(e); if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Start exam</button>`; }
+  else if(e.state === 'open'){ line = own ? qzDue_(e) : ''; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Start exam</button>`; }
   else if(e.state === 'closed') line = '<span class="qz-sub">Closed · not taken · counts as 0</span>';
   else if(e.state === 'retake'){ line = `<span class="qz-score">${qzPct(e.score)}</span><span class="qz-tag ok">Retake unlocked</span>`; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Start retake</button>`; }
   else line = `<span class="qz-score">${qzPct(e.score)}</span>${e.retake === 'used' ? '<span class="qz-sub">Retake taken · higher score counts</span>' : ''}`;
-  return `<div class="qz-row qz-exam ${e.state === 'done' || e.state === 'retake' ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">🎓</span>
+  return `<div class="qz-row qz-exam ${e.state === 'done' || e.state === 'retake' ? 'taken' : ''}">
     <span class="qz-main"><b>${qzEsc(e.title)}</b><span class="qz-meta">${meta}</span><span class="qz-line">${line}</span></span>${btn}</div>`;
 }
 

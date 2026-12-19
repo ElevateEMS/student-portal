@@ -129,7 +129,10 @@
 .hm-exam-ic{ flex:none; width:44px; height:44px; border-radius:10px; background:var(--navy); display:flex; align-items:center; justify-content:center; }
 .hm-exam-ic svg{ width:22px; height:22px; fill:none; stroke:var(--gold); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .hm-exam-t{ flex:1 1 220px; min-width:0; font-family:'Cinzel',serif; font-weight:700; font-size:18px; letter-spacing:.04em; }
-.hm-exam-r{ flex:none; display:flex; align-items:center; gap:12px; font-size:13px; color:var(--hm-muted); }
+.hm-exam-r{ flex:0 1 auto; min-width:0; max-width:100%; display:flex; align-items:center; gap:12px; font-size:13px; color:var(--hm-muted); }
+/* A slim window: the exam row drops under the title and wraps inside (the button under the words), never past the edge. */
+.hm-exam-r .qz-row{ flex-wrap:wrap; max-width:100%; box-sizing:border-box; margin-top:0; }
+.hm-exam-r .qz-main{ flex:1 1 180px; }
 .hm-final{ padding:10px 22px 14px; background:#f4f1ea; color:var(--hm-low); font-size:13px; font-weight:700; text-align:center; }
 
 /* ---------- Skills Video Library ---------- */

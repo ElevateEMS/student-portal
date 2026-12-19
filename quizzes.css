@@ -86,3 +86,5 @@ body.qz-lock .xp-root textarea{ -webkit-user-select:text; user-select:text; }
 .qx-cover-card p{ margin:0 0 18px; font-size:14px; line-height:1.5; }
 body.qx-blank .xp-root{ visibility:hidden; }
 body.qx-blank{ background:#fff; }
+/* Showing the saved copy from the last load (quizzes.js qzFromCache): buttons greyed until the fresh answer arrives. */
+body.qz-stale .hm-btn, body.qz-stale .qz-btn, body.qz-stale #practiceCard, body.qz-stale [data-qz-ride-btn]{ opacity:.5; pointer-events:none; }
