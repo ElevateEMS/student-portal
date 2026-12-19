@@ -158,8 +158,8 @@ function qzCell_(key, isNext){
   const took = q.best != null, can = !q.closed && qzCanTake();
   if(!took && q.closed) return '<span class="qz-grade miss"><span class="qz-grade-l">Grade</span><b>0%</b><span class="qz-grade-l qz-grade-x">missed</span></span>';
   const tone = !took ? '' : (q.passMark ? q.best >= q.passMark : q.best >= 80) ? 'ok' : 'low';
-  return (took ? `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${qzPct(q.best)}</b></span>` : '')
-    + (can ? `<button type="button" class="hm-btn ${took ? 'ghost' : isNext ? 'go' : ''}" onclick="qzStartQuiz('${key}')">${took ? 'Retake' : 'Start quiz'}</button>` : '');
+  if(took) return qzRedo_(key, `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${qzPct(q.best)}</b></span>`, can, q.best);
+  return can ? `<button type="button" class="hm-btn ${isNext ? 'go' : ''}" onclick="qzStartQuiz('${key}')">Start quiz</button>` : '';
 }
 // The line under a chapter's title: quiz done (attempts), Next up, or its own deadline when it isn't the class's usual
 // lock date (a custom schedule or an extension).
@@ -231,11 +231,20 @@ function qzQuizRow_(key){
   // (Its date only when it isn't the class's usual one, which the progress card already shows.)
   const own = q.dueText && (q.extended || q.dueText !== QZ.lockText);
   const tag = q.passMark ? (pass ? '<span class="qz-tag ok">✓ Passed</span>' : `<span class="qz-tag">${q.passMark}% to pass</span>`) : '';
-  const btn = q.closed || !qzCanTake() ? '' : `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">${took ? 'Retake' : 'Start quiz'}</button>`;
+  const can = !q.closed && qzCanTake();
+  const btn = !took && can ? `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">Start quiz</button>` : '';
+  const right = took ? qzRedo_(key, grade, can && !pass, q.best) : grade; // (passed a pass / fail quiz: done, nothing to redo)
   return `<div class="qz-row ${took ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">${QZ_PAPER}</span>
-    <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${tries}${q.closed ? '<span class="qz-sub">Closed</span>' : own ? qzDue_(q) : ''}</span></span>${grade}${btn}</div>`;
+    <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${tries}${q.closed ? '<span class="qz-sub">Closed</span>' : own ? qzDue_(q) : ''}</span></span>${right}${btn}</div>`;
 }
 
+// A taken quiz: the grade and a small redo arrow are one button (click either one to take it again; it opens the quiz's
+// start page first). can = false: just the grade.
+const QZ_REDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
+function qzRedo_(key, grade, can, best){
+  if(!can) return grade;
+  return `<button type="button" class="qz-redo" onclick="qzStartQuiz('${key}')" title="Retake quiz" aria-label="Retake quiz, grade ${qzPct(best)}">${grade}<span class="qz-redo-ic">${QZ_REDO}</span></button>`;
+}
 // A test paper (a quiz row's icon; same drawing as the module exam rows').
 const QZ_PAPER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c2611a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>';
 const qzDue_ = x => `<span class="qz-due">${x.extended ? 'Extended to' : 'Due'} ${qzEsc(x.dueText)}</span>`;

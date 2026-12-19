@@ -89,3 +89,12 @@ body.qx-blank .xp-root > *{ filter:blur(22px); }
 .qx-shot-card{ background:#fff; color:var(--navy); border-radius:12px; padding:16px 22px; font:700 15px 'Manrope',sans-serif; box-shadow:0 10px 30px rgba(2,39,61,.2); text-align:center; }
 /* Showing the saved copy from the last load (quizzes.js qzFromCache): buttons greyed until the fresh answer arrives. */
 body.qz-stale .hm-btn, body.qz-stale .qz-btn, body.qz-stale #practiceCard, body.qz-stale [data-qz-ride-btn]{ opacity:.5; pointer-events:none; }
+/* A taken quiz: grade + redo arrow as one button (quizzes.js qzRedo_). */
+.qz-redo{ flex:none; display:inline-flex; align-items:center; gap:8px; padding:4px 6px 4px 8px; margin:-4px -6px -4px 0; border:0; border-radius:10px;
+  background:none; cursor:pointer; font:inherit; color:inherit; }
+.qz-redo:hover{ background:rgba(2,39,61,.06); }
+.qz-redo:focus-visible{ outline:2px solid var(--orange); outline-offset:1px; }
+.qz-redo-ic{ flex:none; width:30px; height:30px; border:1px solid var(--navy); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--navy); background:var(--white); }
+.qz-redo-ic svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.qz-redo:hover .qz-redo-ic{ background:var(--navy); color:#fff; }
+body.qz-stale .qz-redo{ opacity:.5; pointer-events:none; }
