@@ -392,10 +392,21 @@ document.addEventListener('keydown', e => {
   if(!QX.on) return;
   if((e.metaKey && e.shiftKey) || e.key === 'PrintScreen'){ qxBlank_(); qxEvent_('shot'); }
 }, true);
-document.addEventListener('keyup', e => { if(QX.on && e.key === 'PrintScreen'){ qxBlank_(); qxEvent_('shot'); } }, true);
+document.addEventListener('keyup', e => {
+  if(!QX.on) return;
+  if(e.key === 'PrintScreen'){ qxBlank_(); qxEvent_('shot'); return; }
+  if(document.body.classList.contains('qx-blank')) qxBlank_(); // (clears 2 seconds after they let go)
+}, true);
+// The exam blurs where it is (nothing behind it shows) with a note on top, until 2 seconds after the keys are let go.
 function qxBlank_(){
   document.body.classList.add('qx-blank');
-  clearTimeout(QX.blankT); QX.blankT = setTimeout(() => document.body.classList.remove('qx-blank'), 2500);
+  if(!document.getElementById('qxShot')){
+    const n = document.createElement('div'); n.id = 'qxShot';
+    n.innerHTML = '<div class="qx-shot-card">Screenshots aren’t allowed during the exam.</div>';
+    document.body.appendChild(n);
+  }
+  clearTimeout(QX.blankT);
+  QX.blankT = setTimeout(() => { document.body.classList.remove('qx-blank'); const n = document.getElementById('qxShot'); if(n) n.remove(); }, 2000);
 }
 // Full screen (Safari on iPad / older Macs: the webkit names).
 const qxFsEl_ = () => document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -457,7 +468,7 @@ async function qxSave_(){
 }
 function qxStop_(){
   QX.on = false; QX.attempt = null; clearInterval(QX.saveT); QX.saveT = null; QX.awayAt = 0; QX.fsOutAt = 0;
-  qxCover_(false); document.body.classList.remove('qx-blank'); qxFsLeave_();
+  qxCover_(false); document.body.classList.remove('qx-blank'); { const n = document.getElementById('qxShot'); if(n) n.remove(); } qxFsLeave_();
 }
 
 function qzStartExam(m){
