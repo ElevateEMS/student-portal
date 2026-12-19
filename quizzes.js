@@ -251,10 +251,15 @@ function qzPaintGrades_(){
   if(QZ.failed){ card.querySelector('.qzg-body').innerHTML = '<p class="qz-sub">Couldn’t load your grades right now. Try again later.</p>'; return; }
   const g = qzGrade_(), other = ['pharm', 'ride'].map(k => QZ.quizzes[k]).filter(Boolean);
   card.querySelector('.qzg-body').innerHTML = `
-    <div class="qzg-top"><div class="qzg-big ${g.pct == null ? 'none' : g.pct >= 80 ? 'ok' : 'low'}">${g.pct == null ? '–' : g.pct + '%'}</div>
+    ${QZ.course && QZ.course.course != null
+      // Once the final exam is in: the final course grade (the quiz server's, from the Admin app's final exam).
+      ? `<div class="qzg-top"><div class="qzg-big ${QZ.course.course >= 80 ? 'ok' : 'low'}">${qzPct(QZ.course.course)}</div>
+          <div><div class="qzg-label">Course grade</div>
+            <div class="qz-sub">${QZ.course.final != null ? 'Final exam ' + qzPct(QZ.course.final) + ' · ' : ''}${QZ.course.prefinal != null ? 'Quizzes and exams ' + qzPct(QZ.course.prefinal) : ''}</div></div></div>`
+      : `<div class="qzg-top"><div class="qzg-big ${g.pct == null ? 'none' : g.pct >= 80 ? 'ok' : 'low'}">${g.pct == null ? '–' : g.pct + '%'}</div>
       <div><div class="qzg-label">Coursework so far</div>
         <div class="qz-sub">${g.pct == null ? 'Shows up after your first quiz or exam.' : 'Based on what you’ve taken so far. Missed work counts as 0.'}</div>
-        ${g.missed ? `<div class="qz-sub qzg-missed">${g.missed} missed (closed, never taken)</div>` : ''}</div></div>
+        ${g.missed ? `<div class="qz-sub qzg-missed">${g.missed} missed (closed, never taken)</div>` : ''}</div></div>`}
     <div class="qzg-counts"><span><b>${g.quizzes}</b> of ${g.quizTotal} quizzes</span>${g.examTotal ? `<span><b>${g.exams}</b> of ${g.examTotal} exams</span>` : ''}
       ${other.map(q => `<span>${qzEsc(q.title.replace(/ Quiz$/, ''))} ${q.passMark && q.best != null && q.best >= q.passMark ? '<b class="ok">✓</b>' : '<span class="qz-sub">not passed yet</span>'}</span>`).join('')}</div>
     <div class="qzg-weights">Quizzes ${g.w.quizzes}% · Module exams ${g.w.exams}% · Final exam ${g.w.final}% (at Academy Week)</div>
