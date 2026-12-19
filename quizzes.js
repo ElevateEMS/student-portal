@@ -4,9 +4,10 @@
    gets answer keys: questions come from the server only when Start is pressed, and the server grades.
 
    Where things show:
-     Course Content → each chapter: a quiz row (div[data-qz="01"…"38"], Chapter 12 also "pharm")
-                    → end of each module: an exam row (div[data-qz-exam="1"…"5"])
-                    → top row: the NREMT Practice card (#practiceCard)
+     Course Content → each chapter row: the quiz cell (div[data-qzc="01"…"38"]) + the line under its title
+                      (div[data-qzm]); Chapter 12 also the Pharmacology Quiz row (div[data-qz="pharm"])
+                    → each module header's "X of N quizzes" ([data-hm-sum]) and its exam row ([data-qze])
+                    → the progress card (#hmProgress) and the NREMT Practice tile (#practiceCard)
      Assignments    → Grades card at the top (#qzGradesCard, "View all grades" pop-up)
                     → Clinical Readiness Quiz card (data-type="quiz", data-qz-card="ride")
 
@@ -84,17 +85,104 @@ const qzCanTake = () => siteAccess !== 'limited' && siteAccess !== 'resources';
 const qzPct = p => p == null ? '' : Math.round(p) + '%';
 
 function qzPaint(){
-  // Quizzes off (until Phase 3, and never for classes before 2027): no quiz rows, Grades card, readiness quiz or NREMT Practice.
-  const off = !QZ || !!QZ.off || !!QZ.failed; // (they start hidden in the page; shown only once quizzes are on)
-  [document.getElementById('qzGradesCard'), document.querySelector('[data-qz-card="ride"]'), document.getElementById('practiceCard')]
+  // Quizzes off (classes before 2027, or no quiz pass): no progress card, quiz cells, Grades card, readiness quiz, exam
+  // rows or NREMT Practice; Module 1 opens. (They start hidden in the page; shown only once quizzes are on.)
+  const off = !QZ || !!QZ.off || !!QZ.failed;
+  [document.getElementById('qzGradesCard'), document.querySelector('[data-qz-card="ride"]'), document.getElementById('practiceCard'), document.getElementById('hmProgress')]
     .forEach(el => { if(el) el.style.display = off ? 'none' : ''; });
-  const prac = document.getElementById('practiceCard'); // (NREMT Practice: once the server says it's ready)
-  if(prac && !off && QZ.practice === false) prac.style.display = 'none';
-  if(off){ document.querySelectorAll('[data-qz],[data-qz-exam]').forEach(el => { el.innerHTML = ''; }); return; }
+  qzPaintPracticeTile_(off);
+  document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = off ? 'none' : ''; });
+  if(off){
+    document.querySelectorAll('[data-qz],[data-qz-exam],[data-qzc],[data-qzm],[data-hm-sum],[data-qze]').forEach(el => { el.innerHTML = ''; });
+    document.querySelectorAll('.hm-row').forEach(r => r.classList.remove('done', 'is-next'));
+    if(typeof hmAutoOpen === 'function') hmAutoOpen(1);
+    if(typeof svPaint === 'function') svPaint();
+    return;
+  }
   document.querySelectorAll('[data-qz]').forEach(el => { el.innerHTML = qzQuizRow_(el.dataset.qz); });
   document.querySelectorAll('[data-qz-exam]').forEach(el => { el.innerHTML = qzExamRow_(el.dataset.qzExam); });
+  qzPaintHome_();
   qzPaintGrades_();
   qzPaintRide_();
+  if(typeof svPaint === 'function') svPaint();
+}
+
+/* ---------- Course Content rows (Dec 2026 layout: index.html renderChapters, home.css) ---------- */
+// Their next chapter: the first one whose quiz isn't taken (and hasn't closed). null = all taken.
+function qzNextChapter_(){
+  for(let n = 1; n <= 38; n++){
+    const q = QZ.quizzes[String(n).padStart(2, '0')];
+    if(q && q.best == null && !q.closed) return n;
+  }
+  return null;
+}
+// The quiz cell on the right of a chapter row: their grade + Retake, or Start quiz (orange on the next-up row).
+function qzCell_(key, isNext){
+  const q = QZ.quizzes[key];
+  if(!q) return '';
+  const took = q.best != null, can = !q.closed && qzCanTake();
+  if(!took && q.closed) return '<span class="qz-grade miss"><span class="qz-grade-l">Grade</span><b>0%</b><span class="qz-grade-l qz-grade-x">missed</span></span>';
+  const tone = !took ? '' : (q.passMark ? q.best >= q.passMark : q.best >= 80) ? 'ok' : 'low';
+  return (took ? `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${qzPct(q.best)}</b></span>` : '')
+    + (can ? `<button type="button" class="hm-btn ${took ? 'ghost' : isNext ? 'go' : ''}" onclick="qzStartQuiz('${key}')">${took ? 'Retake' : 'Start quiz'}</button>` : '');
+}
+// The line under a chapter's title: quiz done (attempts), Next up, or its own deadline when it isn't the class's usual
+// lock date (a custom schedule or an extension).
+function qzMeta_(key, isNext){
+  const q = QZ.quizzes[key];
+  if(!q) return '';
+  const own = q.dueText && (q.extended || q.dueText !== QZ.lockText) ? `<span class="due">${q.extended ? 'Extended to' : 'Due'} ${qzEsc(q.dueText)}</span>` : '';
+  if(q.best != null) return `Quiz complete · ${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}`;
+  if(q.closed) return 'Closed';
+  return [isNext ? '<span class="nx">Next up</span>' : '', own].filter(Boolean).join(' · ');
+}
+function qzPaintHome_(){
+  const next = qzNextChapter_();
+  document.querySelectorAll('.hm-row').forEach(r => {
+    const n = Number(r.dataset.ch), key = String(n).padStart(2, '0'), q = QZ.quizzes[key];
+    r.classList.toggle('done', !!(q && q.best != null));
+    r.classList.toggle('is-next', n === next);
+  });
+  document.querySelectorAll('[data-qzc]').forEach(el => { el.innerHTML = qzCell_(el.dataset.qzc, Number(el.dataset.qzc) === next); });
+  document.querySelectorAll('[data-qzm]').forEach(el => { el.innerHTML = qzMeta_(el.dataset.qzm, Number(el.dataset.qzm) === next); });
+  // Module headers: "3 of 7 quizzes" + bar, or "All quizzes done". Exam rows: Phase 3 Step 4 (until then, when it opens).
+  (typeof modules !== 'undefined' ? modules : []).forEach(mod => {
+    const keys = []; for(let n = mod.range[0]; n <= Math.min(mod.range[1], 38); n++) if(QZ.quizzes[String(n).padStart(2, '0')]) keys.push(String(n).padStart(2, '0'));
+    const done = keys.filter(k => QZ.quizzes[k].best != null).length, all = keys.length && done === keys.length;
+    const sum = document.querySelector(`[data-hm-sum="${mod.num}"]`);
+    if(sum) sum.innerHTML = keys.length ? `<span class="${all ? 'ok' : ''}">${all ? 'All quizzes done' : `${done} of ${keys.length} quizzes`}</span><span class="hm-bar"><i style="width:${Math.round(done / keys.length * 100)}%"></i></span>` : '';
+    const ex = document.querySelector(`[data-qze="${mod.num}"]`), e = (QZ.exams || {})[mod.num];
+    if(ex) ex.innerHTML = e ? qzExamRow_(String(mod.num)) : `Opens after Chapter ${Math.min(mod.range[1], 38)}`;
+  });
+  if(typeof hmAutoOpen === 'function'){
+    const m = next ? (modules.find(x => next >= x.range[0] && next <= x.range[1]) || {}).num : modules.length;
+    hmAutoOpen(m || 1);
+  }
+  qzPaintProgress_();
+}
+// The peach progress card: coursework lock date, chapter quizzes, module exams, skills videos (skills.js counts).
+function qzPaintProgress_(){
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.innerHTML = v; };
+  const bar = (id, a, b) => { const el = document.getElementById(id); if(el) el.style.width = (b ? Math.round(a / b * 100) : 0) + '%'; };
+  const lock = String(QZ.lockText || '');
+  const at = lock.indexOf(' at ');
+  set('hmLock', lock ? (at > 0 ? `<b>${qzEsc(lock.slice(0, at))}</b> at ${qzEsc(lock.slice(at + 4))}` : `<b>${qzEsc(lock)}</b>`) : '<b>TBD</b>');
+  const ch = Object.keys(QZ.quizzes).filter(k => /^\d+$/.test(k)), qd = ch.filter(k => QZ.quizzes[k].best != null).length;
+  set('hmQz', qd); set('hmQzT', ch.length); bar('hmQzBar', qd, ch.length);
+  const ed = Object.values(QZ.exams || {}).filter(e => e.score != null).length;
+  set('hmEx', ed); bar('hmExBar', ed, 5);
+  const sv = typeof svCounts === 'function' ? svCounts() : { done: 0, total: 19 };
+  set('hmSv', sv.done); set('hmSvT', sv.total); bar('hmSvBar', sv.done, sv.total);
+}
+// NREMT Practice tile: hidden for classes without quizzes; "Coming soon" until the server says practice is ready.
+function qzPaintPracticeTile_(off){
+  const card = document.getElementById('practiceCard');
+  if(!card) return;
+  const ready = !off && QZ && QZ.practice === true;
+  card.disabled = !ready;
+  const soon = document.getElementById('practiceSoon'), go = document.getElementById('practiceGo');
+  if(soon) soon.style.display = ready ? 'none' : '';
+  if(go) go.style.display = ready ? '' : 'none';
 }
 
 function qzQuizRow_(key){
@@ -261,7 +349,7 @@ async function qzOpenPractice(){
     Practice.open({ cats: data.cats, modules: data.modules, attempts: data.attempts,
       onStudy: qzStudy_, onSim: qzSim_, onReview: qzPracReview_, onClose: () => {} });
   }catch(err){ alert('Couldn’t open NREMT Practice: ' + err.message); }
-  if(card) card.disabled = false;
+  if(card) card.disabled = !(QZ && QZ.practice === true);
 }
 async function qzPracBack_(){
   try{ const d = await qzPost_({ type: 'practiceHome' }); Practice.refresh({ cats: d.cats, modules: d.modules, attempts: d.attempts }); }

@@ -1265,9 +1265,11 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=3">
 <link rel="stylesheet" href="quizzes.css?v=3">
+<link rel="stylesheet" href="home.css?v=3">
 <script src="exam-player.js?v=1"></script>
 <script src="practice.js?v=1"></script>
-<script src="quizzes.js?v=7"></script>
+<script src="quizzes.js?v=8"></script>
+<script src="skills.js?v=2"></script>
 </head>
 <body>
 
@@ -1445,76 +1447,31 @@
   <div class="announcement-text" id="announcementText"></div>
   <button type="button" class="announcement-dismiss" id="announcementDismissBtn" onclick="dismissAnnouncement()" aria-label="Dismiss">&times;</button>
 </div>
-<div class="quick-access">
-  <button type="button" class="quick-card" id="studyToolsCard" onclick="toggleStudyTools()" aria-expanded="false">
-    <div class="quick-icon">📚</div>
-    <div class="quick-text">
-      <div class="qt-title" style="white-space:nowrap;">Study Tools</div>
-      <div class="qt-sub">Videos, Kahoot &amp; handouts</div>
-    </div>
+<!-- Course Content top (Dec 2026 layout; styles in home.css): the progress card (only for classes with quizzes: quizzes.js
+     fills and shows it), then Study Resources, Flashcards and NREMT Practice. -->
+<section class="hm-progress" id="hmProgress" style="display:none;" aria-label="Your progress">
+  <div class="hm-stat"><div class="hm-stat-l">Coursework locks</div><div class="hm-stat-v" id="hmLock">–</div></div>
+  <div class="hm-stat"><div class="hm-stat-l">Chapter quizzes</div><div class="hm-stat-v"><b id="hmQz">0</b> of <span id="hmQzT">38</span></div><div class="hm-bar"><i id="hmQzBar"></i></div></div>
+  <div class="hm-stat"><div class="hm-stat-l">Module exams</div><div class="hm-stat-v"><b id="hmEx">0</b> of 5</div><div class="hm-bar gold"><i id="hmExBar"></i></div></div>
+  <div class="hm-stat"><div class="hm-stat-l">Skills videos</div><div class="hm-stat-v"><b id="hmSv">0</b> of <span id="hmSvT">19</span></div><div class="hm-bar navy"><i id="hmSvBar"></i></div></div>
+</section>
+<div class="hm-tiles">
+  <button type="button" class="hm-tile" id="studyToolsCard" onclick="toggleStudyTools()" aria-expanded="false">
+    <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>
+    <span class="hm-tile-t"><b>Study Resources</b><span>Videos, Kahoot, handouts and patient scenarios</span></span>
+    <svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
   </button>
-  <a class="quick-card" href="#" id="flashcardsLink" target="_blank" rel="noopener">
-    <div class="quick-icon"><img src="data:image/png;base64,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" alt="" style="width:26px;height:26px;object-fit:contain;"></div>
-    <div class="quick-text">
-      <div class="qt-title">Flashcard App</div>
-      <div class="qt-sub">Open the practice app</div>
-    </div>
+  <a class="hm-tile" href="#" id="flashcardsLink" target="_blank" rel="noopener">
+    <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></span>
+    <span class="hm-tile-t"><b>Flashcards</b><span>Open the practice app</span></span>
+    <svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
   </a>
-  <button type="button" class="quick-card" id="scenariosCard" onclick="toggleScenariosPanel()" aria-expanded="false">
-    <div class="quick-icon">🧑‍⚕️</div>
-    <div class="quick-text">
-      <div class="qt-title">Patient Scenarios</div>
-      <div class="qt-sub">Practice simulated patient calls</div>
-    </div>
+  <button type="button" class="hm-tile" id="practiceCard" onclick="qzOpenPractice()" style="display:none;" disabled>
+    <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+    <span class="hm-tile-t"><b>NREMT Practice</b><span>Study Mode and NREMT Simulation</span></span>
+    <span class="hm-soon" id="practiceSoon">Coming soon</span>
+    <svg class="hm-tile-go" id="practiceGo" viewBox="0 0 24 24" aria-hidden="true" style="display:none;"><path d="M9 6l6 6-6 6"/></svg>
   </button>
-  <button type="button" class="quick-card" id="practiceCard" onclick="qzOpenPractice()" style="display:none;">
-    <div class="quick-icon">🎯</div>
-    <div class="quick-text">
-      <div class="qt-title">NREMT Practice</div>
-      <div class="qt-sub">Study Mode &amp; NREMT Simulation</div>
-    </div>
-  </button>
-  <a class="quick-card" id="skillsVideoCard" href="https://www.youtube.com/playlist?list=PLhzt2ipKs-VKJJA_yLqpsiG6AuL9PbA8A" target="_blank" rel="noopener">
-    <div class="quick-icon">🎬</div>
-    <div class="quick-text">
-      <div class="qt-title">Skills Video Library</div>
-      <div class="qt-sub">Required — all skills videos in one playlist</div>
-    </div>
-  </a>
-</div>
-
-<!-- Patient Scenarios — same accordion pattern as Study Tools below. Each
-     scenario is its own self-contained HTML file living in the scenarios/
-     folder (same repo/domain as this portal, NOT embedded in this file) —
-     see startScenario_/scenarioViewerFrame for why: loading it in an
-     iframe keeps students inside the portal (same tab, same URL) instead
-     of opening a new tab, which would hit the same standalone/home-screen
-     app problem triggerFileDownload_ works around elsewhere in this file. -->
-<div class="card" id="scenariosPanel" style="display:none; max-width:1040px; margin:14px auto 0; background:#fbdcc0;">
-  <div class="section-title">Patient Scenarios</div>
-  <div class="download-list">
-    <div class="download-item">
-      <div>
-        <div class="dl-name">Difficulty Breathing</div>
-        <div class="dl-sub">Simulated patient call</div>
-      </div>
-      <button type="button" onclick="startScenario('scenarios/Respiratory_Scenario.html','Difficulty Breathing')">Start</button>
-    </div>
-    <div class="download-item">
-      <div>
-        <div class="dl-name">Chest Pain</div>
-        <div class="dl-sub">Simulated patient call</div>
-      </div>
-      <button type="button" onclick="startScenario('scenarios/Cardiac_Scenario.html','Chest Pain')">Start</button>
-    </div>
-    <div class="download-item">
-      <div>
-        <div class="dl-name">Traumatic Injury</div>
-        <div class="dl-sub">Simulated patient call</div>
-      </div>
-      <button type="button" onclick="startScenario('scenarios/Trauma_Scenario.html','Traumatic Injury')">Start</button>
-    </div>
-  </div>
 </div>
 
 <!-- Full-screen takeover (position:fixed, covers the whole viewport) rather
@@ -1525,7 +1482,7 @@
 <div class="ai-modal-overlay" id="scenarioViewerWrap" style="display:none; align-items:stretch; padding:0; z-index:300;">
   <div style="background:#fff; width:100%; height:100%; display:flex; flex-direction:column;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); flex:none;">
-      <a href="#" onclick="closeScenarioViewer(); return false;" style="color:var(--orange); font-weight:700; text-decoration:none;">&larr; Back to Scenarios</a>
+      <a href="#" onclick="closeScenarioViewer(); return false;" style="color:var(--orange); font-weight:700; text-decoration:none;">&larr; Back to Study Resources</a>
       <div id="scenarioViewerTitle" style="font-weight:800; font-size:15px; color:var(--navy);"></div>
     </div>
     <iframe id="scenarioViewerFrame" src="" title="Patient Scenario" style="flex:1; width:100%; border:none; display:block; background:var(--white);"></iframe>
@@ -1533,7 +1490,7 @@
 </div>
 
 <div class="card" id="studyToolsPanel" style="display:none; max-width:1040px; margin:14px auto 0; background:#fbdcc0;">
-  <div class="section-title">Study Tools</div>
+  <div class="section-title">Study Resources</div>
   <div class="download-list">
     <div class="download-item">
       <div>
@@ -1579,6 +1536,28 @@
         <button type="button" onclick="triggerFileDownload_('forms/Assessment_Skill_Sheet.pdf','Assessment Skill Sheet.pdf')">Download</button>
       </div>
     </div>
+
+    <div class="download-item">
+      <div>
+        <div class="dl-name">Patient Scenario: Difficulty Breathing</div>
+        <div class="dl-sub">Simulated patient call</div>
+      </div>
+      <button type="button" onclick="startScenario('scenarios/Respiratory_Scenario.html','Difficulty Breathing')">Start</button>
+    </div>
+    <div class="download-item">
+      <div>
+        <div class="dl-name">Patient Scenario: Chest Pain</div>
+        <div class="dl-sub">Simulated patient call</div>
+      </div>
+      <button type="button" onclick="startScenario('scenarios/Cardiac_Scenario.html','Chest Pain')">Start</button>
+    </div>
+    <div class="download-item">
+      <div>
+        <div class="dl-name">Patient Scenario: Traumatic Injury</div>
+        <div class="dl-sub">Simulated patient call</div>
+      </div>
+      <button type="button" onclick="startScenario('scenarios/Trauma_Scenario.html','Traumatic Injury')">Start</button>
+    </div>
   </div>
 </div>
 
@@ -1598,15 +1577,11 @@
 
 
 <main>
-  <div class="toolbar">
-    <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="Search chapters (e.g. Cardiac, Airway, Shock)...">
-    </div>
-    <div class="progress-note" id="progressNote"></div>
-  </div>
-
   <div class="section-label">Modules &amp; Chapters</div>
-  <div id="chapterList"></div>
+  <div id="chapterList" class="hm-mods"></div>
+  <!-- Skills Video Library (skills.js fills it: the list, Watched / Watch, and the player pop-up) -->
+  <div class="hm-sec" style="margin-top:40px;"><div class="section-label">Required Before Academy Week</div></div>
+  <div id="svLibrary"></div>
 </main>
   </section>
 
@@ -3087,197 +3062,147 @@ function downloadChapterExtraPdf_(chapterNum, extraIndex, filename){
   triggerFileDownload_(chapterExtraResolvedUrl_(chapterNum, extraIndex), filename);
 }
 
-function buildChapterCard(ch){
-  const mat = materials[ch.n] || {};
-  const infoKey = CHAPTER_INFO_KEYS[ch.n];
+/* ---------------------------------------------------------
+   COURSE CONTENT (Dec 2026 layout; styles in home.css)
+   Modules = collapsible sections (gold numeral headers). Each chapter is one row: number tile, title + a line under it
+   (quizzes.js: quiz done / Next up / due), the chapter's links, and the quiz cell on the right (quizzes.js fills
+   [data-qzc]). Links: the lecture video(s) play right in the row; PowerPoint and Study Guide download; Skills Videos (n)
+   opens the skills video player (skills.js, tracked); More opens a drawer with the chapter's other extras (videos,
+   PDFs: the same buttons as before). Chapter 12 has the Pharmacology Quiz under it. Each module ends with its exam row
+   (Phase 3 Step 4 fills it). quizzes.js opens the module holding their next chapter (hmAutoOpen).
+   --------------------------------------------------------- */
+const HM_SVG = {
+  play: '<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  ppt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/></svg>',
+  guide: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  video: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>',
+  more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
+  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  caret: '<svg class="hm-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  exam: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>',
+};
+const hmEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hmYtId = url => ((url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{6,})/) || [])[1] || '';
+const hmSkillIds = () => new Set((typeof SKILL_VIDEOS !== 'undefined' ? SKILL_VIDEOS : []).map(v => v.id));
 
-  const card = document.createElement('div');
-  card.className = 'chapter-card';
-
-  const head = document.createElement('div');
-  head.className = 'chapter-head';
-  head.innerHTML = `
-    <div class="chapter-num">${ch.n}</div>
-    <div class="chapter-name">${ch.name}</div>
-    <div class="caret">▾</div>
-  `;
-  head.addEventListener('click', () => card.classList.toggle('open'));
-
-  const body = document.createElement('div');
-  body.className = 'chapter-body';
-
-  // Inline video playback (instead of opening YouTube in a new tab) for
-  // every chapter's lecture(s) — see toggleInlineVideo_ below. A chapter
-  // whose URL isn't a recognizable YouTube link (youtubeEmbedUrl_ returns
-  // null) still falls back to a plain external link either way. Only
-  // ch.lectures gets this treatment, not ch.extras (the supplementary
-  // skill-demo clips) — those stay as plain external links.
-  const inlineVideoChapter = ch.lectures.length > 0;
-
-  let resourceHtml;
-  let hasExtraPdf = false;
-
-  if(ch.n === 38){
-    // Special-cased layout — this is the one chapter that's both a VAOEMS
-    // certification requirement AND regular textbook content, sharing one
-    // lecture between the two (see the mcimLecture info modal for the
-    // full explanation shown to students), so it doesn't fit the generic
-    // lecture+PPT+guide row every other chapter uses below. The lecture
-    // stands alone up top since it belongs to both; VAOEMS Manual/Study
-    // Guide and the regular Chapter 38 PowerPoint/Study Guide get their
-    // own clearly-labeled sections so the two aren't confused for one
-    // another (there'd otherwise be two differently-sourced "Study Guide"
-    // buttons on the same card with nothing distinguishing them).
-    resourceHtml = '<div class="resource-row">';
-    ch.lectures.forEach(l => {
-      const embedUrl = youtubeEmbedUrl_(l.url);
-      resourceHtml += embedUrl
-        ? `<button type="button" class="res-btn lecture" data-video-label="${l.label}" onclick="toggleInlineVideo_(this, '${embedUrl}')">🎥 ${l.label}</button>`
-        : `<a class="res-btn lecture" href="${l.url}" target="_blank" rel="noopener">🎥 ${l.label}</a>`;
+// A chapter's links (left of the quiz cell).
+function hmLinks_(ch, mat, extras, infoKey){
+  const out = [];
+  const lect = ch.lectures || [];
+  if(lect.length){
+    lect.forEach(l => {
+      const embed = youtubeEmbedUrl_(l.url), label = ch.n === 38 ? 'Lecture' : l.label;
+      out.push(embed ? `<button type="button" class="hm-link" data-vid="${embed}" data-label="${hmEsc(l.label)}" onclick="hmPlay(this)">${HM_SVG.play}${hmEsc(label)}</button>`
+        : `<a class="hm-link" href="${l.url}" target="_blank" rel="noopener">${HM_SVG.play}${hmEsc(label)}</a>`);
     });
-    resourceHtml += '</div>';
-    resourceHtml += '<div class="chapter-caption">This lecture also fulfills your Chapter 38 requirement below.</div>';
-
-    resourceHtml += '<div class="chapter-section"><div class="chapter-section-label">VAOEMS Materials</div><div class="resource-row">';
-    (ch.extras || []).forEach((e) => {
-      // Download only, no View button — unlike other chapters' PDF extras,
-      // these are meant to be saved and referenced offline, not previewed
-      // inline first. driveDownloadUrl_ safely passes local forms/ paths
-      // through unchanged, so this works whether e.url is a real hosted
-      // file (the two PDFs) or a Drive link (the PowerPoint).
-      const shortSpan = e.short ? `<span class="full-label">${e.label}</span><span class="short-label">${e.short}</span>` : e.label;
-      resourceHtml += `<button type="button" class="res-btn extra" onclick="triggerFileDownload_('${driveDownloadUrl_(e.url)}', '${e.filename}')">⬇ ${shortSpan}</button>`;
-    });
-    resourceHtml += '</div></div>';
-
-    resourceHtml += '<div class="chapter-section"><div class="chapter-section-label">Chapter 38 Materials</div><div class="resource-row">';
-    resourceHtml += mat.ppt
-      ? `<button type="button" class="res-btn lecture" onclick="triggerFileDownload_('${driveDownloadUrl_(mat.ppt)}', 'Ch 38 PowerPoint.pptx')">📊 <span class="full-label">Ch 38 PowerPoint</span><span class="short-label">Ch 38 PPT</span></button>`
-      : `<span class="res-btn pending"><span class="dot"></span>PowerPoint coming soon</span>`;
-    resourceHtml += mat.guide
-      ? `<button type="button" class="res-btn lecture" onclick="triggerFileDownload_('${driveDownloadUrl_(mat.guide)}', 'Ch 38 Study Guide.pdf')">📝 Ch 38 Study Guide</button>`
-      : `<span class="res-btn pending"><span class="dot"></span>Study guide coming soon</span>`;
-    resourceHtml += '</div></div>';
-  } else {
-    resourceHtml = '<div class="resource-row">';
-    if(ch.lectures.length){
-      ch.lectures.forEach(l => {
-        const embedUrl = youtubeEmbedUrl_(l.url);
-        resourceHtml += embedUrl
-          ? `<button type="button" class="res-btn lecture" data-video-label="${l.label}" onclick="toggleInlineVideo_(this, '${embedUrl}')">🎥 ${l.label}</button>`
-          : `<a class="res-btn lecture" href="${l.url}" target="_blank" rel="noopener">🎥 ${l.label}</a>`;
-      });
-    } else if(!ch.noLecture){
-      resourceHtml += `<span class="res-btn pending"><span class="dot"></span>Lecture coming soon</span>`;
-    }
-    resourceHtml += mat.pptParts
-      ? mat.pptParts.map(p => `<button type="button" class="res-btn lecture" onclick="triggerFileDownload_('${driveDownloadUrl_(p.url)}', 'Chapter ${ch.n} PowerPoint ${p.label}.pptx')">📊 PowerPoint ${p.label}</button>`).join('')
-      : mat.ppt
-        ? `<button type="button" class="res-btn lecture" onclick="triggerFileDownload_('${driveDownloadUrl_(mat.ppt)}', 'Chapter ${ch.n} PowerPoint.pptx')">📊 <span class="full-label">PowerPoint</span><span class="short-label">PPT</span></button>`
-        : `<span class="res-btn pending"><span class="dot"></span>PowerPoint coming soon</span>`;
-    resourceHtml += mat.guide
-      ? `<button type="button" class="res-btn lecture" onclick="triggerFileDownload_('${driveDownloadUrl_(mat.guide)}', 'Chapter ${ch.n} Study Guide.pdf')">📝 Study Guide</button>`
-      : `<span class="res-btn pending"><span class="dot"></span>Study guide coming soon</span>`;
-    resourceHtml += '</div>';
-
-    // An extra that's a PDF (a real forms/ file, e.g. Chapter 12's
-    // Pharmacology Table, or — still supported, see
-    // chapterExtraResolvedUrl_ — an embedded data:application/pdf URI) gets
-    // a View + Download pair instead of the plain target="_blank" link used
-    // for the other (YouTube) extras. That plain-link path is fine for a
-    // real file, but was actively broken for the embedded case: a new tab
-    // navigating straight to a large data: URI shows blank on several
-    // mobile browsers — the same bug already fixed for the Study Tools
-    // PDFs, just generalized here instead of hard-coded to one chapter. See
-    // viewChapterExtraPdf_/downloadChapterExtraPdf_ below.
-    if(ch.extras && ch.extras.length){
-      resourceHtml += '<div class="resource-row extras-row">';
-      ch.extras.forEach((e, i) => {
-        if(e.url.startsWith('data:application/pdf') || e.url.toLowerCase().endsWith('.pdf')){
-          hasExtraPdf = true;
-          resourceHtml += `<button type="button" class="res-btn extra" onclick="viewChapterExtraPdf_(${ch.n}, ${i}, '${e.label}', this)">📄 ${e.label}</button>`;
-          resourceHtml += `<button type="button" class="res-btn extra" onclick="downloadChapterExtraPdf_(${ch.n}, ${i}, '${e.label}.pdf')">⬇ Download</button>`;
-        } else if(e.embed){
-          // Same inline-iframe mechanism as the primary lecture buttons above
-          // (toggleInlineVideo_) rather than the plain new-tab link other
-          // extras use — for a video that's essentially lecture content, just
-          // not one of the numbered lecture parts.
-          resourceHtml += `<button type="button" class="res-btn extra" data-video-label="${e.label}" onclick="toggleInlineVideo_(this, '${e.url}')">🎥 ${e.label}</button>`;
-        } else {
-          resourceHtml += `<a class="res-btn extra" href="${e.url}" target="_blank" rel="noopener">▶ ${e.label}</a>`;
-        }
-      });
-      resourceHtml += '</div>';
-    }
+  }else if(!ch.noLecture){
+    out.push(`<span class="hm-link soon">${HM_SVG.play}Lecture soon</span>`);
   }
-
-  body.innerHTML = (infoKey ? `<div class="ai-instr-slot" data-info="${infoKey}" data-label="Important Note" data-icon="⚠️" data-note="1"></div>` : '')
-    + resourceHtml
-    + (inlineVideoChapter ? '<div class="inline-video-wrap" style="display:none;"></div>' : '')
-    + (hasExtraPdf ? '<div class="inline-extra-wrap" style="display:none;"></div>' : '')
-    + (ch.note ? `<div class="chapter-note">⚠️ ${ch.note}</div>` : '')
-    + (ch.n !== 39 ? `<div data-qz="${String(ch.n).padStart(2, '0')}"></div>` : '') // (quiz rows: quizzes.js fills them)
-    + (ch.n === 12 ? '<div data-qz="pharm"></div>' : '');
-
-  card.appendChild(head);
-  card.appendChild(body);
-  return card;
+  const ppt = (p, label, name) => `<button type="button" class="hm-link" onclick="triggerFileDownload_('${driveDownloadUrl_(p)}', '${name}')">${HM_SVG.ppt}${label}</button>`;
+  if(mat.pptParts) mat.pptParts.forEach(p => out.push(ppt(p.url, 'PowerPoint ' + hmEsc(p.label), `Chapter ${ch.n} PowerPoint ${p.label}.pptx`)));
+  else if(mat.ppt) out.push(ppt(mat.ppt, 'PowerPoint', ch.n === 38 ? 'Ch 38 PowerPoint.pptx' : `Chapter ${ch.n} PowerPoint.pptx`));
+  else if(!ch.noLecture) out.push(`<span class="hm-link soon">${HM_SVG.ppt}PowerPoint soon</span>`);
+  if(mat.guide) out.push(`<button type="button" class="hm-link" onclick="triggerFileDownload_('${driveDownloadUrl_(mat.guide)}', '${ch.n === 38 ? 'Ch 38 Study Guide.pdf' : `Chapter ${ch.n} Study Guide.pdf`}')">${HM_SVG.guide}Study Guide</button>`);
+  else if(!ch.noLecture) out.push(`<span class="hm-link soon">${HM_SVG.guide}Study Guide soon</span>`);
+  const sk = (typeof SKILL_VIDEOS !== 'undefined' ? SKILL_VIDEOS : []).filter(v => v.ch === ch.n);
+  if(sk.length) out.push(`<button type="button" class="hm-link sk" onclick="svOpenChapter(${ch.n})">${HM_SVG.video}${sk.length > 1 ? `Skills Videos (${sk.length})` : 'Skills Video'}</button>`);
+  if(extras.length) out.push(`<button type="button" class="hm-link" aria-expanded="false" onclick="hmMore(this)">${HM_SVG.more}${ch.n === 38 ? 'VAOEMS' : 'More'} (${extras.length})</button>`);
+  if(infoKey) out.push(`<button type="button" class="hm-link" onclick="showInfoModal('${infoKey}')">${HM_SVG.info}Note</button>`);
+  return out.join('');
 }
-
-function renderChapters(filter){
+// The More drawer: the chapter's extras other than skills videos (same buttons and viewers as before).
+function hmDrawer_(ch, extras){
+  if(!extras.length) return '';
+  let h = '<div class="resource-row extras-row">', pdf = false, embed = false;
+  extras.forEach(({ e, i }) => {
+    if(ch.n === 38){
+      const shortSpan = e.short ? `<span class="full-label">${e.label}</span><span class="short-label">${e.short}</span>` : e.label;
+      h += `<button type="button" class="res-btn extra" onclick="triggerFileDownload_('${driveDownloadUrl_(e.url)}', '${e.filename}')">⬇ ${shortSpan}</button>`;
+    }else if(e.url.startsWith('data:application/pdf') || e.url.toLowerCase().endsWith('.pdf')){
+      pdf = true;
+      h += `<button type="button" class="res-btn extra" onclick="viewChapterExtraPdf_(${ch.n}, ${i}, '${e.label}', this)">📄 ${e.label}</button>`;
+      h += `<button type="button" class="res-btn extra" onclick="downloadChapterExtraPdf_(${ch.n}, ${i}, '${e.label}.pdf')">⬇ Download</button>`;
+    }else if(e.embed){
+      embed = true;
+      h += `<button type="button" class="res-btn extra" data-video-label="${e.label}" onclick="toggleInlineVideo_(this, '${e.url}')">🎥 ${e.label}</button>`;
+    }else{
+      h += `<a class="res-btn extra" href="${e.url}" target="_blank" rel="noopener">▶ ${e.label}</a>`;
+    }
+  });
+  h += '</div>';
+  if(ch.n === 38) h += '<div class="chapter-caption">VAOEMS MCIM I certification materials. The lecture above also fulfills your Chapter 38 requirement.</div>';
+  return `<div class="chapter-body hm-drawer" hidden>${h}${embed ? '<div class="inline-video-wrap" style="display:none;"></div>' : ''}${pdf ? '<div class="inline-extra-wrap" style="display:none;"></div>' : ''}</div>`;
+}
+function buildChapterRow(ch){
+  const mat = materials[ch.n] || {}, infoKey = CHAPTER_INFO_KEYS[ch.n], skill = hmSkillIds();
+  const extras = (ch.extras || []).map((e, i) => ({ e, i })).filter(({ e }) => !skill.has(hmYtId(e.url)));
+  const k = String(ch.n).padStart(2, '0');
+  const row = document.createElement('div');
+  row.className = 'hm-row';
+  row.dataset.ch = ch.n;
+  row.innerHTML = `<div class="hm-main"><div class="hm-tilenum">${ch.n}<span class="hm-check">${HM_SVG.check}</span></div>
+      <div class="hm-title"><b>${hmEsc(ch.name)}</b><div class="hm-meta" data-qzm="${k}"></div>${ch.note ? `<div class="hm-note">⚠️ ${ch.note}</div>` : ''}</div></div>
+    <div class="hm-links">${hmLinks_(ch, mat, extras, infoKey)}</div>
+    <div class="hm-quiz" ${ch.n !== 39 ? `data-qzc="${k}"` : ''}></div>
+    <div class="hm-video inline-video-wrap" hidden></div>
+    ${hmDrawer_(ch, extras)}
+    ${ch.n === 12 ? '<div class="hm-sub"><div data-qz="pharm"></div></div>' : ''}`;
+  return row;
+}
+// A lecture video plays under its row (tap again to close it).
+function hmPlay(btn){
+  const wrap = btn.closest('.hm-row').querySelector('.hm-video');
+  if(wrap._btn === btn){ wrap.innerHTML = ''; wrap.hidden = true; wrap._btn = null; btn.classList.remove('on'); return; }
+  if(wrap._btn) wrap._btn.classList.remove('on');
+  wrap.innerHTML = `<iframe src="${btn.dataset.vid}" title="${hmEsc(btn.dataset.label)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  wrap.hidden = false; wrap._btn = btn; btn.classList.add('on');
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function hmMore(btn){
+  const d = btn.closest('.hm-row').querySelector('.hm-drawer');
+  d.hidden = !d.hidden; btn.classList.toggle('on', !d.hidden); btn.setAttribute('aria-expanded', String(!d.hidden));
+}
+// Modules: opened or closed by hand stays that way this visit; otherwise quizzes.js opens the one with their next chapter.
+const hmHand = {};
+function hmToggleMod(num){
+  const el = document.querySelector(`.hm-mod[data-mod="${num}"]`);
+  const open = !el.classList.contains('open');
+  hmHand[num] = open; el.classList.toggle('open', open);
+  el.querySelector('.hm-mod-head').setAttribute('aria-expanded', String(open));
+}
+function hmAutoOpen(num){
+  document.querySelectorAll('.hm-mod').forEach(el => {
+    const n = Number(el.dataset.mod), open = n in hmHand ? hmHand[n] : n === num;
+    el.classList.toggle('open', open);
+    el.querySelector('.hm-mod-head').setAttribute('aria-expanded', String(open));
+  });
+}
+function renderChapters(){
   const list = document.getElementById('chapterList');
   list.innerHTML = '';
-  const q = (filter||'').trim().toLowerCase();
-  let shown = 0;
-
   modules.forEach(mod => {
-    const modChapters = chapters.filter(c => c.n >= mod.range[0] && c.n <= mod.range[1] &&
-      (!q || c.name.toLowerCase().includes(q) || String(c.n).includes(q) ||
-       (CHAPTER_SEARCH_KEYWORDS[c.n] || []).some(k => k.includes(q))));
-
-    if(!modChapters.length) return;
-    shown += modChapters.length;
-
-    const block = document.createElement('div');
-    block.className = 'module-block';
-    if(q) block.classList.add('open'); // auto-expand when searching so matches are visible
-
-    const modHead = document.createElement('div');
-    modHead.className = 'module-head';
-    modHead.innerHTML = `
-      <span class="module-badge">Module ${mod.num}</span>
-      <span class="module-title">${mod.name}</span>
-      <span class="module-range">Ch. ${mod.range[0]}&ndash;${mod.range[1]}</span>
-      <span class="module-caret">▾</span>
-    `;
-    modHead.addEventListener('click', () => block.classList.toggle('open'));
-    block.appendChild(modHead);
-
-    const innerList = document.createElement('div');
-    innerList.className = 'chapter-list';
-    modChapters.forEach(ch => innerList.appendChild(buildChapterCard(ch)));
-    block.appendChild(innerList);
-
-    const examReminder = document.createElement('div');
-    examReminder.className = 'module-exam-reminder qz-holder';
-    examReminder.innerHTML = `<div data-qz-exam="${mod.num}"></div>` // (the exam row: quizzes.js fills it)
-      + (mod.num === 5 ? `<div class="qz-final">Just a reminder — the Final Exam will be in person at Academy Week. Study up and good luck!</div>` : '');
-    block.appendChild(examReminder);
-
-    list.appendChild(block);
+    const sec = document.createElement('section');
+    sec.className = 'hm-mod';
+    sec.dataset.mod = mod.num;
+    sec.innerHTML = `<button type="button" class="hm-mod-head" aria-expanded="false" onclick="hmToggleMod(${mod.num})">
+        <span class="hm-num">${mod.num}</span><span class="hm-mod-t"><b>${hmEsc(mod.name)}</b><span>Chapters ${mod.range[0]}–${mod.range[1]}</span></span>
+        <span class="hm-mod-sum" data-hm-sum="${mod.num}"></span>${HM_SVG.caret}</button><div class="hm-mod-body"></div>`;
+    const body = sec.querySelector('.hm-mod-body');
+    chapters.filter(c => c.n >= mod.range[0] && c.n <= mod.range[1]).forEach(ch => body.appendChild(buildChapterRow(ch)));
+    body.insertAdjacentHTML('beforeend', `<div class="hm-exam" data-hm-exam="${mod.num}" style="display:none;"><span class="hm-exam-ic">${HM_SVG.exam}</span>
+        <span class="hm-exam-t">Module ${mod.num} Exam</span><span class="hm-exam-r" data-qze="${mod.num}"></span></div>`
+      + (mod.num === 5 ? '<div class="hm-final">Just a reminder: the Final Exam will be in person at Academy Week. Study up and good luck!</div>' : ''));
+    list.appendChild(sec);
   });
-
-  document.getElementById('progressNote').textContent =
-    q ? `${shown} of ${chapters.length} chapters match` : '';
-  if(typeof qzPaint === 'function') qzPaint(); // (search redraws the chapters: refill their quiz rows)
+  hmAutoOpen(1);
+  if(typeof qzPaint === 'function') qzPaint();
 }
-
-document.getElementById('searchInput').addEventListener('input', e => renderChapters(e.target.value));
 
 // TODO(Bella): set this to your Flashcards/Labeling/NREMT Quiz app URL.
 document.getElementById('flashcardsLink').href = "https://elevateems.github.io/flashcards/";
 
-renderChapters('');
+renderChapters();
 
 
 
@@ -5259,16 +5184,6 @@ function toggleStudyTools(){
   if(!isOpen) panel.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-// Same accordion pattern as toggleStudyTools above, for the Patient
-// Scenarios picker list.
-function toggleScenariosPanel(){
-  const panel = document.getElementById('scenariosPanel');
-  const btn = document.getElementById('scenariosCard');
-  const isOpen = panel.style.display !== 'none';
-  panel.style.display = isOpen ? 'none' : 'block';
-  btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-  if(!isOpen) panel.scrollIntoView({behavior:'smooth', block:'nearest'});
-}
 
 // Loads a scenario's HTML file (scenarios/ folder, same domain as this
 // portal) into an iframe right here in the page — no new tab, address bar
@@ -5276,7 +5191,7 @@ function toggleScenariosPanel(){
 // images embedded as base64 inside it), so this is just pointing the
 // iframe at it, nothing to fetch/decode on this end.
 function startScenario(url, title){
-  document.getElementById('scenariosPanel').style.display = 'none';
+  document.getElementById('studyToolsPanel').style.display = 'none';
   document.getElementById('scenarioViewerTitle').textContent = title;
   document.getElementById('scenarioViewerFrame').src = url;
   document.getElementById('scenarioViewerWrap').style.display = 'flex';
@@ -5285,6 +5200,7 @@ function startScenario(url, title){
 function closeScenarioViewer(){
   document.getElementById('scenarioViewerWrap').style.display = 'none';
   document.getElementById('scenarioViewerFrame').src = ''; // stop it running in the background
+  document.getElementById('studyToolsPanel').style.display = 'block'; // (back to Study Resources, where the scenarios are)
 }
 
 // EMT_Course_Checklist.pdf is a real hosted file (forms/ folder), not
@@ -5445,7 +5361,7 @@ let scheduleTitle = 'Suggested Schedule'; // 'Course Schedule' for a class with 
    Assignment cards put the button beside the title; the Resources page
    keeps its pop-ups (Code / Policy buttons) so cards stay even height.
    Static ones are <div class="ai-instr-slot" data-info="key"> in the
-   markup (chapters add theirs in buildChapterCard, which runs before
+   markup (chapter notes are a Note link in their row now; these run before
    ASSIGNMENT_INFO exists), all filled in once the page has loaded.
    --------------------------------------------------------- */
 function instrFold(key, opts){
