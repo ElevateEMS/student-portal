@@ -1259,6 +1259,7 @@
 <link rel="stylesheet" href="exam-player.css?v=4">
 <link rel="stylesheet" href="quizzes.css?v=9">
 <link rel="stylesheet" href="home.css?v=11">
+<link rel="stylesheet" href="resources.css?v=1">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=20"></script>
@@ -1585,106 +1586,44 @@
 
   <section id="tab-links" class="app-tab">
 <main>
-  <div class="quick-access">
-    <a class="quick-card has-corner" href="https://www2.jblearning.com//my-account/login" target="_blank" rel="noopener">
-      <button type="button" class="qc-corner-btn" onclick="event.preventDefault(); event.stopPropagation(); showInfoModal('jblCourseCode');" aria-label="Course code and how to register it">Code</button>
-      <div class="quick-icon">📘</div>
-      <div class="quick-text">
-        <div class="qt-title">JB Learning Login</div>
-        <div class="qt-sub">Digital textbook</div>
-      </div>
+  <!-- RESOURCES (Dec 2026 revamp; styles in resources.css + home.css tiles): short cards only, details live in pop-ups
+       (no ⓘ icons, no pills). Row 1 the class (schedule, syllabus, Google Meet), row 2 textbook + tuition, row 3 review
+       sessions (+ the discussion board later). loadResourcesPageInfo fills them; resOpen* open the pop-ups. -->
+  <div class="hm-tiles rs-tiles">
+    <button type="button" class="hm-tile" id="resSchedCard" onclick="resOpenDoc('schedule')" disabled>
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg></span>
+      <span class="hm-tile-t"><b class="res-sched-title">Suggested Schedule</b><span id="resSchedSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('schedule')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('schedule')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
+    </button>
+    <button type="button" class="hm-tile" id="resSylCard" onclick="resOpenDoc('syllabus')" disabled>
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+      <span class="hm-tile-t"><b>Course Syllabus</b><span id="resSylSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('syllabus')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('syllabus')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
+    </button>
+    <a class="hm-tile is-off" id="resMeetCard" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.classList.contains('is-off')) return false;">
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10l6-3.5v11l-6-3.5"/></svg></span>
+      <span class="hm-tile-t"><b>Virtual Class Link</b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-
-    <div class="quick-card" id="resScheduleLoading" style="cursor:default;">
-      <div class="quick-icon">🗓️</div>
-      <div class="quick-text">
-        <div class="qt-title res-sched-title">Suggested Schedule</div>
-        <div class="qt-sub">Loading…</div>
-      </div>
-    </div>
-    <div class="quick-card res-doc-card" id="resScheduleBtn" style="display:none;">
-      <div class="res-doc-head">
-        <div class="quick-icon">🗓️</div>
-        <div class="quick-text">
-          <div class="qt-title res-sched-title">Suggested Schedule</div>
-          <div class="qt-sub res-sched-sub" style="display:none;">Your quiz and exam due dates follow this schedule</div>
-        </div>
-      </div>
-      <div class="res-doc-actions">
-        <button type="button" class="ai-btn" onclick="viewCohortDocument('schedule', scheduleTitle)">View</button>
-        <button type="button" class="ai-btn res-doc-download-btn" onclick="downloadCohortDocument('schedule')">Download</button>
-      </div>
-    </div>
-    <div class="quick-card" id="resScheduleNote" style="display:none; cursor:default;">
-      <div class="quick-icon">🗓️</div>
-      <div class="quick-text">
-        <div class="qt-title res-sched-title">Suggested Schedule</div>
-        <div class="qt-sub">Not uploaded yet — check back soon</div>
-      </div>
-    </div>
-
-    <div class="quick-card" id="resSyllabusLoading" style="cursor:default;">
-      <div class="quick-icon">📄</div>
-      <div class="quick-text">
-        <div class="qt-title">Course Syllabus</div>
-        <div class="qt-sub">Loading…</div>
-      </div>
-    </div>
-    <div class="quick-card res-doc-card" id="resSyllabusBtn" style="display:none;">
-      <div class="res-doc-head">
-        <div class="quick-icon">📄</div>
-        <div class="quick-text">
-          <div class="qt-title">Course Syllabus</div>
-        </div>
-      </div>
-      <div class="res-doc-actions">
-        <button type="button" class="ai-btn" onclick="viewCohortDocument('syllabus', 'Course Syllabus')">View</button>
-        <button type="button" class="ai-btn res-doc-download-btn" onclick="downloadCohortDocument('syllabus')">Download</button>
-      </div>
-    </div>
-    <div class="quick-card" id="resSyllabusNote" style="display:none; cursor:default;">
-      <div class="quick-icon">📄</div>
-      <div class="quick-text">
-        <div class="qt-title">Course Syllabus</div>
-        <div class="qt-sub">Not uploaded yet — check back soon</div>
-      </div>
-    </div>
-
-    <a class="quick-card has-corner" href="https://tally.so/r/RGZ8A9" target="_blank" rel="noopener">
-      <button type="button" class="qc-corner-btn warn" id="tuitionPolicyBtn" style="display:none;" onclick="event.preventDefault(); event.stopPropagation(); showInfoModal('tuitionLatePolicy');" aria-label="Late Payment Policy"><span class="qc-warn-ic" aria-hidden="true">⚠</span> Policy</button>
-      <div class="quick-icon">💳</div>
-      <div class="quick-text">
-        <div class="qt-title" style="white-space:nowrap;">Tuition Payment Portal</div>
-        <div class="qt-sub">Make a tuition payment</div>
-        <div class="qt-sub" id="tuitionDueSub" style="display:none; align-items:center; gap:6px; font-weight:700; color:var(--navy);">
-          <span id="tuitionDueText"></span>
-        </div>
-      </div>
-    </a>
-
-    <div class="quick-card" id="resMeetLoading" style="cursor:default; background:#FBEADD;">
-      <div class="quick-icon">📹</div>
-      <div class="quick-text">
-        <div class="qt-title">Virtual Class Link</div>
-        <div class="qt-sub">Loading…</div>
-      </div>
-    </div>
-    <a class="quick-card" id="resMeetBtn" href="#" target="_blank" rel="noopener" style="display:none; background:#FBEADD;">
-      <div class="quick-icon">📹</div>
-      <div class="quick-text">
-        <div class="qt-title">Virtual Class Link</div>
-        <div class="qt-sub">Join this cohort's Google Meet</div>
-      </div>
-    </a>
-    <div class="quick-card" id="resMeetNote" style="display:none; cursor:default; background:#FBEADD;">
-      <div class="quick-icon">📹</div>
-      <div class="quick-text">
-        <div class="qt-title">Virtual Class Link</div>
-        <div class="qt-sub">Not set yet — check back soon</div>
-      </div>
-    </div>
   </div>
-
+  <div class="hm-tiles rs-tiles rs-two">
+    <button type="button" class="hm-tile" onclick="resOpenJbl()">
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5.5v14c-3.2-1.8-6.5-1.8-9.5-.5zM21.5 5.5c-3-1.3-6.3-1.3-9.5.5v14c3.2-1.8 6.5-1.8 9.5-.5z"/></svg></span>
+      <span class="hm-tile-t"><b>JB Learning</b><span>Digital textbook</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button type="button" class="hm-tile" onclick="resOpenTuition()">
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
+      <span class="hm-tile-t"><b>Tuition Payment Portal</b><span id="resTuitionSub">Make a tuition payment</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div class="hm-tiles rs-tiles rs-two">
+    <button type="button" class="hm-tile" onclick="resOpenReview()">
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg></span>
+      <span class="hm-tile-t"><b>Review Sessions</b><span id="resReviewSub">Sign up for a session</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <!-- JB Learning / Tuition pop-up (resOpenJbl / resOpenTuition fill it) -->
+  <div class="ai-modal-overlay rs-pop" id="resPop" style="display:none;" onclick="if(event.target === this) resClosePop()">
+    <div class="ai-modal"><h3 id="resPopTitle"></h3><div id="resPopBody"></div>
+      <div class="rs-pop-btns"><button type="button" class="rs-btn ghost" onclick="resClosePop()">Close</button><a class="rs-btn" id="resPopGo" href="#" target="_blank" rel="noopener"></a></div></div>
+  </div>
   <!-- Inline Syllabus/Schedule viewer — shown by viewCohortDocument(),
        hidden again by closeCohortDocumentViewer(). Sits below the Quick
        Access grid (not inside it) since it needs the full page width. -->
@@ -1696,17 +1635,11 @@
     <div id="resDocViewerBody" style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); overflow:hidden; min-height:200px;"></div>
   </div>
 
-  <!-- Review Session Sign-Up — sits below the doc viewer, full page width
-       for the same reason. Two independent sections, each with its own
-       save action and status message: dates auto-save on toggle (no
-       button), question/screenshot need an explicit Submit click. Kept
-       genuinely separate — not just visually — so one never touches the
-       other's data. See loadReviewSessionInfo / saveReviewSessionDates /
-       submitReviewSessionQuestion below. -->
-  <div style="max-width:1040px; margin:20px auto 0; padding:0 24px; display:flex; flex-direction:column; gap:16px;">
-
-    <div id="reviewSignupBox" style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); padding:20px 22px;">
-      <div style="font-weight:800; font-size:15px; color:var(--navy); margin-bottom:10px;">📚 Review Session Sign-Up</div>
+  <!-- Review Sessions pop-up (resOpenReview): the sign-up dates and the questions form, same ids and saving as before. -->
+  <div class="ai-modal-overlay rs-pop" id="reviewPop" style="display:none;" onclick="if(event.target === this) resCloseReview()">
+    <div class="ai-modal rs-review"><div class="rs-review-head"><h3>Review Sessions</h3><button type="button" class="rs-x" onclick="resCloseReview()" aria-label="Close">×</button></div>
+    <div id="reviewSignupBox" class="rs-sec">
+      <div class="rs-h">Sign up</div>
 
       <div class="ai-desc" style="font-size:13px; margin-bottom:16px; line-height:1.5;">
         Please complete this at least 24 hours in advance if you plan to attend a review session via Google Meet.
@@ -1726,8 +1659,8 @@
       <div id="reviewSessionDatesStatusMsg" class="ai-status-msg" style="margin-top:6px;"></div>
     </div>
 
-    <div style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); padding:20px 22px;">
-      <div style="font-weight:800; font-size:15px; color:var(--navy); margin-bottom:14px;">💬 Questions or Topics for the Session</div>
+    <div class="rs-sec">
+      <div class="rs-h">Questions or topics for the session</div>
 
       <!-- Each question is for one session (picked here), and they can send as many as they like. -->
       <label for="reviewSessionQuestionDate" style="font-weight:700; font-size:13.5px; color:var(--navy); display:block; margin-bottom:6px;">Which session is this for?</label>
@@ -1746,7 +1679,7 @@
       <!-- What they've sent, by session (newest first), each with × to take it back. -->
       <div id="reviewSessionMyQuestions" class="rs-myq" style="display:none;"></div>
     </div>
-
+    </div>
   </div>
 </main>
   </section>
@@ -5556,8 +5489,7 @@ function showReviewAssessNext_(dates){
 }
 function goToReviewSignup_(){
   showAppTab('links');
-  const box = document.getElementById('reviewSignupBox');
-  if(box) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  resOpenReview(); // (the Review Sessions pop-up)
 }
 
 // PAPERWORK REVIEW (set by Bella/Nick in the Admin app after they submit their contact sheets + Clinical Training
@@ -6051,18 +5983,10 @@ async function loadAssignmentDeadlines(){
     setDeadlineText('scheduleRaDue', d.academyWeekReadiness);
     setDeadlineText('testPrepDue', d.academyWeekReadiness);
 
-    const tuitionDueSub = document.getElementById('tuitionDueSub');
-    const tuitionDueText = document.getElementById('tuitionDueText');
-    if(tuitionDueSub && tuitionDueText){
-      if(d.tuitionFinalPayment){
-        tuitionDueText.textContent = 'Final Payments Due: ' + d.tuitionFinalPayment + ' at 11:59 PM';
-        tuitionDueSub.style.display = 'flex';
-        const tpb = document.getElementById('tuitionPolicyBtn'); if(tpb) tpb.style.display = '';
-      }else{
-        tuitionDueSub.style.display = 'none';
-        const tpb = document.getElementById('tuitionPolicyBtn'); if(tpb) tpb.style.display = 'none';
-      }
-    }
+    // Tuition card: "Due <date>" (the pop-up has the full line and the late payment policy).
+    resTuitionDue = d.tuitionFinalPayment || '';
+    const tSub = document.getElementById('resTuitionSub');
+    if(tSub) tSub.textContent = resTuitionDue ? 'Final payments due ' + String(resTuitionDue).replace(/^[A-Za-z]+,\s*/, '').replace(/,\s*\d{4}$/, '') : 'Make a tuition payment';
   }catch(err){
     console.error("loadAssignmentDeadlines error:", err);
     // fails silently — due-date lines just stay blank until it loads
@@ -6099,30 +6023,12 @@ async function loadResourcesPageInfo(){
     // make three cards suddenly pop into a grid that looked like it only
     // had two items — swapping Loading for the real state reads as content
     // settling in, not a layout glitch.
-    document.getElementById('resScheduleLoading').style.display = 'none';
-    document.getElementById('resSyllabusLoading').style.display = 'none';
-    document.getElementById('resMeetLoading').style.display = 'none';
-
-    document.getElementById('resSyllabusBtn').style.display = info.syllabusAvailable ? 'flex' : 'none';
-    document.getElementById('resSyllabusNote').style.display = info.syllabusAvailable ? 'none' : 'flex';
-
-    document.getElementById('resScheduleBtn').style.display = info.scheduleAvailable ? 'flex' : 'none';
-    document.getElementById('resScheduleNote').style.display = info.scheduleAvailable ? 'none' : 'flex';
     // A class with its own quiz & exam deadlines (Admin: Quiz & exam deadlines → Custom) follows its schedule for real.
     scheduleTitle = info.scheduleCustom ? 'Course Schedule' : 'Suggested Schedule';
     document.querySelectorAll('.res-sched-title').forEach(el => { el.textContent = scheduleTitle; });
-    document.querySelectorAll('.res-sched-sub').forEach(el => { el.style.display = info.scheduleCustom ? '' : 'none'; });
-
-    const meetBtn = document.getElementById('resMeetBtn');
-    const meetNote = document.getElementById('resMeetNote');
-    if(info.meetLink){
-      meetBtn.href = info.meetLink;
-      meetBtn.style.display = 'flex';
-      meetNote.style.display = 'none';
-    }else{
-      meetBtn.style.display = 'none';
-      meetNote.style.display = 'flex';
-    }
+    resDocCard_('resSchedCard', 'resSchedSub', info.scheduleAvailable, info.scheduleCustom ? 'Your due dates follow this' : 'Week by week');
+    resDocCard_('resSylCard', 'resSylSub', info.syllabusAvailable, 'Policies and requirements');
+    resMeetCard_(info.meetLink);
 
     jblCourseCodeValue = info.jblCourseCode || '';
     fillJblCode_();
@@ -6154,13 +6060,60 @@ async function loadResourcesPageInfo(){
     // than leaving them stuck on Loading forever — a request that fails
     // outright (network error, etc.) still deserves a card that looks
     // finished, not one permanently mid-thought.
-    document.getElementById('resScheduleLoading').style.display = 'none';
-    document.getElementById('resSyllabusLoading').style.display = 'none';
-    document.getElementById('resMeetLoading').style.display = 'none';
-    document.getElementById('resScheduleNote').style.display = 'flex';
-    document.getElementById('resSyllabusNote').style.display = 'flex';
-    document.getElementById('resMeetNote').style.display = 'flex';
+    resDocCard_('resSchedCard', 'resSchedSub', false);
+    resDocCard_('resSylCard', 'resSylSub', false);
+    resMeetCard_('');
   }
+}
+
+// The Resources cards (Dec 2026 revamp): short line only; not there yet = "Not uploaded yet" and the card can't be clicked.
+function resDocCard_(cardId, subId, ok, line){
+  const card = document.getElementById(cardId), sub = document.getElementById(subId);
+  if(!card) return;
+  card.disabled = !ok;
+  sub.textContent = ok ? line : 'Not uploaded yet, check back soon';
+  const dl = card.querySelector('.rs-dl'); if(dl) dl.hidden = !ok;
+}
+function resMeetCard_(link){
+  const a = document.getElementById('resMeetCard');
+  if(!a) return;
+  a.classList.toggle('is-off', !link);
+  a.setAttribute('aria-disabled', String(!link));
+  a.href = link || '#';
+  document.getElementById('resMeetSub').textContent = link ? 'Join class on Google Meet' : 'Not set yet, check back soon';
+}
+function resOpenDoc(type){ viewCohortDocument(type, type === 'schedule' ? scheduleTitle : 'Course Syllabus'); }
+// JB Learning and Tuition: the details and the link live in a pop-up.
+let resTuitionDue = '';
+function resOpenPop_(title, html, goText, goHref){
+  document.getElementById('resPopTitle').textContent = title;
+  document.getElementById('resPopBody').innerHTML = html;
+  const go = document.getElementById('resPopGo');
+  go.textContent = goText; go.href = goHref;
+  document.getElementById('resPop').style.display = 'flex';
+}
+function resClosePop(){ document.getElementById('resPop').style.display = 'none'; }
+function resOpenJbl(){
+  const code = jblCourseCodeValue ? `<div class="rs-code"><span>Course code</span><b id="rsCodeVal">${escapeHtml_(jblCourseCodeValue)}</b><button type="button" class="rs-btn small ghost" onclick="resCopyCode(this)">Copy</button></div>` : '';
+  const steps = ASSIGNMENT_INFO.jblCourseCode.body.replace('(course code found below)', jblCourseCodeValue ? '(the course code above)' : '(your instructor will share it)');
+  resOpenPop_('JB Learning', code + steps, 'Open JB Learning', 'https://www2.jblearning.com//my-account/login');
+}
+function resCopyCode(btn){
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+  try{ navigator.clipboard.writeText(jblCourseCodeValue).then(done, () => {}); }catch(e){}
+}
+function resOpenTuition(){
+  const due = resTuitionDue ? `<p class="rs-due">Final payments due: <b>${escapeHtml_(resTuitionDue)} at 11:59 PM</b></p>` : '';
+  resOpenPop_('Tuition Payment Portal', due + ASSIGNMENT_INFO.tuitionLatePolicy.body, 'Make a payment', 'https://tally.so/r/RGZ8A9');
+}
+function resOpenReview(){ document.getElementById('reviewPop').style.display = 'flex'; }
+function resCloseReview(){ document.getElementById('reviewPop').style.display = 'none'; }
+// The Review Sessions card's line: their next signed-up date, or sign up / none scheduled.
+function resReviewSub_(available, selected){
+  const el = document.getElementById('resReviewSub'); if(!el) return;
+  const toTime = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]).getTime() : NaN; };
+  const next = selected.filter(d => available.includes(d) && !isNaN(toTime(d))).sort((a, b) => toTime(a) - toTime(b))[0];
+  el.textContent = next ? 'Next: ' + next : available.length ? 'Sign up for a session' : 'No sessions scheduled yet';
 }
 
 // See the comment inside loadResourcesPageInfo above for why this is a
@@ -6468,6 +6421,7 @@ async function loadReviewSessionInfo(){
     const emptyMsg = document.getElementById('reviewSessionDatesEmpty');
     const availableDates = info.availableDates || [];
 
+    resReviewSub_(availableDates, info.selectedDates || []);
     if(!availableDates.length){
       grid.innerHTML = '';
       emptyMsg.style.display = 'block';
@@ -6502,6 +6456,7 @@ function queueReviewSessionSave_(fn){
 // at all — see handleReviewSessionDatesUpdate in Code.gs.
 function toggleReviewSessionDate(btn){
   btn.classList.toggle('selected');
+  resReviewSub_(Array.from(document.querySelectorAll('.review-date-btn')).map(b => b.dataset.date), getSelectedReviewDates());
   queueReviewSessionSave_(saveReviewSessionDates);
 }
 

@@ -1,0 +1,47 @@
+#tab-links{ --hm-peach:#fdf1e7; --hm-muted:#5a6b76; --hm-soft:#f4efe6; --hm-burnt:#c2611a; } /* (the tile colors: home.css sets them on Course Content) */
+/* RESOURCES page (Dec 2026 revamp): the cards reuse the Course Content tiles (home.css .hm-tile); short lines only, the
+   details live in pop-ups (no ⓘ icons, no pills). Buttons are soft rectangles like the Admin app's Gradebook button. */
+.rs-tiles{ margin-top:16px; }
+.rs-tiles:first-of-type{ margin-top:22px; }
+.rs-two{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.hm-tile.is-off, .hm-tile:disabled{ cursor:default; }
+.hm-tile.is-off:hover{ border-color:var(--line); box-shadow:none; }
+.hm-tile.is-off .hm-tile-go{ opacity:.35; }
+.rs-tiles .hm-tile:disabled{ opacity:1; }
+.rs-tiles .hm-tile:disabled .hm-tile-t span{ font-style:italic; }
+/* Download icon in the corner of the Schedule / Syllabus cards (the card itself opens the viewer). */
+.rs-dl{ flex:none; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); background:var(--white); }
+.rs-dl svg{ width:18px; height:18px; fill:none; stroke:var(--navy); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.rs-dl:hover{ border-color:var(--orange); }
+.rs-dl:hover svg{ stroke:var(--orange); }
+.rs-dl[hidden]{ display:none; }
+/* Pop-ups */
+.rs-pop .ai-modal{ max-width:560px; }
+.rs-pop .ai-modal a:not(.rs-btn){ color:var(--orange); font-weight:700; }
+.rs-pop-btns{ display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.rs-btn{ display:inline-flex; align-items:center; justify-content:center; height:38px; padding:0 18px; border-radius:10px; border:1px solid var(--navy);
+  background:var(--navy); color:#fff !important; font:700 13.5px 'Manrope',sans-serif; text-decoration:none; cursor:pointer; box-sizing:border-box; }
+.rs-btn:hover{ background:#0b3d5a; }
+.rs-btn.ghost{ background:var(--white); color:var(--navy) !important; border-color:var(--line); }
+.rs-btn.ghost:hover{ border-color:var(--navy); background:var(--white); }
+.rs-btn.small{ height:32px; padding:0 12px; font-size:12.5px; }
+.rs-code{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border-radius:10px; background:var(--cream-deep); margin:0 0 14px; }
+.rs-code span{ font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#5a6b76; }
+.rs-code b{ font-size:18px; letter-spacing:.04em; color:var(--navy); flex:1; }
+.rs-due{ padding:10px 14px; border-radius:10px; background:#fdf1e7; margin:0 0 12px !important; }
+/* Review Sessions pop-up */
+.rs-pop .ai-modal.rs-review{ max-width:680px; max-height:88vh; }
+.rs-review-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 6px; }
+.rs-review-head h3{ margin:0 !important; }
+.rs-x{ border:0; background:none; font-size:26px; line-height:1; color:var(--navy); cursor:pointer; padding:0 4px; }
+.rs-sec{ padding:14px 0 6px; border-top:1px solid var(--line); margin-top:10px; }
+.rs-sec:first-of-type{ border-top:0; margin-top:0; }
+.rs-h{ font-weight:800; font-size:15px; color:var(--navy); margin:0 0 10px; }
+/* Session dates: soft rectangles (Gradebook-button shape), navy when signed up. */
+.review-date-btn{ border-radius:10px !important; height:36px; padding:0 14px !important; border:1px solid var(--line) !important; background:var(--white) !important;
+  color:var(--navy) !important; font:700 13.5px 'Manrope',sans-serif !important; cursor:pointer; }
+.review-date-btn:hover{ border-color:var(--navy) !important; }
+.review-date-btn.selected{ background:var(--navy) !important; border-color:var(--navy) !important; color:#fff !important; }
+@media(max-width:860px){
+  .rs-two{ grid-template-columns:minmax(0, 1fr); }
+}
