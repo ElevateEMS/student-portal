@@ -58,6 +58,10 @@ const QZ_ERRORS = {
   device: 'This browser can’t start the exam. Please try another browser (Chrome or Safari).',
   limited: 'Quizzes and exams are paused while your portal access is limited.',
   released: 'This exam was moved to another device. Please continue it there.',
+  discOff: 'The discussion board is for current students.',
+  discEmpty: 'Please add a title and write your post.',
+  photo: 'That photo couldn’t be used. Try a smaller JPG or PNG.',
+  notYours: 'You can only delete your own posts.',
   moveAsk: 'This exam is open on another device. Use “Continue here” on Course Content to move it to this device.',
   moveUsed: 'This exam has already been moved to another device once. Continue it on the device you’re using now, or contact Elevate EMS staff.',
 };
@@ -110,6 +114,7 @@ async function qzLoad(){
     if(myGeneration !== siteLoginGeneration) return;
     QZ = data;
     document.body.classList.remove('qz-stale');
+    if(typeof discAfterStatus === 'function') discAfterStatus(); // (the Resources page's Discussion Board card)
     try{
       if(data.off) localStorage.removeItem(QZ_CACHE_KEY);
       else localStorage.setItem(QZ_CACHE_KEY, JSON.stringify({ email: siteEmail, cohort: siteCohort, at: Date.now(), data }));
