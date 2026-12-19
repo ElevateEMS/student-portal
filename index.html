@@ -1261,7 +1261,7 @@
 <link rel="stylesheet" href="home.css?v=10">
 <script src="exam-player.js?v=1"></script>
 <script src="practice.js?v=1"></script>
-<script src="quizzes.js?v=9"></script>
+<script src="quizzes.js?v=10"></script>
 <script src="skills.js?v=3"></script>
 </head>
 <body>
@@ -4635,6 +4635,20 @@ function siteApplySession_(d){
   siteCohort = d.cohort || ""; siteCohortName = d.cohortName || d.cohort || ""; siteAccess = d.access || "full";
   siteQzPass = d.qzPass || "";
   siteAdminPassword = "";
+  siteQzSchedule_(d.qzPassExp);
+}
+// The quiz pass lasts an hour (see quizzes.js): a fresh one 5 minutes before it runs out, behind the scenes, so a
+// quiz, practice question or video save never waits for it. (If the computer was asleep, quizzes.js still asks for
+// one when a call says the pass ran out.)
+let siteQzTimer = null;
+function siteQzSchedule_(exp){
+  clearTimeout(siteQzTimer); siteQzTimer = null;
+  if(!siteQzPass || !exp) return;
+  siteQzTimer = setTimeout(async () => {
+    if(!siteLoginToken) return;
+    try{ siteApplySession_(await sitePost_({ type: 'resumeSession', token: siteLoginToken, email: siteEmail })); }
+    catch(err){ console.error('quiz pass refresh error:', err); }
+  }, Math.max(30e3, exp - Date.now() - 5 * 60e3));
 }
 
 let siteLoginStage = 'email'; // 'email' → 'code'
@@ -4768,7 +4782,7 @@ function forceReturnToLogin(){
   if(siteLoginToken) sitePost_({ type: "endSession", token: siteLoginToken }).catch(() => {}); // (the script forgets this device)
   siteClearLogin();
   siteCohort = ""; siteName = ""; siteEmail = ""; siteAdminPassword = "";
-  siteLoginToken = ""; siteCohortName = ""; siteAccess = "full"; siteQzPass = "";
+  siteLoginToken = ""; siteCohortName = ""; siteAccess = "full"; siteQzPass = ""; clearTimeout(siteQzTimer);
   document.getElementById('site-login-email').value = '';
   document.getElementById('site-login-code').value = '';
   siteShowStage_('email');

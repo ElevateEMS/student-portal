@@ -13,8 +13,8 @@
 
    Server: the Cloud Function (QZ_FN_URL; "Elevate EMS Admin/Cloud Functions/functions/index.js"), POST { pass, type, … }.
    pass = the quiz pass the Student Hub script gives at sign-in (siteQzPass; only classes that get quizzes have one: no
-   pass = no quizzes). A pass lasts 12 hours: when the function says "pass", the page asks the script for a fresh one
-   (resumeSession) and tries once more.
+   pass = no quizzes). A pass lasts 1 hour: index.html gets a fresh one 5 minutes before (siteQzSchedule_); if a call
+   still says "pass" (a computer that was asleep), the page asks the script for a fresh one and tries once more.
      quizStatus → { quizzes: { key: { title, best, tries, passMark, dueText, closed, extended, intro, count } }, practice,
                     exams: { "1": { title, count, minutes, state: notOpen|open|done|retake|closed, opensText, dueText,
                                     extended, score, tries, retake: none|unlocked|used, intro } },
@@ -42,6 +42,9 @@ const QZ_ERRORS = {
   alreadySubmitted: 'That try was already turned in.',
   notYet: 'That isn’t open yet.',
   pass: 'Please sign in again.',
+  cap: 'You’ve reached today’s practice limit (300 questions). It resets at midnight.',
+  sessionEnded: 'This practice session ended because a newer one was started (one at a time). Start a new one from NREMT Practice.',
+  noReview: 'That one can’t be reviewed.',
   closed: 'This one is closed: its deadline has passed.',
   notOpen: 'This exam isn’t open yet.',
   openElsewhere: 'This exam is already open on another device. You can only take it on one device. If that wasn’t you, or your other device is stuck, contact Elevate EMS staff.',
@@ -62,8 +65,15 @@ async function qzPost_(body, again){
     siteApplySession_(await sitePost_({ type: 'resumeSession', token: siteLoginToken, email: siteEmail }));
     return qzPost_(body, true);
   }
-  if(data.status === 'error') throw new Error(QZ_ERRORS[data.message] || data.message || 'Something went wrong. Please try again.');
+  if(data.status === 'error') throw new Error(qzErrText_(data.message));
   return data;
+}
+// The server's code word → what the student reads (practice's cap words carry how many questions are left today).
+function qzErrText_(m){
+  const left = String(m || '').match(/^cap(Sim|Left):(\d+)$/);
+  if(left && left[1] === 'Sim') return `A simulation uses 120 questions, and you have ${left[2]} of today’s 300 left. Try Study Mode, or come back tomorrow (it resets at midnight).`;
+  if(left) return `You have ${left[2]} practice questions left today (out of 300). Pick ${left[2]} or fewer, or come back tomorrow.`;
+  return QZ_ERRORS[m] || m || 'Something went wrong. Please try again.';
 }
 
 // After sign-in (and after every quiz / exam): load the student's scores and fill every row, the Grades card and the
@@ -351,7 +361,8 @@ async function qzOpenPractice(){
   try{
     const data = await qzPost_({ type: 'practiceHome' });
     Practice.open({ cats: data.cats, modules: data.modules, attempts: data.attempts,
-      onStudy: qzStudy_, onSim: qzSim_, onReview: qzPracReview_, onClose: () => {} });
+      onStudy: qzStudy_, onSim: qzSim_, onReview: qzPracReview_, onClose: () => qzWatermark_(false) });
+    qzWatermark_(true);
   }catch(err){ alert('Couldn’t open NREMT Practice: ' + err.message); }
   if(card) card.disabled = !(QZ && QZ.practice === true);
 }
@@ -385,4 +396,21 @@ async function qzPracReview_(index){
   try{ r = await qzPost_({ type: 'practiceReview', index }); }catch(err){ alert(err.message); return; }
   ExamPlayer.review({ title: r.mode === 'sim' ? 'NREMT Simulation' : 'Study Mode', kind: r.mode === 'sim' ? 'exam' : 'quiz', mode: r.mode,
     questions: r.questions, answers: r.answers, result: r.result, onClose: qzPracBack_ });
+}
+
+/* ---------- Watermark (every NREMT Practice screen): their name and email, faint, tiled over everything ---------- */
+function qzWatermark_(on){
+  let el = document.getElementById('qzWatermark');
+  if(!on){ if(el) el.remove(); return; }
+  if(el) return;
+  const who = [typeof siteName === 'string' ? siteName : '', typeof siteEmail === 'string' ? siteEmail : ''].filter(Boolean).join(' · ');
+  const text = who.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220"><text x="210" y="110" text-anchor="middle" transform="rotate(-24 210 110)" `
+    + `font-family="Arial, sans-serif" font-size="15" fill="#02273D" fill-opacity="0.09">${text}</text></svg>`;
+  el = document.createElement('div');
+  el.id = 'qzWatermark';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-image:url("data:image/svg+xml;charset=utf-8,'
+    + encodeURIComponent(svg) + '");background-repeat:repeat;';
+  document.body.appendChild(el);
 }
