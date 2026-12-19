@@ -1372,6 +1372,8 @@
         </div>
       </div>
     </div>
+    <!-- Former (Course Content only) and Limited (Assignments only) students: just this, in place of the menu. -->
+    <button type="button" class="nav-menu-toggle" id="navLogoutBtn" onclick="siteLogout()" style="display:none;">Log Out</button>
     <div class="site-welcome" id="siteWelcome"></div>
   </header>
 
@@ -4861,6 +4863,12 @@ function applyResourcesOnlyNav(){
   document.getElementById('navBtnLinks').style.display = 'none';
   document.getElementById('navBtnAssignments').style.display = 'none';
   document.getElementById('navBtnRideAlong').style.display = 'none';
+  showLogoutOnlyNav_(true);
+}
+// One page only (Former, Limited): a plain Log Out button instead of the menu.
+function showLogoutOnlyNav_(on){
+  document.getElementById('navMenu').style.display = on ? 'none' : '';
+  document.getElementById('navLogoutBtn').style.display = on ? '' : 'none';
 }
 
 // Restores the full nav — the default markup already shows everything, but
@@ -4872,6 +4880,7 @@ function restoreFullNav(){
   document.getElementById('navBtnRideAlong').style.display = '';
   document.querySelector('.nav-menu-dropdown button[data-tab="resources"]').style.display = '';
   document.getElementById('limitedBanner').style.display = 'none';
+  showLogoutOnlyNav_(false);
 }
 // Limited / Paused: Assignments only, with the banner at the top.
 function applyLimitedNav(){
@@ -4879,6 +4888,7 @@ function applyLimitedNav(){
   document.getElementById('navBtnLinks').style.display = 'none';
   document.getElementById('navBtnRideAlong').style.display = 'none';
   document.getElementById('limitedBanner').style.display = '';
+  showLogoutOnlyNav_(true);
 }
 
 // kind 'blocked' (roster Status Blocked, after the code) or the old not-on-the-roster words (staff preview login).
