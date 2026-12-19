@@ -57,6 +57,7 @@ const QZ_ERRORS = {
   evalEmpty: 'Please answer the first two questions.',
   device: 'This browser can’t start the exam. Please try another browser (Chrome or Safari).',
   limited: 'Quizzes and exams are paused while your portal access is limited.',
+  released: 'This exam was moved to another device by Elevate EMS staff. Please continue it there.',
 };
 const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -72,7 +73,7 @@ async function qzPost_(body, again){
     siteApplySession_(await sitePost_({ type: 'resumeSession', token: siteLoginToken, email: siteEmail }));
     return qzPost_(body, true);
   }
-  if(data.status === 'error') throw new Error(qzErrText_(data.message));
+  if(data.status === 'error'){ const e = new Error(qzErrText_(data.message)); e.code = data.message; throw e; }
   return data;
 }
 // The server's code word → what the student reads (practice's cap words carry how many questions are left today).
@@ -98,10 +99,12 @@ function qzFromCache(){
   document.body.classList.add('qz-stale');
   qzPaint();
 }
+let qzLastLoad = 0;
 async function qzLoad(){
   const myGeneration = siteLoginGeneration;
+  qzLastLoad = Date.now();
   try{
-    const data = await qzPost_({ type: 'quizStatus' });
+    const data = await qzPost_({ type: 'quizStatus', device: qxDevice_() }); // (device: the server notes a portal opened elsewhere during an exam)
     if(myGeneration !== siteLoginGeneration) return;
     QZ = data;
     document.body.classList.remove('qz-stale');
@@ -376,7 +379,7 @@ function qzStartQuiz(key){
    (small), and clicks or key presses that didn't come from a real person (untrusted). input = counts of mouse moves,
    touches, key presses and clicks (none at all = a flag). The server decides what's a flag; the student never sees one. */
 const QX = { on: false, events: [], input: null, awayAt: 0, fsOutAt: 0, fsBroken: false, fsPending: false, noFsLater: false, attempt: null, module: null, saveT: null, small: false, blankT: null };
-const QX_SAVE_MS = 60e3;
+const QX_SAVE_MS = 30e3;
 function qxEvent_(t, extra){
   if(!QX.on || QX.events.length >= 380) return;
   QX.events.push(Object.assign({ t, at: Date.now() }, extra || {}));
@@ -387,7 +390,14 @@ function qxBack_(){
   const secs = (Date.now() - QX.awayAt) / 1000; QX.awayAt = 0;
   if(QX.on && secs >= 1){ QX.events.push({ t: 'left', at: Date.now() - Math.round(secs * 1000) }); qxEvent_('back', { s: Math.round(secs) }); }
 }
-document.addEventListener('visibilitychange', () => { if(document.hidden){ qxAway_(); qxSave_(); } else qxBack_(); });
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ qxAway_(); qxSave_(); return; }
+  qxBack_();
+  if(QX.on){ qxSave_(); return; } // (back on the exam: a save right away also finds out if it was released)
+  // Back on a portal tab (not in an exam): fresh scores, at most once a minute. This is also how the server sees a
+  // portal opened on another device while an exam is open.
+  if(siteQzPass && !(typeof ExamPlayer !== 'undefined' && ExamPlayer.isOpen()) && Date.now() - qzLastLoad > 60e3) qzLoad();
+});
 window.addEventListener('blur', qxAway_);
 window.addEventListener('focus', qxBack_);
 // Real input (counted) vs. made-up input from a script or automation tool (isTrusted false).
@@ -476,7 +486,17 @@ async function qxSave_(){
   if(!QX.on || !QX.attempt || typeof ExamPlayer === 'undefined') return;
   const snap = ExamPlayer.snapshot(); if(!snap) return;
   try{ await qzPost_({ type: 'examSave', attempt: QX.attempt, device: qxDevice_(), answers: snap.answers, times: snap.times, events: QX.events, input: QX.input }); }
-  catch(err){ console.error('examSave:', err); }
+  catch(err){ if(err.code === 'released' || err.code === 'alreadySubmitted') qxSignOut_(err.code); else console.error('examSave:', err); }
+}
+// Staff released this exam to another device (or it was turned in somewhere else): this device signs out.
+function qxSignOut_(code){
+  qxStop_();
+  if(typeof ExamPlayer !== 'undefined') ExamPlayer.close();
+  qzLock_(false);
+  try{ localStorage.removeItem(QZ_CACHE_KEY); }catch(e){}
+  forceReturnToLogin();
+  siteSetStatus(null, code === 'released' ? 'You were signed out because your exam was moved to another device. Please continue it there.'
+    : 'You were signed out because this exam was already turned in on another device.');
 }
 function qxStop_(){
   QX.on = false; QX.attempt = null; clearInterval(QX.saveT); QX.saveT = null; QX.awayAt = 0; QX.fsOutAt = 0;
@@ -515,7 +535,8 @@ function qxOpenExam_(m){
       const body = { type: 'quizSubmit', exam: true, attempt: QX.attempt, device: qxDevice_(), answers, seconds: meta.seconds, timeUp: meta.timeUp,
         times: meta.times, events: QX.events, input: QX.input };
       qxStop_();
-      return qzPost_(body);
+      try{ return await qzPost_(body); }
+      catch(err){ if(err.code === 'released') setTimeout(() => qxSignOut_('released'), 2500); throw err; } // (shows why, then signs out)
     },
     onClose: () => { qxStop_(); qzLock_(false); qzLoad(); },
   });
