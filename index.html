@@ -1259,7 +1259,7 @@
 <link rel="stylesheet" href="exam-player.css?v=4">
 <link rel="stylesheet" href="quizzes.css?v=9">
 <link rel="stylesheet" href="home.css?v=11">
-<link rel="stylesheet" href="resources.css?v=1">
+<link rel="stylesheet" href="resources.css?v=2">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=20"></script>
@@ -5983,10 +5983,11 @@ async function loadAssignmentDeadlines(){
     setDeadlineText('scheduleRaDue', d.academyWeekReadiness);
     setDeadlineText('testPrepDue', d.academyWeekReadiness);
 
-    // Tuition card: "Due <date>" (the pop-up has the full line and the late payment policy).
+    // Tuition card: this student's own status (Student Hub hubTuition_: paid boxes E / F, amount, due dates), or just the
+    // class's final payment date if the script didn't send it.
     resTuitionDue = d.tuitionFinalPayment || '';
-    const tSub = document.getElementById('resTuitionSub');
-    if(tSub) tSub.textContent = resTuitionDue ? 'Final payments due ' + String(resTuitionDue).replace(/^[A-Za-z]+,\s*/, '').replace(/,\s*\d{4}$/, '') : 'Make a tuition payment';
+    resTuition = data.tuition || null;
+    resTuitionCard_();
   }catch(err){
     console.error("loadAssignmentDeadlines error:", err);
     // fails silently — due-date lines just stay blank until it loads
@@ -6084,12 +6085,22 @@ function resMeetCard_(link){
 }
 function resOpenDoc(type){ viewCohortDocument(type, type === 'schedule' ? scheduleTitle : 'Course Syllabus'); }
 // JB Learning and Tuition: the details and the link live in a pop-up.
-let resTuitionDue = '';
+let resTuitionDue = '', resTuition = null;
+const resShort_ = d => String(d || '').replace(/,\s*\d{4}$/, ''); // "January 8, 2027" → "January 8"
+const resUsd_ = n => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : Number(n).toFixed(2));
+function resTuitionCard_(){
+  const el = document.getElementById('resTuitionSub'); if(!el) return;
+  const t = resTuition;
+  if(t && t.paidInFull) el.innerHTML = '<span class="rs-paid">Paid in full ✓</span>';
+  else if(t && !t.next.paid) el.textContent = 'Next payment: ' + resUsd_(t.next.amount) + (t.next.due ? ' due ' + resShort_(t.next.due) : '');
+  else if(t && !t.final.paid) el.textContent = 'Final payment: ' + resUsd_(t.final.amount) + (t.final.due ? ' due ' + resShort_(t.final.due) : '');
+  else el.textContent = resTuitionDue ? 'Final payments due ' + resShort_(resTuitionDue) : 'Make a tuition payment';
+}
 function resOpenPop_(title, html, goText, goHref){
   document.getElementById('resPopTitle').textContent = title;
   document.getElementById('resPopBody').innerHTML = html;
   const go = document.getElementById('resPopGo');
-  go.textContent = goText; go.href = goHref;
+  go.textContent = goText; go.href = goHref || '#'; go.style.display = goText ? '' : 'none';
   document.getElementById('resPop').style.display = 'flex';
 }
 function resClosePop(){ document.getElementById('resPop').style.display = 'none'; }
@@ -6103,8 +6114,17 @@ function resCopyCode(btn){
   try{ navigator.clipboard.writeText(jblCourseCodeValue).then(done, () => {}); }catch(e){}
 }
 function resOpenTuition(){
-  const due = resTuitionDue ? `<p class="rs-due">Final payments due: <b>${escapeHtml_(resTuitionDue)} at 11:59 PM</b></p>` : '';
-  resOpenPop_('Tuition Payment Portal', due + ASSIGNMENT_INFO.tuitionLatePolicy.body, 'Make a payment', 'https://tally.so/r/RGZ8A9');
+  const t = resTuition;
+  if(t && t.paidInFull){ resOpenPop_('Tuition', '<p class="rs-due rs-paid-box"><b>You’ve paid your tuition in full. Thank you!</b></p>', '', ''); return; }
+  let top;
+  if(t){
+    const row = (label, x) => `<div class="rs-inst"><span>${label}</span><b>${resUsd_(x.amount)}</b><span>${x.due ? (x.extended ? 'extended to ' : 'due ') + escapeHtml_(x.due) : ''}</span>${x.paid ? '<span class="rs-paid">Paid ✓</span>' : '<span class="rs-owed">Due</span>'}</div>`;
+    top = `<div class="rs-insts">${row('Next payment', t.next)}${row('Final payment', t.final)}</div>`
+      + (t.discount ? `<p class="rs-disc">Includes your discount of ${resUsd_(t.discount.off)} off each payment${t.discount.note ? ' (' + escapeHtml_(t.discount.note) + ')' : ''}.</p>` : '');
+  }else top = resTuitionDue ? `<p class="rs-due">Final payments due: <b>${escapeHtml_(resTuitionDue)} at 11:59 PM</b></p>` : '';
+  // (with their own status shown, the "disregard if you've paid in full" line isn't needed)
+  const policy = t ? ASSIGNMENT_INFO.tuitionLatePolicy.body.replace(/<p>You can disregard[\s\S]*?<\/p>/, '') : ASSIGNMENT_INFO.tuitionLatePolicy.body;
+  resOpenPop_('Tuition Payment Portal', top + policy, 'Make a payment', 'https://tally.so/r/RGZ8A9');
 }
 function resOpenReview(){ document.getElementById('reviewPop').style.display = 'flex'; }
 function resCloseReview(){ document.getElementById('reviewPop').style.display = 'none'; }

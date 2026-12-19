@@ -45,3 +45,12 @@
 @media(max-width:860px){
   .rs-two{ grid-template-columns:minmax(0, 1fr); }
 }
+/* Tuition pop-up: this student's installments */
+.rs-insts{ display:grid; gap:8px; margin:0 0 12px; }
+.rs-inst{ display:grid; grid-template-columns:110px auto 1fr auto; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; background:var(--cream-deep); font-size:13.5px; color:var(--navy); }
+.rs-inst b{ font-size:15px; }
+.rs-paid{ color:#1e7e34; font-weight:800; }
+.rs-owed{ color:#a34e14; font-weight:800; }
+.rs-disc{ font-size:13px; margin:0 0 12px !important; color:#5a6b76 !important; }
+.rs-paid-box{ background:#e6f4ea !important; color:#1e7e34 !important; }
+@media(max-width:520px){ .rs-inst{ grid-template-columns:1fr auto; } }
