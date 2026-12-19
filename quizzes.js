@@ -361,8 +361,7 @@ async function qzOpenPractice(){
   try{
     const data = await qzPost_({ type: 'practiceHome' });
     Practice.open({ cats: data.cats, modules: data.modules, attempts: data.attempts,
-      onStudy: qzStudy_, onSim: qzSim_, onReview: qzPracReview_, onClose: () => qzWatermark_(false) });
-    qzWatermark_(true);
+      onStudy: qzStudy_, onSim: qzSim_, onReview: qzPracReview_, onClose: () => {} });
   }catch(err){ alert('Couldn’t open NREMT Practice: ' + err.message); }
   if(card) card.disabled = !(QZ && QZ.practice === true);
 }
@@ -396,21 +395,4 @@ async function qzPracReview_(index){
   try{ r = await qzPost_({ type: 'practiceReview', index }); }catch(err){ alert(err.message); return; }
   ExamPlayer.review({ title: r.mode === 'sim' ? 'NREMT Simulation' : 'Study Mode', kind: r.mode === 'sim' ? 'exam' : 'quiz', mode: r.mode,
     questions: r.questions, answers: r.answers, result: r.result, onClose: qzPracBack_ });
-}
-
-/* ---------- Watermark (every NREMT Practice screen): their name and email, faint, tiled over everything ---------- */
-function qzWatermark_(on){
-  let el = document.getElementById('qzWatermark');
-  if(!on){ if(el) el.remove(); return; }
-  if(el) return;
-  const who = [typeof siteName === 'string' ? siteName : '', typeof siteEmail === 'string' ? siteEmail : ''].filter(Boolean).join(' · ');
-  const text = who.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220"><text x="210" y="110" text-anchor="middle" transform="rotate(-24 210 110)" `
-    + `font-family="Arial, sans-serif" font-size="15" fill="#02273D" fill-opacity="0.09">${text}</text></svg>`;
-  el = document.createElement('div');
-  el.id = 'qzWatermark';
-  el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-image:url("data:image/svg+xml;charset=utf-8,'
-    + encodeURIComponent(svg) + '");background-repeat:repeat;';
-  document.body.appendChild(el);
 }
