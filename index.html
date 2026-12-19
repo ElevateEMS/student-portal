@@ -476,20 +476,6 @@
     font-size:12px;
     color:#8a97a0;
   }
-  .footer-addtohome-btn{
-    display:inline-block;
-    margin:10px auto 0;
-    padding:8px 16px;
-    border-radius:20px;
-    border:1.5px solid var(--line);
-    background:#fff;
-    color:var(--navy);
-    font-size:12.5px;
-    font-weight:700;
-    font-family:'Manrope',sans-serif;
-    cursor:pointer;
-  }
-  .footer-addtohome-btn:hover{border-color:var(--orange); color:var(--orange);}
 
   @media(max-width:560px){
     .header-inner{gap:14px;}
@@ -1272,11 +1258,11 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=3">
 <link rel="stylesheet" href="quizzes.css?v=4">
-<link rel="stylesheet" href="home.css?v=8">
+<link rel="stylesheet" href="home.css?v=10">
 <script src="exam-player.js?v=1"></script>
 <script src="practice.js?v=1"></script>
 <script src="quizzes.js?v=9"></script>
-<script src="skills.js?v=2"></script>
+<script src="skills.js?v=3"></script>
 </head>
 <body>
 
@@ -1453,6 +1439,13 @@
 </div>
 <!-- Course Content top (Dec 2026 layout; styles in home.css): the progress card (only for classes with quizzes: quizzes.js
      fills and shows it), then Study Resources, Flashcards and NREMT Practice. -->
+<!-- Add to Home Screen (phones and tablets in a regular browser only; ✕ hides it for good on that device): hmA2hsShow -->
+<div class="hm-a2hs" id="hmA2hs" hidden>
+  <span class="hm-a2hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2M12 7v6M9 10l3 3 3-3"/></svg></span>
+  <span class="hm-a2hs-t">Add the portal to your home screen for one-tap access</span>
+  <button type="button" class="hm-a2hs-how" onclick="showInfoModal('addToHomeScreen')">How</button>
+  <button type="button" class="hm-a2hs-x" onclick="hmA2hsHide()" aria-label="Don't show this again">×</button>
+</div>
 <section class="hm-progress" id="hmProgress" style="display:none;" aria-label="Your progress">
   <div class="hm-stat"><div class="hm-stat-l">Coursework due</div><div class="hm-stat-v" id="hmLock">–</div></div>
   <div class="hm-stat"><div class="hm-stat-l">Chapter quizzes</div><div class="hm-stat-v"><b id="hmQz">0</b> of <span id="hmQzT">38</span></div><div class="hm-bar"><i id="hmQzBar"></i></div></div>
@@ -2754,7 +2747,6 @@
 
   <footer>
     <div class="footer-note">Elevate EMS Academy &middot; This portal is for enrolled students only.</div>
-    <button type="button" class="footer-addtohome-btn" onclick="showInfoModal('addToHomeScreen')">📱 Add this portal to your phone's home screen</button>
   </footer>
 
 </div>
@@ -3216,6 +3208,22 @@ function renderChapters(){
   hmAutoOpen(1);
   if(typeof qzPaint === 'function') qzPaint();
 }
+
+// Add to Home Screen card: phones and tablets (iPads count even when Safari says it's a Mac) in a regular browser, until
+// they tap ✕ on that device. Never when the portal was opened from the home screen icon.
+const HM_A2HS_KEY = 'elevateA2hsHidden';
+function hmA2hsShow(){
+  const el = document.getElementById('hmA2hs');
+  let hidden = false;
+  try{ hidden = localStorage.getItem(HM_A2HS_KEY) === '1'; }catch(e){}
+  const phone = isMobileDevice_() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  el.hidden = hidden || !phone || isStandaloneHomeScreenApp_();
+}
+function hmA2hsHide(){
+  try{ localStorage.setItem(HM_A2HS_KEY, '1'); }catch(e){}
+  document.getElementById('hmA2hs').hidden = true;
+}
+hmA2hsShow();
 
 // TODO(Bella): set this to your Flashcards/Labeling/NREMT Quiz app URL.
 document.getElementById('flashcardsLink').href = "https://elevateems.github.io/flashcards/";

@@ -58,7 +58,7 @@ function svPaint(){
   }).join('');
   box.innerHTML = `<section class="sv-lib ${svOpenLib ? 'open' : ''}">
     <button type="button" class="hm-mod-head" aria-expanded="${svOpenLib}" onclick="svToggleLib()">
-      <span class="sv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg></span>
+      <span class="hm-num sv-num"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg></span>
       <span class="hm-mod-t"><b>Skills Video Library</b><span>Watch every video before Academy Week</span></span>
       ${tracked ? `<span class="hm-mod-sum"><span>${c.done} of ${c.total} watched</span><span class="hm-bar"><i style="width:${Math.round(c.done / c.total * 100)}%"></i></span></span>` : ''}
       <svg class="hm-caret" viewBox="0 0 24 24" aria-hidden="true" style="${svOpenLib ? 'transform:rotate(180deg)' : ''}"><path d="M6 9l6 6 6-6"/></svg></button>

@@ -4,6 +4,17 @@
 #tab-resources{ --hm-peach:#fdf1e7; --hm-peach-line:#f4d3b6; --hm-peach-bar:#f6dcc2; --hm-muted:#5a6b76; --hm-soft:#f4efe6;
   --hm-ok:#1e7e34; --hm-ok-bg:#e6f4ea; --hm-low:#a34e14; --hm-burnt:#c2611a; }
 
+/* ---------- Add to Home Screen card (phones / tablets in a browser; hmA2hsShow in index.html) ---------- */
+.hm-a2hs{ width:calc(100% - 48px); max-width:992px; margin:20px auto 0; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 14px;
+  background:var(--white); border:1px solid var(--line); border-radius:12px; }
+.hm-a2hs[hidden]{ display:none; }
+.hm-a2hs-ic{ flex:none; width:34px; height:34px; border-radius:9px; background:var(--hm-peach); display:flex; align-items:center; justify-content:center; }
+.hm-a2hs-ic svg{ width:19px; height:19px; fill:none; stroke:var(--hm-burnt); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.hm-a2hs-t{ flex:1; min-width:0; font-size:13.5px; font-weight:600; color:var(--navy); line-height:1.35; }
+.hm-a2hs-how{ flex:none; border:1px solid var(--navy); background:var(--white); color:var(--navy); border-radius:9px; padding:7px 14px; font:700 13px 'Manrope',sans-serif; cursor:pointer; }
+.hm-a2hs-x{ flex:none; width:34px; height:34px; border:0; background:none; color:var(--hm-muted); font-size:22px; line-height:1; cursor:pointer; border-radius:8px; }
+.hm-a2hs-x:hover{ background:var(--hm-soft); }
+
 /* ---------- Progress card ---------- */
 .hm-progress{ width:calc(100% - 48px); max-width:992px; margin:24px auto 0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); background:var(--hm-peach); border:1px solid var(--hm-peach-line);
   border-radius:14px; overflow:hidden; }
@@ -125,8 +136,8 @@
 .hm-sec{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .hm-sec .section-label{ flex:1; }
 .sv-lib{ background:var(--white); border:2px solid var(--orange); border-radius:14px; overflow:hidden; }
-.sv-ic{ flex:none; width:56px; height:56px; border-radius:10px; background:var(--orange); display:flex; align-items:center; justify-content:center; }
-.sv-ic svg{ width:26px; height:26px; fill:none; stroke:var(--navy); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.hm-num.sv-num{ display:flex; align-items:center; justify-content:center; height:40px; } /* (the camera sits where a module's number does) */
+.sv-num svg{ width:34px; height:34px; fill:none; stroke:var(--orange); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .sv-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:11px 22px; border-top:1px solid var(--cream-deep); }
 .sv-row-main{ display:flex; align-items:center; gap:14px; flex:1 1 300px; min-width:0; }
 .sv-tile{ position:relative; flex:none; width:40px; height:40px; border-radius:10px; background:var(--hm-soft); display:flex; align-items:center; justify-content:center; }
