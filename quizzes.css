@@ -3,7 +3,7 @@
   background:#fdf1e7; border:1px solid #f4d3b6; color:var(--navy); font-size:13px; }
 .qz-row.taken{ background:var(--white); border-color:var(--line); }
 .qz-row.qz-wait{ color:#9a8a5e; font-style:italic; }
-.qz-ic{ font-size:18px; flex:none; }
+.qz-ic{ font-size:18px; flex:none; display:flex; align-items:center; }
 .qz-main{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
 .qz-main b{ font-weight:800; font-size:13.5px; }
 .qz-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; flex-basis:100%; }

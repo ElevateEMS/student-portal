@@ -192,13 +192,17 @@ function qzQuizRow_(key){
   // The grade (their best try) big on the right, by the button: green / amber (80%, or the quiz's own pass mark), rose when missed.
   const tone = missed ? 'miss' : !took ? '' : (q.passMark ? pass : q.best >= 80) ? 'ok' : 'low';
   const grade = took || missed ? `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${took ? qzPct(q.best) : '0%'}</b>${missed ? '<span class="qz-grade-l qz-grade-x">missed</span>' : ''}</span>` : '';
-  const tries = took ? `<span class="qz-sub">${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}</span>` : `<span class="qz-sub">Not taken yet</span>`;
+  const tries = took ? `<span class="qz-sub">${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}</span>` : '';
+  // (Its date only when it isn't the class's usual one, which the progress card already shows.)
+  const own = q.dueText && (q.extended || q.dueText !== QZ.lockText);
   const tag = q.passMark ? (pass ? '<span class="qz-tag ok">✓ Passed</span>' : `<span class="qz-tag">${q.passMark}% to pass</span>`) : '';
   const btn = q.closed || !qzCanTake() ? '' : `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">${took ? 'Retake' : 'Start quiz'}</button>`;
-  return `<div class="qz-row ${took ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">📝</span>
-    <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${tries}${q.closed ? '<span class="qz-sub">Closed</span>' : q.dueText ? qzDue_(q) : ''}</span></span>${grade}${btn}</div>`;
+  return `<div class="qz-row ${took ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">${QZ_PAPER}</span>
+    <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${tries}${q.closed ? '<span class="qz-sub">Closed</span>' : own ? qzDue_(q) : ''}</span></span>${grade}${btn}</div>`;
 }
 
+// A test paper (a quiz row's icon; same drawing as the module exam rows').
+const QZ_PAPER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c2611a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>';
 const qzDue_ = x => `<span class="qz-due">${x.extended ? 'Extended to' : 'Due'} ${qzEsc(x.dueText)}</span>`;
 function qzExamRow_(m){
   const e = QZ && QZ.exams && QZ.exams[m];
