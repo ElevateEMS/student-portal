@@ -31,7 +31,11 @@
      practiceCheck { session, id, value } → { ok, right, ref }     practiceSim → { session, questions }
      practiceSimAnswer { session, id, value } → { stop }           practiceFinish { session, answers, meta } → result
      practiceReview { index } → { mode, questions, answers, result }
-   Exam activity (events): leaving the exam screen and coming back, sent with the answers at Submit.
+   Module exams (Phase 3 Step 4): laptops and iPads only (phones can't start one); the module evaluation first (required,
+   anonymous); full screen; examStart { module, device } (device = a random id kept in this browser: an exam stays on the
+   device that started it) → questions + saved answers + the server's clock; examSave every minute and when the tab is
+   hidden; quizSubmit { exam: true, device, times, events, input }. Exam activity (see EXAM SECURITY below) goes with
+   the saves and the answers; the server decides what's a flag. Students only see their score.
    ========================================================= */
 let QZ = null; // the last quizStatus answer
 const QZ_FN_URL = 'https://us-central1-academy-week-5k7tx.cloudfunctions.net/portal';
@@ -49,6 +53,9 @@ const QZ_ERRORS = {
   notOpen: 'This exam isn’t open yet.',
   openElsewhere: 'This exam is already open on another device. You can only take it on one device. If that wasn’t you, or your other device is stuck, contact Elevate EMS staff.',
   noRetake: 'You’ve already taken this exam. A retake has to be unlocked by your instructor.',
+  evalFirst: 'Please fill out the module evaluation first.',
+  evalEmpty: 'Please answer the first two questions.',
+  device: 'This browser can’t start the exam. Please try another browser (Chrome or Safari).',
   limited: 'Quizzes and exams are paused while your portal access is limited.',
 };
 const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -221,6 +228,7 @@ function qzExamRow_(m){
   let line = '', btn = '';
   const can = qzCanTake();
   if(e.state === 'notOpen') line = `<span class="qz-sub">Opens ${qzEsc(e.opensText)}</span>`;
+  else if(e.inProgress){ line = `<span class="qz-due">In progress · ${Math.max(1, Math.round((e.secondsLeft || 0) / 60))} min left</span>`; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Resume exam</button>`; }
   else if(e.state === 'open'){ line = qzDue_(e); if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Start exam</button>`; }
   else if(e.state === 'closed') line = '<span class="qz-sub">Closed · not taken · counts as 0</span>';
   else if(e.state === 'retake'){ line = `<span class="qz-score">${qzPct(e.score)}</span><span class="qz-tag ok">Retake unlocked</span>`; if(can) btn = `<button type="button" class="qz-btn" onclick="qzStartExam('${m}')">Start retake</button>`; }
@@ -272,7 +280,7 @@ function qzOpenGrades(){
     : `<b>${qzPct(q.best)}</b> <span class="qz-sub">${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}</span>`;
   const examCell = e => e.score != null ? `<b>${qzPct(e.score)}</b>${e.retake === 'used' ? ' <span class="qz-sub">retake taken</span>' : e.state === 'retake' ? ' <span class="qz-sub">retake unlocked</span>' : ''}`
     : e.state === 'closed' ? '<b class="qzg-zero">0%</b> <span class="qz-sub">missed</span>'
-    : `<span class="qz-sub">${e.state === 'notOpen' ? 'Opens ' + qzEsc(e.opensText) : (e.extended ? 'Extended to ' : 'Due ') + qzEsc(e.dueText)}</span>`;
+    : `<span class="qz-sub">${e.inProgress ? 'In progress' : e.state === 'notOpen' ? 'Opens ' + qzEsc(e.opensText) : (e.extended ? 'Extended to ' : 'Due ') + qzEsc(e.dueText)}</span>`;
   const g = qzGrade_();
   const html = mods.map(mod => {
     const rows = [];
@@ -330,32 +338,193 @@ function qzStartQuiz(key){
     onClose: () => { qzLock_(false); qzLoad(); },
   });
 }
-// Exams: leaving the exam screen is recorded (switching apps or tabs, minimizing, another window) with how long they
-// were gone; the list goes with the answers.
-let qzEvents = null, qzAwayAt = 0;
-function qzAway_(){ if(!qzEvents || qzAwayAt) return; qzAwayAt = Date.now(); qzEvents.push({ at: new Date().toISOString(), what: 'left' }); }
-function qzBack_(){ if(!qzEvents || !qzAwayAt) return; qzEvents.push({ at: new Date().toISOString(), what: 'back', secs: Math.round((Date.now() - qzAwayAt) / 1000) }); qzAwayAt = 0; }
-document.addEventListener('visibilitychange', () => document.hidden ? qzAway_() : qzBack_());
-window.addEventListener('blur', qzAway_);
-window.addEventListener('focus', qzBack_);
+/* ---------- EXAM SECURITY (module exams only; quizzes and practice have none of this) ----------
+   Recorded while an exam is on screen (QX.on), sent with every autosave and with the answers: leaving the exam screen
+   for a second or more (another tab / app / window: left + back with the seconds away), leaving full screen (fsExit:
+   the questions are covered until they go back), copy / paste / right-click tries (all blocked), screenshot keys
+   (⌘+Shift on a Mac, Windows+Shift, Print Screen: the screen goes blank for a moment), the window made small or split
+   (small), and clicks or key presses that didn't come from a real person (untrusted). input = counts of mouse moves,
+   touches, key presses and clicks (none at all = a flag). The server decides what's a flag; the student never sees one. */
+const QX = { on: false, events: [], input: null, awayAt: 0, fsOutAt: 0, fsBroken: false, fsPending: false, noFsLater: false, attempt: null, module: null, saveT: null, small: false, blankT: null };
+const QX_SAVE_MS = 60e3;
+function qxEvent_(t, extra){
+  if(!QX.on || QX.events.length >= 380) return;
+  QX.events.push(Object.assign({ t, at: Date.now() }, extra || {}));
+}
+function qxAway_(){ if(QX.on && !QX.awayAt) QX.awayAt = Date.now(); }
+function qxBack_(){
+  if(!QX.awayAt) return;
+  const secs = (Date.now() - QX.awayAt) / 1000; QX.awayAt = 0;
+  if(QX.on && secs >= 1){ QX.events.push({ t: 'left', at: Date.now() - Math.round(secs * 1000) }); qxEvent_('back', { s: Math.round(secs) }); }
+}
+document.addEventListener('visibilitychange', () => { if(document.hidden){ qxAway_(); qxSave_(); } else qxBack_(); });
+window.addEventListener('blur', qxAway_);
+window.addEventListener('focus', qxBack_);
+// Real input (counted) vs. made-up input from a script or automation tool (isTrusted false).
+['pointermove', 'touchstart', 'keydown', 'click', 'change', 'pointerdown'].forEach(t => document.addEventListener(t, e => {
+  if(!QX.on || !QX.input) return;
+  if(!e.isTrusted){ QX.input.untrusted++; if(QX.input.untrusted === 1) qxEvent_('untrusted'); return; }
+  if(t === 'pointermove'){ if(e.pointerType !== 'touch') QX.input.moves++; }
+  else if(t === 'touchstart') QX.input.touches++;
+  else if(t === 'keydown') QX.input.keys++;
+  else if(t === 'click') QX.input.clicks++;
+}, { capture: true, passive: true }));
+// Screenshot keys: blank the screen right away, record it.
+document.addEventListener('keydown', e => {
+  if(!QX.on) return;
+  if((e.metaKey && e.shiftKey) || e.key === 'PrintScreen'){ qxBlank_(); qxEvent_('shot'); }
+}, true);
+document.addEventListener('keyup', e => { if(QX.on && e.key === 'PrintScreen'){ qxBlank_(); qxEvent_('shot'); } }, true);
+function qxBlank_(){
+  document.body.classList.add('qx-blank');
+  clearTimeout(QX.blankT); QX.blankT = setTimeout(() => document.body.classList.remove('qx-blank'), 2500);
+}
+// Full screen (Safari on iPad / older Macs: the webkit names).
+const qxFsEl_ = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+// A browser that can't or won't go full screen (some iPads): recorded once (noFs), and the exam goes on without it.
+function qxFsGo_(){
+  const el = document.documentElement, go = el.requestFullscreen || el.webkitRequestFullscreen;
+  const broken = () => { QX.fsBroken = true; QX.fsOutAt = 0; qxCover_(false); if(QX.on && !QX.events.some(e => e.t === 'noFs')) qxEvent_('noFs'); else QX.noFsLater = true; };
+  if(!go){ broken(); return false; }
+  QX.fsPending = true;
+  try{ const r = go.call(el); if(r && r.then) r.then(() => { QX.fsPending = false; }, () => { QX.fsPending = false; broken(); }); else QX.fsPending = false; }
+  catch(e){ QX.fsPending = false; broken(); return false; }
+  return true;
+}
+function qxFsLeave_(){ if(!qxFsEl_()) return; const ex = document.exitFullscreen || document.webkitExitFullscreen; try{ const r = ex && ex.call(document); if(r && r.catch) r.catch(() => {}); }catch(e){} }
+['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, () => {
+  if(!QX.on) return;
+  if(QX.fsBroken) return;
+  if(qxFsEl_()){ if(QX.fsOutAt) qxEvent_('fsBack', { s: Math.round((Date.now() - QX.fsOutAt) / 1000) }); QX.fsOutAt = 0; qxCover_(false); setTimeout(qxCheckSize_, 800); }
+  else { QX.fsOutAt = Date.now(); qxEvent_('fsExit'); qxCover_(true); }
+}));
+// Out of full screen: the questions are covered until they go back.
+function qxCover_(on){
+  let c = document.getElementById('qxCover');
+  if(!on){ if(c) c.remove(); return; }
+  if(c) return;
+  c = document.createElement('div');
+  c.id = 'qxCover';
+  c.innerHTML = `<div class="qx-cover-card"><h2>Your exam is hidden</h2><p>The exam has to stay in full screen. Your timer is still running.</p>
+    <button type="button" class="qz-btn" onclick="qxFsGo_()">Back to full screen</button></div>`;
+  document.body.appendChild(c);
+}
+// A small or split window (iPad Split View, a window dragged small): once each time it happens.
+function qxCheckSize_(){
+  if(!QX.on) return;
+  const w = window.innerWidth, h = window.innerHeight, sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
+  const small = w < sw * 0.8 || h < sh * 0.7;
+  if(small && !QX.small) qxEvent_('small', { d: `${w}×${h} of ${sw}×${sh}` });
+  QX.small = small;
+}
+let qxResizeT = null;
+window.addEventListener('resize', () => { clearTimeout(qxResizeT); qxResizeT = setTimeout(qxCheckSize_, 700); });
+window.addEventListener('beforeunload', e => { if(QX.on){ qxSave_(); e.preventDefault(); e.returnValue = ''; } });
+
+// The id this browser uses for exams (an exam stays on the device that started it).
+function qxDevice_(){
+  const make = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9_-]/g, '');
+  try{ let d = localStorage.getItem('elevateExamDevice'); if(!d){ d = make(); localStorage.setItem('elevateExamDevice', d); } return d; }
+  catch(e){ return window.qxTmpDevice || (window.qxTmpDevice = make()); }
+}
+const qxIsPhone_ = () => /iPhone|iPod/.test(navigator.userAgent) || /Android.+Mobile/.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600);
+
+// Autosave: answers, seconds per question and activity so far (a closed laptop loses nothing).
+async function qxSave_(){
+  if(!QX.on || !QX.attempt || typeof ExamPlayer === 'undefined') return;
+  const snap = ExamPlayer.snapshot(); if(!snap) return;
+  try{ await qzPost_({ type: 'examSave', attempt: QX.attempt, device: qxDevice_(), answers: snap.answers, times: snap.times, events: QX.events, input: QX.input }); }
+  catch(err){ console.error('examSave:', err); }
+}
+function qxStop_(){
+  QX.on = false; QX.attempt = null; clearInterval(QX.saveT); QX.saveT = null; QX.awayAt = 0; QX.fsOutAt = 0;
+  qxCover_(false); document.body.classList.remove('qx-blank'); qxFsLeave_();
+}
 
 function qzStartExam(m){
   const e = QZ && QZ.exams[m];
   if(!e || typeof ExamPlayer === 'undefined') return;
-  let attempt = null;
+  if(qxIsPhone_()){ qxNotice_('Use a laptop or iPad', 'Module exams can’t be taken on a phone. Please open the Student Portal on a laptop, desktop or iPad to take this exam.'); return; }
+  if(!e.evalDone && !e.inProgress){ qxEvalOpen_(m); return; }
+  qxOpenExam_(m);
+}
+function qxOpenExam_(m){
+  const e = QZ.exams[m];
   qzLock_(true);
   ExamPlayer.open({
-    title: e.title, kind: 'exam', limitMin: e.minutes, count: e.count, intro: e.intro || '',
-    load: async () => { const r = await qzPost_({ type: 'examStart', module: m }); attempt = r.attempt; qzEvents = []; qzAwayAt = 0; return r.questions; },
-    onSubmit: (answers, meta) => { qzBack_(); const events = qzEvents || []; qzEvents = null;
-      return qzPost_({ type: 'quizSubmit', attempt, answers, seconds: meta.seconds, timeUp: meta.timeUp, events }); },
-    onClose: () => { qzEvents = null; qzLock_(false); qzLoad(); },
+    title: e.title, kind: 'exam', secure: true, limitMin: e.minutes, count: e.count, intro: e.intro || '',
+    beforeStart: () => { QX.events = []; QX.input = { moves: 0, touches: 0, keys: 0, clicks: 0, untrusted: 0 }; QX.small = false; QX.fsBroken = false; QX.noFsLater = false; qxFsGo_(); },
+    load: async () => {
+      let r;
+      try{ r = await qzPost_({ type: 'examStart', module: m, device: qxDevice_(), ua: navigator.userAgent }); }
+      catch(err){ qxFsLeave_(); throw err; }
+      QX.attempt = r.attempt; QX.module = m; QX.on = true; QX.awayAt = 0;
+      if(QX.noFsLater || QX.fsBroken){ QX.noFsLater = false; qxEvent_('noFs'); } // (it said no before the exam loaded)
+      else if(!qxFsEl_()) setTimeout(() => { // (still not in full screen: the browser never answered = can't; otherwise cover until they are)
+        if(!QX.on || qxFsEl_() || QX.fsBroken) return;
+        if(QX.fsPending){ QX.fsBroken = true; qxEvent_('noFs'); } else qxCover_(true);
+      }, 2000);
+      setTimeout(qxCheckSize_, 1500);
+      QX.saveT = setInterval(qxSave_, QX_SAVE_MS);
+      return { questions: r.questions, answers: r.answers || {}, secondsLeft: r.secondsLeft };
+    },
+    onSubmit: async (answers, meta) => {
+      qxBack_();
+      const body = { type: 'quizSubmit', exam: true, attempt: QX.attempt, device: qxDevice_(), answers, seconds: meta.seconds, timeUp: meta.timeUp,
+        times: meta.times, events: QX.events, input: QX.input };
+      qxStop_();
+      return qzPost_(body);
+    },
+    onClose: () => { qxStop_(); qzLock_(false); qzLoad(); },
   });
+}
+
+/* ---------- The module evaluation (required before the first try at a module's exam; anonymous) ---------- */
+function qxModName_(m){ const mod = (typeof modules !== 'undefined' ? modules : []).find(x => String(x.num) === String(m)); return mod ? mod.name : ''; }
+function qxEvalOpen_(m){
+  qxEvalClose_();
+  const name = qxModName_(m), o = document.createElement('div');
+  o.className = 'ai-modal-overlay qx-eval'; o.id = 'qxEval';
+  o.innerHTML = `<div class="ai-modal" role="dialog" aria-labelledby="qxEvalT">
+    <h3 id="qxEvalT">Module ${m} Evaluation</h3>
+    <p class="qx-eval-intro">Before the Module ${m} Exam${name ? ` (${qzEsc(name)})` : ''}: a few questions about this module. It’s <b>anonymous</b>: your name isn’t saved with your answers. Your feedback helps us improve the course for current and future students. Please be honest and constructive.</p>
+    <label>Which Module ${m} presentation did you feel was the strongest? <span class="qx-req">*</span><textarea id="qxEvS" rows="3"></textarea></label>
+    <label>Which Module ${m} presentation did you feel was the weakest? And what can be improved about it? <span class="qx-req">*</span><textarea id="qxEvW" rows="3"></textarea></label>
+    <label>Any additional comments or feedback you’d like to share? <span class="qz-sub">(optional)</span><textarea id="qxEvO" rows="3"></textarea></label>
+    <p class="qx-err" id="qxEvErr" style="display:none;"></p>
+    <div class="qx-eval-btns"><button type="button" class="ai-modal-close-btn qx-ghost" onclick="qxEvalClose_()">Not now</button>
+      <button type="button" class="qz-btn" id="qxEvGo" onclick="qxEvalSend_('${m}')">Submit and go to the exam</button></div></div>`;
+  document.body.appendChild(o);
+  setTimeout(() => { const t = document.getElementById('qxEvS'); if(t) t.focus(); }, 50);
+}
+function qxEvalClose_(){ const o = document.getElementById('qxEval'); if(o) o.remove(); }
+async function qxEvalSend_(m){
+  const v = id => (document.getElementById(id).value || '').trim();
+  const err = document.getElementById('qxEvErr'), btn = document.getElementById('qxEvGo');
+  const strong = v('qxEvS'), weak = v('qxEvW'), other = v('qxEvO');
+  if(!strong || !weak){ err.textContent = QZ_ERRORS.evalEmpty; err.style.display = ''; return; }
+  btn.disabled = true; btn.textContent = 'Sending…'; err.style.display = 'none';
+  try{ await qzPost_({ type: 'evalSubmit', module: m, strong, weak, other }); }
+  catch(e){ err.textContent = e.message; err.style.display = ''; btn.disabled = false; btn.textContent = 'Submit and go to the exam'; return; }
+  if(QZ && QZ.exams[m]) QZ.exams[m].evalDone = true;
+  qxEvalClose_();
+  qxOpenExam_(m);
+}
+function qxNotice_(title, text){
+  qxEvalClose_();
+  const o = document.createElement('div');
+  o.className = 'ai-modal-overlay qx-eval'; o.id = 'qxEval';
+  o.innerHTML = `<div class="ai-modal"><h3>${qzEsc(title)}</h3><p>${qzEsc(text)}</p><button type="button" class="ai-modal-close-btn" onclick="qxEvalClose_()">OK</button></div>`;
+  document.body.appendChild(o);
 }
 // While a quiz or exam is open: no copying the questions, no right-click menu (My Notes still works normally).
 function qzLock_(on){ document.body.classList.toggle('qz-lock', on); }
-['copy', 'cut', 'contextmenu'].forEach(t => document.addEventListener(t, e => {
-  if(document.body.classList.contains('qz-lock') && !(e.target.closest && e.target.closest('textarea'))) e.preventDefault();
+['copy', 'cut', 'contextmenu', 'paste'].forEach(t => document.addEventListener(t, e => {
+  if(!document.body.classList.contains('qz-lock')) return;
+  const inNotes = e.target.closest && e.target.closest('textarea');
+  if(QX.on && (t === 'paste' || !inNotes)){ e.preventDefault(); qxEvent_(t === 'contextmenu' ? 'menu' : t === 'cut' ? 'copy' : t); return; } // (exams: nothing pasted, even into My Notes)
+  if(!inNotes && t !== 'paste') e.preventDefault();
 }, true));
 
 /* ---------- NREMT Practice (Course Content card) ---------- */

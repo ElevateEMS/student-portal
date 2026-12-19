@@ -429,3 +429,5 @@ body.pr-open { overflow: hidden; }
   .xp-foot { padding: 10px 48px 10px 128px; }
   .xp-btn { padding: 10px 20px; font-size: 14px; }
 }
+/* The hidden trap choice on module exams (see exam-player.js): off screen, never seen, never tabbed to. */
+.xp-choice.xp-dc{ position:absolute !important; left:-10000px !important; top:auto !important; width:1px !important; height:1px !important; overflow:hidden !important; }

@@ -22,6 +22,11 @@
      stopwatch counts up, unless noClock: true (Study Mode with its Timer switch off).
    Student Portal: load: async () => questions fetches them only when Start is pressed (the start page shows count:
    n instead), so nobody can read an exam's questions from its start page; a thrown Error's message shows on the start page.
+   load may also return { questions, answers, secondsLeft } (a module exam opened again: the answers saved so far and
+   the server's clock). beforeStart() runs right when Start is pressed (full screen needs the click itself).
+   secure: true (module exams in the portal) adds the full-screen line to Before you begin. A question with decoy: n has
+   one hidden extra choice n (the trap): off screen, hidden from screen readers, its own radio group so arrow keys never
+   reach it. ExamPlayer.snapshot() → { answers, times } (times = seconds spent on each question; onSubmit's meta too).
    onSubmit's result can carry review: [{ id, ok, right, ref }] (shown with the student's answers), breakdown:
    [{ label, right, total }], note, passed. ExamPlayer.review({ title, questions, answers, result, onClose }) opens a
    finished attempt straight to its results (Past attempts). */
@@ -37,7 +42,7 @@ const ExamPlayer = (() => {
   function open(cfg) {
     close();
     const qs = cfg.load ? [] : prep(cfg, cfg.questions);
-    st = { cfg, qs, i: 0, ans: {}, flags: new Set(), notes: '', hide: false, phase: 'intro', agree: false, pop: null, tools: { calc: false, notes: false }, at: { calc: null, notes: null }, calc: { show: '0', acc: null, op: null, fresh: true }, pickChip: null, checked: {} };
+    st = { cfg, qs, i: 0, ans: {}, times: {}, flags: new Set(), notes: '', hide: false, phase: 'intro', agree: false, pop: null, tools: { calc: false, notes: false }, at: { calc: null, notes: null }, calc: { show: '0', acc: null, op: null, fresh: true }, pickChip: null, checked: {} };
     mount();
     if (cfg.autoStart) start(); else draw();
   }
@@ -79,7 +84,15 @@ const ExamPlayer = (() => {
   }
   const answered = q => { const v = st.ans[q.id]; return Array.isArray(v) ? v.length > 0 && (q.type === 'multi' || v.every(x => x != null)) : v != null; };
   const elapsed = () => (Date.now() - st.started) / 1000;
-  const left = () => st.cfg.limitMin * 60 - elapsed();
+  const left = () => st.endAt ? (st.endAt - Date.now()) / 1000 : st.cfg.limitMin * 60 - elapsed();
+  // Seconds on each question: whatever question is showing gets the time since the last screen change.
+  function tickQ() {
+    if (!st) return;
+    const now = Date.now();
+    if (st.qCur && st.qAt) st.times[st.qCur] = Math.round(((st.times[st.qCur] || 0) + (now - st.qAt) / 1000) * 10) / 10;
+    const q = st.phase === 'test' ? st.qs[st.i] : null;
+    st.qCur = q ? q.id : null; st.qAt = q ? now : 0;
+  }
   const countdown = () => st.cfg.limitMin > 0;
   const study = () => st.cfg.mode === 'study', sim = () => st.cfg.mode === 'sim';
   const locked = q => study() && !!st.checked[q.id];
@@ -87,6 +100,7 @@ const ExamPlayer = (() => {
   /* ---------- Screens ---------- */
   function draw() {
     if (!root) return;
+    tickQ();
     const keepNotes = document.activeElement && document.activeElement.id === 'xp-notes';
     const scrolls = ['.xp-main', '.xp-nav-list', '.xp-dock', '.xp-intro'].map(s => { const el = root.querySelector(s); return el ? el.scrollTop : 0; }); // (picking an answer keeps your place)
     root.innerHTML = st.phase === 'intro' ? introView() : st.phase === 'done' ? doneView() : testView();
@@ -103,6 +117,7 @@ const ExamPlayer = (() => {
       ${exam ? `<div class="xp-before"><h2>Before you begin</h2><ul>
           <li>Plug in or charge your device.</li><li>Close your other tabs and apps.</li><li>Turn on <b>Do Not Disturb</b>.</li>
           <li>You have <b>${c.limitMin / 60} hours</b>. The timer keeps running if you leave, and the exam submits itself when time runs out.</li>
+          ${c.secure ? '<li>The exam opens in <b>full screen</b>. Stay in full screen until you submit.</li>' : ''}
           <li>Exam activity is monitored.</li></ul></div>
         <p class="xp-honest">You’re not just practicing for a test: you’re preparing to care for real people. Take this exam the way you’ll take the final and the NREMT, on your own and from what you know. An honest provider starts as an honest student.</p>
         <label class="xp-agree"><input type="checkbox" data-x="agree" ${st.agree ? 'checked' : ''}> I understand and will complete this exam independently, as outlined in the course policy.</label>` : ''}
@@ -154,10 +169,12 @@ const ExamPlayer = (() => {
     const v = st.ans[q.id];
     if (q.type === 'drag' || q.type === 'dropdown') return gapView(q, v || []);
     const multi = q.type === 'multi';
+    let k = 0; // (letters skip the hidden trap choice)
     return `${caseBox(q)}<div class="xp-stem">${q.stem}</div>${multi ? '<p class="xp-hint">Select all that apply.</p>' : ''}
-      <div class="xp-choices">${q.order.map((ci, k) => {
+      <div class="xp-choices">${q.order.map(ci => {
         const on = multi ? (v || []).includes(ci) : v === ci;
-        return `<label class="xp-choice ${on ? 'on' : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="xp-${esc(q.id)}" data-x="pick" data-c="${ci}" ${on ? 'checked' : ''}><span class="xp-letter">${L(k)})</span><span>${q.choices[ci]}</span></label>`;
+        if (ci === q.decoy) return `<label class="xp-choice xp-dc" aria-hidden="true"><input type="${multi ? 'checkbox' : 'radio'}" name="xp-d-${esc(q.id)}" tabindex="-1" data-x="pick" data-c="${ci}" ${on ? 'checked' : ''}><span>${q.choices[ci]}</span></label>`;
+        return `<label class="xp-choice ${on ? 'on' : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="xp-${esc(q.id)}" data-x="pick" data-c="${ci}" ${on ? 'checked' : ''}><span class="xp-letter">${L(k++)})</span><span>${q.choices[ci]}</span></label>`;
       }).join('')}</div>`;
   }
   // Drag & drop: drag an option (or tap it, then tap a blank) into each blank. Dropdowns: pick in each blank.
@@ -274,10 +291,16 @@ const ExamPlayer = (() => {
   async function start() {
     if (st.cfg.load && !st.qs.length) {
       if (st.loading) return;
+      if (st.cfg.beforeStart) st.cfg.beforeStart();
       st.loading = true; st.loadErr = ''; draw();
       let list;
       try { list = await st.cfg.load(); } catch (e) { if (st) { st.loading = false; st.loadErr = e.message; draw(); } return; }
       if (!st) return; // (closed while it loaded)
+      if (list && !Array.isArray(list)) { // (a module exam: its saved answers and the server's clock)
+        st.ans = list.answers || {};
+        if (list.secondsLeft != null) st.endAt = Date.now() + list.secondsLeft * 1000;
+        list = list.questions;
+      }
       st.loading = false; st.qs = prep(st.cfg, list || []);
       if (!st.qs.length) { st.loadErr = 'There are no questions on it yet.'; draw(); return; }
     }
@@ -293,8 +316,9 @@ const ExamPlayer = (() => {
   async function send() {
     if (st.sending || st.phase === 'done') return;
     clearInterval(tick);
+    tickQ();
     st.took = elapsed(); st.phase = 'done'; st.sending = true; st.pop = null; draw();
-    try { st.result = await st.cfg.onSubmit(JSON.parse(JSON.stringify(st.ans)), { seconds: Math.round(st.took), timeUp: !!st.timeUp, ended: !!st.ended, checked: Object.keys(st.checked), reached: st.i + 1 }); }
+    try { st.result = await st.cfg.onSubmit(JSON.parse(JSON.stringify(st.ans)), { seconds: Math.round(st.took), timeUp: !!st.timeUp, ended: !!st.ended, checked: Object.keys(st.checked), reached: st.i + 1, times: { ...st.times } }); }
     catch (e) { st.result = { error: 'Couldn’t submit: ' + e.message }; }
     st.sending = false; draw();
   }
@@ -430,5 +454,6 @@ const ExamPlayer = (() => {
     flagFill: '<svg viewBox="0 0 24 24"><path d="M6 21V4" stroke-width="2.2"/><path d="M6 4h11l-2.5 4.2L17 12.4H6z" fill="currentColor"/></svg>',
     grip: '<svg viewBox="0 0 24 24" class="xp-grip"><circle cx="9" cy="7" r="1.3"/><circle cx="15" cy="7" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="17" r="1.3"/><circle cx="15" cy="17" r="1.3"/></svg>',
   };
-  return { open, review, close, isOpen: () => !!st };
+  const snapshot = () => { if (!st) return null; if (st.phase === 'test') tickQ(); return { answers: JSON.parse(JSON.stringify(st.ans)), times: { ...st.times } }; };
+  return { open, review, close, snapshot, isOpen: () => !!st, phase: () => st && st.phase };
 })();
