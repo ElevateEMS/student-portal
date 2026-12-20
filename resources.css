@@ -176,3 +176,10 @@
   .rs-card .hm-tile-t b.rs-wide{ display:none; }
   .rs-card .hm-tile-t b.rs-narrow{ display:block; white-space:normal; overflow:visible; }
 }
+/* Tuition rows on phones (Dec 19): label + amount on top, the date smaller and lighter under them, "Paid ✓" on the right. */
+@media(max-width:520px){
+  .rs-inst{ row-gap:2px; }
+  .rs-inst > b{ justify-self:end; }
+  .rs-inst .rs-inst-d{ font-size:12.5px; color:#5a6b76; }
+  .rs-inst .rs-paid{ justify-self:end; font-size:13px; }
+}

@@ -1274,7 +1274,7 @@
 <link rel="stylesheet" href="exam-player.css?v=8">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=22">
-<link rel="stylesheet" href="resources.css?v=12">
+<link rel="stylesheet" href="resources.css?v=13">
 <link rel="stylesheet" href="discussion.css?v=7">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -6168,7 +6168,7 @@ function resOpenTuition(){
   if(t && t.paidInFull){ resOpenPop_('Tuition', '<p class="rs-due rs-paid-box"><b>You’ve paid your tuition in full. Thank you!</b></p>', '', ''); return; }
   let top;
   if(t){
-    const row = (label, x) => `<div class="rs-inst"><span>${label}</span><b>${resUsd_(x.amount)}</b><span>${x.due ? (x.extended ? 'extended to ' : 'due ') + escapeHtml_(x.due) : ''}</span>${x.paid ? '<span class="rs-paid">Paid ✓</span>' : '<span class="rs-owed">Due</span>'}</div>`;
+    const row = (label, x) => `<div class="rs-inst"><span>${label}</span><b>${resUsd_(x.amount)}</b><span class="rs-inst-d">${x.due ? (x.extended ? 'extended to ' : 'due ') + escapeHtml_(x.due) : ''}</span>${x.paid ? '<span class="rs-paid">Paid ✓</span>' : '<span></span>'}</div>`; // (no word until it's paid)
     top = `<div class="rs-insts">${row('Next payment', t.next)}${row('Final payment', t.final)}</div>`
       + (t.discount ? `<p class="rs-disc">Includes your discount of ${resUsd_(t.discount.off)} off each payment${t.discount.note ? ' (' + escapeHtml_(t.discount.note) + ')' : ''}.</p>` : '');
   }else top = resTuitionDue ? `<p class="rs-due">Final payments due: <b>${escapeHtml_(resTuitionDue)} at 11:59 PM</b></p>` : '';
