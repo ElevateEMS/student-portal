@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=8">
-<link rel="stylesheet" href="contacts.css?v=4">
+<link rel="stylesheet" href="contacts.css?v=5">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -3782,7 +3782,8 @@ function ccInit_(){
     if(!card || document.getElementById(id)) return;
     const pop = document.createElement('div');
     pop.id = id; pop.className = 'ai-modal-overlay cc-pop'; pop.style.display = 'none';
-    pop.innerHTML = '<div class="ai-modal cc-box" role="dialog" aria-modal="true"><button type="button" class="as-x cc-x" onclick="ccClose()" aria-label="Close">&times;</button><div class="cc-body"></div></div>';
+    const kind = id === 'ccTrPop' ? 'tr' : 'pc';
+    pop.innerHTML = '<div class="ai-modal cc-box" role="dialog" aria-modal="true"><button type="button" class="cc-exp" onclick="ccExpand(\'' + kind + '\')">Expand</button><button type="button" class="as-x cc-x" onclick="ccClose()" aria-label="Close">&times;</button><div class="cc-body"></div></div>';
     pop.querySelector('.cc-body').appendChild(card);
     document.body.appendChild(pop);
   });
@@ -3832,6 +3833,26 @@ function ccEndEdit_(){
   document.getElementById('pc-add-card-title').textContent = "Add a Patient Contact";
   document.getElementById('pc-add-submit-btn').textContent = "Save This Contact";
 }
+// Expand / Shrink (filling out with a tablet): the pop-up fills the screen and the form is drawn again at the new width,
+// with what they've written carried over (scaled). Stays that way for the next time it opens.
+async function ccExpand(kind){
+  const pop = document.getElementById(kind === 'tr' ? 'ccTrPop' : 'ccPcPop'); if(!pop) return;
+  const big = pop.classList.toggle('cc-big');
+  pop.querySelector('.cc-exp').textContent = big ? 'Shrink' : 'Expand';
+  await new Promise(r => setTimeout(r, 60)); // (the new width first)
+  const redraw = async (url, pdfC, inkC, ink, page) => {
+    const had = ink.hasContent(), saved = had ? inkC.toDataURL('image/png') : null;
+    await renderPdfIntoCanvases_(url, pdfC, inkC, page);
+    if(saved){ await loadInkOnly_(saved, inkC); ink.setHasContent(true); }
+  };
+  if(kind === 'tr' && trMethod === 'form'){
+    await redraw(TRAINING_RECORD_PDF_URL, trPdfCanvas, trInkCanvas, trInk, 1);
+    await redraw(TRAINING_RECORD_PDF_URL, trPdfCanvas2, trInkCanvas2, trInk2, 2);
+  }else if(kind === 'pc' && pcMethod === 'form'){
+    await redraw(PATIENT_CONTACT_PDF_URL, pcPdfCanvas, pcInkCanvas, pcInk);
+  }
+}
+const ccFormOn_ = (id, on) => { const pop = document.getElementById(id); if(pop) pop.classList.toggle('cc-formon', on); };
 function ccClose(){
   document.querySelectorAll('.cc-pop').forEach(p => { p.style.display = 'none'; });
   document.body.style.overflow = '';
@@ -4360,6 +4381,7 @@ async function pcSelectMethod(method, previousContact){
   document.getElementById('pc-fill-panel').style.display = method === 'form' ? 'block' : 'none';
   document.getElementById('pc-photo-panel').style.display = method === 'photo' ? 'block' : 'none';
   document.getElementById('pc-multi-panel').style.display = method === 'multi' ? 'block' : 'none';
+  ccFormOn_('ccPcPop', method === 'form'); // (Expand shows while filling out the form)
   if(method === 'multi') document.getElementById('pc-multi-count').value = previousContact && pcCount_(previousContact) > 1 ? String(pcCount_(previousContact)) : '';
   if(!pcEditingIndex) document.getElementById('pc-add-submit-btn').textContent = method === 'multi' ? "Save These Contacts" : "Save This Contact";
 
@@ -4385,6 +4407,7 @@ async function trSelectMethod(method){
   document.getElementById('tr-method-photo-btn').classList.toggle('pc-active', method === 'photo');
   document.getElementById('tr-fill-panel').style.display = method === 'form' ? 'block' : 'none';
   document.getElementById('tr-photo-panel').style.display = method === 'photo' ? 'block' : 'none';
+  ccFormOn_('ccTrPop', method === 'form');
 
   if(method === 'form'){
     pcSetTool('tr', 'pen');
