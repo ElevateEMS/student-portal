@@ -284,3 +284,8 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
   .hm-tiles .hm-tile-ic{ background:none; width:26px; height:26px; border-radius:0; }
   .hm-tiles .hm-tile-ic svg{ width:25px; height:25px; }
 }
+/* Phones (Dec 19): module headers show just the bar (no "In progress" / "Module complete" words, saves a line).
+   The Skills library keeps its "x of 19 watched". */
+@media (max-width: 760px){
+  .hm-mod-sum[data-hm-sum] > span:first-child{ display:none; }
+}
