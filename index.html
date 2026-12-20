@@ -1273,7 +1273,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=8">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=20">
+<link rel="stylesheet" href="home.css?v=21">
 <link rel="stylesheet" href="resources.css?v=12">
 <link rel="stylesheet" href="discussion.css?v=7">
 <script src="exam-player.js?v=2"></script>
@@ -1468,9 +1468,9 @@
 </div>
 <section class="hm-progress" id="hmProgress" style="display:none;" aria-label="Your progress">
   <div class="hm-stat"><div class="hm-stat-l">Coursework due</div><div class="hm-stat-v" id="hmLock">–</div></div>
-  <div class="hm-stat"><div class="hm-stat-l">Chapter quizzes</div><div class="hm-stat-v"><b id="hmQz">0</b> of <span id="hmQzT">38</span></div><div class="hm-bar"><i id="hmQzBar"></i></div></div>
-  <div class="hm-stat"><div class="hm-stat-l">Module exams</div><div class="hm-stat-v"><b id="hmEx">0</b> of 5</div><div class="hm-bar gold"><i id="hmExBar"></i></div></div>
-  <div class="hm-stat hm-stat-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="svJumpToLib()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();svJumpToLib();}"><div class="hm-stat-l">Skills videos</div><div class="hm-stat-v"><b id="hmSv">0</b> of <span id="hmSvT">19</span></div><div class="hm-bar navy"><i id="hmSvBar"></i></div></div>
+  <div class="hm-stat"><div class="hm-stat-l">Chapter quizzes</div><div class="hm-stat-v"><b id="hmQz">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmQzT">38</span></div><div class="hm-bar"><i id="hmQzBar"></i></div></div>
+  <div class="hm-stat"><div class="hm-stat-l">Module exams</div><div class="hm-stat-v"><b id="hmEx">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span>5</div><div class="hm-bar gold"><i id="hmExBar"></i></div></div>
+  <div class="hm-stat hm-stat-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="svJumpToLib()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();svJumpToLib();}"><div class="hm-stat-l">Skills videos</div><div class="hm-stat-v"><b id="hmSv">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmSvT">19</span></div><div class="hm-bar navy"><i id="hmSvBar"></i></div></div>
 </section>
 <div class="hm-tiles">
   <button type="button" class="hm-tile" id="studyToolsCard" onclick="toggleStudyTools()" aria-expanded="false">

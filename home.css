@@ -294,3 +294,18 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
 .hm-stat-go{ cursor:pointer; transition:background .15s; }
 .hm-stat-go:hover{ background:#fbe6d4; }
 .hm-stat-go:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
+/* Phones (Dec 19): each count on the label's line, right side, as "8/38" (bar underneath); the due date right under
+   its label; a little tighter. Wider screens keep "8 of 38". */
+.hm-sl{ display:none; }
+@media(max-width:560px){
+  .hm-stat{ padding:9px 12px; }
+  .hm-stat:not(:first-child){ grid-template-columns:minmax(0, 1fr) auto; gap:4px 6px; }
+  .hm-stat:not(:first-child) .hm-stat-v{ justify-self:end; text-align:right; }
+  .hm-stat .hm-stat-v b{ font-size:16px; }
+  .hm-stat:first-child{ gap:1px; }
+  .hm-of{ display:none; } .hm-sl{ display:inline; }
+  .hm-stat .hm-bar{ margin-top:2px; }
+  .hm-stat:not(:first-child){ column-gap:4px; }
+  .hm-stat:not(:first-child) .hm-stat-l{ font-size:12px; white-space:nowrap; }
+  .hm-stat:not(:first-child) .hm-stat-v{ font-size:12.5px; }
+}
