@@ -261,6 +261,7 @@ function qzPaintProgress_(){
     set(p + 'Ex', ed); bar(p + 'ExBar', ed, 5);
     set(p + 'Sv', sv.done); set(p + 'SvT', sv.total); bar(p + 'SvBar', sv.done, sv.total);
   });
+  if(typeof ccPreClin === 'function') ccPreClin(); // (Documentation: Modules 1-2 and the Chapter 10 videos)
 }
 // NREMT Practice tile: hidden for classes without quizzes; "Coming soon" until the server says practice is ready.
 function qzPaintPracticeTile_(off){

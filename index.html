@@ -1277,11 +1277,11 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=8">
-<link rel="stylesheet" href="contacts.css?v=1">
+<link rel="stylesheet" href="contacts.css?v=2">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=34"></script>
+<script src="quizzes.js?v=35"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
@@ -2159,6 +2159,9 @@
       <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Patient Contact Form</span><span class="as-sub">One per patient contact: a full PCR-style write-up</span></span><span class="cc-acts"><button type="button" class="cc-btn ghost" onclick="showExample_('pc')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button></span></div>
     </div>
 
+    <h3 class="as-gh">Before your first clinical shift <span class="cc-pre-sum" id="ccPreSum"></span></h3>
+    <div class="as-rows" id="ccPre"></div>
+
     <h3 class="as-gh">Clinical Reminders</h3>
     <ul class="cc-checks">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Wear your class shirt to every clinical shift. You must be identifiable as a student, and you represent our program at these sites.</span></li>
@@ -2213,12 +2216,12 @@
 
       <p class="cc-tip">Filling out the forms works best on a tablet with a stylus. Uploading a photo or PDF works on any device.</p>
 
-      <!-- Progress (pcRenderProgress): contacts out of 10 (a tick at the 5 minimum), the Training Record, what's left. -->
+      <!-- Progress (pcRenderProgress): the Training Record, contacts out of 10 (a tick at the 5 minimum). What's left is under Submit. -->
       <section class="cc-prog" aria-label="Your progress">
-        <div class="cc-pcell"><div class="cc-line"><span class="cc-l">Patient contacts</span><span class="cc-v"><b id="ccN">0</b> of 10</span></div>
-          <div class="hm-bar cc-bar"><i id="pc-progress-bar"></i><span class="cc-tick" title="5 minimum"></span></div><div class="cc-min">5 minimum required</div></div>
         <div class="cc-pcell cc-trcell"><span class="cc-l">Clinical Training Record</span><b id="ccTr">Not started yet</b></div>
-        <div class="cc-next"><span id="pc-progress-text"></span><span class="cc-sync" id="pc-sync-status"></span></div>
+        <div class="cc-pcell"><div class="cc-line"><span class="cc-l">Patient contacts</span><span class="cc-v"><b id="ccN">0</b> of 10</span></div>
+          <div class="hm-bar cc-bar"><i id="pc-progress-bar"></i><span class="cc-tick" title="5 minimum"></span></div>
+          <div class="cc-min"><span>5 minimum required</span><span class="cc-sync" id="pc-sync-status"></span></div></div>
       </section>
 
       <!-- The two forms open in pop-ups (ccOpen; the cards below are moved into them when the page loads). -->
@@ -2297,7 +2300,8 @@
 
           <div style="display:flex; gap:10px; margin-bottom:16px;">
             <button type="button" class="pc-method-btn" id="pc-method-form-btn" onclick="pcSelectMethod('form')"><span class="full-label">Fill Out On Form (Tablet/Stylus)</span><span class="short-label">Fill Out With Tablet</span></button>
-            <button type="button" class="pc-method-btn" id="pc-method-photo-btn" onclick="pcSelectMethod('photo')">Upload a Copy Instead</button>
+            <button type="button" class="pc-method-btn" id="pc-method-photo-btn" onclick="pcSelectMethod('photo')"><span class="full-label">Upload One Contact</span><span class="short-label">Upload One</span></button>
+            <button type="button" class="pc-method-btn" id="pc-method-multi-btn" onclick="pcSelectMethod('multi')"><span class="full-label">Upload Several in One File</span><span class="short-label">Upload Several</span></button>
           </div>
 
           <div id="pc-fill-panel" style="display:none;">
@@ -2320,6 +2324,17 @@
             <div class="file-field">
               <input type="file" id="pc-photo-upload" accept=".pdf,.jpg,.jpeg,.png">
             </div>
+          </div>
+
+          <!-- Several contacts in one file (one PDF or photo): saved as one file that counts as that many (count). -->
+          <div id="pc-multi-panel" style="display:none;">
+            <label for="pc-multi-upload">One PDF or photo with several completed Patient Contact Forms</label>
+            <div class="file-field">
+              <input type="file" id="pc-multi-upload" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+            <label for="pc-multi-count" style="margin-top:12px;">How many contacts are in this file?</label>
+            <select id="pc-multi-count" class="cc-select"><option value="">Choose</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+            <p class="cc-note">They're numbered in order after your last contact, and each one counts toward your total.</p>
           </div>
 
           <button type="submit" class="submit-btn" id="pc-add-submit-btn" style="margin-top:16px;">Save This Contact</button>
@@ -2652,7 +2667,7 @@
               </li>
               <li style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
                 <input type="checkbox" data-agreement-checkbox id="agreement-item-6" style="width:19px; height:19px; margin-top:0; accent-color:var(--orange); cursor:pointer; flex-shrink:0;">
-                <label for="agreement-item-6" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">All instructions and required paperwork are located in this portal. I must complete a Clinical Training Record and a Patient Contact Form for each patient contact, submitted digitally in the Submissions tab and physical copies turned in at Academy Week.</label>
+                <label for="agreement-item-6" style="cursor:pointer; line-height:19px; display:inline-block; margin:0;">All instructions and required paperwork are located in this portal. I must complete a Clinical Training Record and a Patient Contact Form for each patient contact, submitted digitally on the My Contacts page and physical copies turned in at Academy Week.</label>
               </li>
             </ul>
           </div>
@@ -3199,6 +3214,7 @@ function showPage(id){
   document.getElementById('page-' + id).classList.add('active');
   document.querySelectorAll('#navTabs button').forEach(b => b.classList.remove('active'));
   document.querySelector(`#navTabs button[data-page="${id}"]`).classList.add('active');
+  if(id === 'paperwork' && typeof ccPreClin === 'function') ccPreClin();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -3811,8 +3827,13 @@ function ccClose(){
 // changed. Sending every photo on every save went over Google's 50 MB limit around the 8th contact.
 // c.pending / trPending: changed here, not confirmed saved in their Drive folder yet.
 let trPending = false;
-const pcMeta_ = c => c ? { index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64, inkBase64b: c.inkBase64b } : null; // (inkBase64b: the Training Record's back page)
-const pcFull_ = c => ({ index: c.index, fileBase64: c.fileBase64, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 });
+const pcMeta_ = c => c ? Object.assign({ index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64, inkBase64b: c.inkBase64b }, c.count > 1 ? { count: c.count } : {}) : null; // (inkBase64b: the Training Record's back page; count: several contacts in one file)
+const pcFull_ = c => Object.assign({ index: c.index, fileBase64: c.fileBase64, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 }, c.count > 1 ? { count: c.count } : {});
+// How many contacts they have (a file with several counts as that many), the number after the last one, and a contact's name.
+const pcCount_ = c => Math.max(1, Number(c && c.count) || 1);
+const pcTotal_ = () => pcContacts.reduce((n, c) => n + pcCount_(c), 0);
+const pcNextIndex_ = () => pcContacts.reduce((m, c) => Math.max(m, c.index + pcCount_(c) - 1), 0) + 1;
+const pcName_ = c => pcCount_(c) > 1 ? 'Contacts #' + c.index + '–' + (c.index + pcCount_(c) - 1) : 'Contact #' + c.index;
 function pcUploads_(){
   return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
 }
@@ -3914,7 +3935,7 @@ function pcUpdateDashboardView(){
   document.getElementById('pc-dashboard-full').style.display = showSummary ? 'none' : 'block';
   if(showSummary){
     document.getElementById('pc-summary-counts').textContent =
-      pcContacts.length + ' contact' + (pcContacts.length === 1 ? '' : 's') + (trRecord ? ' and your Clinical Training Record are' : pcContacts.length === 1 ? ' is' : ' are') + ' with staff for review.';
+      pcTotal_() + ' contact' + (pcTotal_() === 1 ? '' : 's') + (trRecord ? ' and your Clinical Training Record are' : pcTotal_() === 1 ? ' is' : ' are') + ' with staff for review.';
     // The paperwork review (Admin app), when there is one.
     const rv = pcReview_, el = document.getElementById('ccReview');
     el.className = 'cc-review' + (rv && rv.status ? ' ' + rv.status : '');
@@ -3930,7 +3951,7 @@ function pcReopenDocumentation(){
 }
 
 function pcRenderProgress(){
-  const n = pcContacts.length;
+  const n = pcTotal_();
   if(typeof asPaintSoon_ === 'function') asPaintSoon_(); // (the Assignments row shows "3 of 5 contacts")
   const pct = Math.min((n / 10) * 100, 100);
   const bar = document.getElementById('pc-progress-bar');
@@ -3945,7 +3966,7 @@ function pcRenderProgress(){
   const tr = document.getElementById('ccTr');
   if(tr){ tr.textContent = trainingMet ? 'Saved' : 'Not started yet'; tr.className = trainingMet ? 'ok' : ''; }
   set('ccTrSub', trainingMet ? 'Saved. Update it after each shift.' : 'Fill out or upload');
-  set('ccPcSub', 'Contact #' + ((pcContacts.length ? Math.max(...pcContacts.map(c => c.index)) : 0) + 1));
+  set('ccPcSub', 'Contact #' + pcNextIndex_());
 
   // What's left before they can submit (or that they're ready).
   const need = [];
@@ -3953,7 +3974,6 @@ function pcRenderProgress(){
   if(!trainingMet) need.push('save your Clinical Training Record');
   const text = canSubmit ? (n < 10 ? 'Ready to submit. You can keep adding contacts, up to 10.' : 'Ready to submit.')
     : need.join(' and ').replace(/^./, c => c.toUpperCase()) + ' to submit.';
-  set('pc-progress-text', text);
   set('ccWhy', canSubmit ? '' : text);
 
   document.getElementById('pc-done-btn').disabled = !canSubmit;
@@ -3970,7 +3990,7 @@ function pcRenderContactsList(){
   list.innerHTML = pcContacts.map(c => `
     <div class="as-row cc-static">
       <span class="as-mark">${clip}</span>
-      <span class="as-main"><span class="as-t">Contact #${c.index}</span><span class="as-sub">${c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span></span>
+      <span class="as-main"><span class="as-t">${pcName_(c)}</span><span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span></span>
       <span class="cc-acts">
         <button type="button" class="cc-btn ghost" onclick="pcDownloadContact(${c.index})">Download</button>
         <button type="button" class="cc-btn" onclick="pcEditContact(${c.index})">Edit</button>
@@ -3982,7 +4002,7 @@ async function pcDownloadContact(index){
   const c = pcContacts.find(x => x.index === index);
   if(!c) return;
   const file = c.fileBase64 ? { dataUrl: c.fileBase64, mime: c.fileMimeType } : await pcFetchFile_(c.index);
-  if(file) downloadDataUrl_(file.dataUrl, "Patient Contact " + c.index + extFromMime_(file.mime));
+  if(file) downloadDataUrl_(file.dataUrl, (pcCount_(c) > 1 ? "Patient Contacts " + c.index + "-" + (c.index + pcCount_(c) - 1) : "Patient Contact " + c.index) + extFromMime_(file.mime));
 }
 // A saved contact (number) or the Training Record ("tr") from their Drive folder: the draft no longer keeps the
 // pictures, so Download reads it back from the server.
@@ -4009,7 +4029,10 @@ function pcEditContact(index){
   document.getElementById('pc-add-submit-btn').textContent = "Save Changes";
   const st = document.getElementById('pc-add-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; }
 
-  if(c.method === 'Uploaded Photo'){
+  document.getElementById('pc-add-card-title').textContent = "Edit " + pcName_(c);
+  if(pcCount_(c) > 1){
+    pcSelectMethod('multi', c);
+  }else if(c.method === 'Uploaded Photo'){
     pcSelectMethod('photo');
   }else{
     pcSelectMethod('form', c);
@@ -4308,8 +4331,12 @@ async function pcSelectMethod(method, previousContact){
   pcMethod = method;
   document.getElementById('pc-method-form-btn').classList.toggle('pc-active', method === 'form');
   document.getElementById('pc-method-photo-btn').classList.toggle('pc-active', method === 'photo');
+  document.getElementById('pc-method-multi-btn').classList.toggle('pc-active', method === 'multi');
   document.getElementById('pc-fill-panel').style.display = method === 'form' ? 'block' : 'none';
   document.getElementById('pc-photo-panel').style.display = method === 'photo' ? 'block' : 'none';
+  document.getElementById('pc-multi-panel').style.display = method === 'multi' ? 'block' : 'none';
+  if(method === 'multi') document.getElementById('pc-multi-count').value = previousContact && pcCount_(previousContact) > 1 ? String(pcCount_(previousContact)) : '';
+  if(!pcEditingIndex) document.getElementById('pc-add-submit-btn').textContent = method === 'multi' ? "Save These Contacts" : "Save This Contact";
 
   if(method === 'form'){
     pcSetTool('pc', 'pen');
@@ -4360,9 +4387,22 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
     return;
   }
 
-  let fileBase64, fileMimeType, methodLabel, inkBase64;
+  let fileBase64, fileMimeType, methodLabel, inkBase64, count = 1;
 
-  if(pcMethod === 'form'){
+  if(pcMethod === 'multi'){
+    const file = document.getElementById('pc-multi-upload').files[0];
+    count = Number(document.getElementById('pc-multi-count').value) || 0;
+    if(!file){ setStatus(status, false, "Please choose the file with your contacts."); return; }
+    if(count < 2){ setStatus(status, false, "Please choose how many contacts are in this file."); return; }
+    // An edit can't run into the next contact's number.
+    if(pcEditingIndex){
+      const after = pcContacts.filter(c => c.index > pcEditingIndex).map(c => c.index);
+      const room = after.length ? Math.min(...after) - pcEditingIndex : Infinity;
+      if(count > room){ setStatus(status, false, "That's more than fit before Contact #" + (pcEditingIndex + room) + ". Choose " + room + " or fewer, or add the rest as a new upload."); return; }
+    }
+    const photo = await photoToDataURL_(file);
+    fileBase64 = photo.dataUrl; fileMimeType = photo.mime; methodLabel = 'Uploaded Photo';
+  }else if(pcMethod === 'form'){
     if(!pcInk.hasContent()){
       setStatus(status, false, "Please fill out the form before saving.");
       return;
@@ -4389,11 +4429,12 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
     if(existing){
       existing.fileBase64 = fileBase64; existing.fileMimeType = fileMimeType; existing.method = methodLabel;
       existing.inkBase64 = inkBase64; existing.pending = true;
+      if(count > 1) existing.count = count; else delete existing.count;
     }
     savedIndex = pcEditingIndex;
   }else{
-    const nextIndex = pcContacts.length ? Math.max(...pcContacts.map(c => c.index)) + 1 : 1;
-    pcContacts.push({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true });
+    const nextIndex = pcNextIndex_();
+    pcContacts.push(Object.assign({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true }, count > 1 ? { count } : {}));
     savedIndex = nextIndex;
   }
   // Pass the just-changed index so the backend force-overwrites that one
@@ -4403,9 +4444,10 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
   pcRenderProgress();
   pcRenderContactsList();
 
-  setStatus(status, true, pcEditingIndex ? "Changes saved!" : "Saved! You can add another contact whenever you're ready.");
+  setStatus(status, true, pcEditingIndex ? "Changes saved!" : count > 1 ? "Saved! " + count + " contacts added." : "Saved! You can add another contact whenever you're ready.");
   if(pcMethod === 'form') pcInk.clear();
   document.getElementById('pc-photo-upload').value = '';
+  document.getElementById('pc-multi-upload').value = ''; document.getElementById('pc-multi-count').value = '';
 
   pcEditingIndex = null;
   document.getElementById('pc-add-card-title').textContent = "Add a Patient Contact";
@@ -4477,7 +4519,7 @@ async function trSave(){
 /* ---- Submit / I'm Done — the one and only server call for this page ---- */
 function pcTrySubmitDone(){
   const status = document.getElementById('pc-done-status');
-  if(pcContacts.length < 5){
+  if(pcTotal_() < 5){
     setStatus(status, false, "You need at least 5 patient contacts before you can submit.");
     return;
   }
@@ -4486,8 +4528,8 @@ function pcTrySubmitDone(){
     return;
   }
   // Before You Submit, every time: the contacts paragraph only under 10; the training record + documentation notes always.
-  document.getElementById('pc-confirm-count').textContent = pcContacts.length;
-  document.getElementById('pc-confirm-under10').style.display = pcContacts.length < 10 ? '' : 'none';
+  document.getElementById('pc-confirm-count').textContent = pcTotal_();
+  document.getElementById('pc-confirm-under10').style.display = pcTotal_() < 10 ? '' : 'none';
   document.getElementById('pc-confirm-modal').style.display = 'flex';
 }
 // Example pop-ups (pages 2 and 3 of the Patient Contact Instructions sample).
@@ -5666,7 +5708,15 @@ function asBuild_(){
     const card = k === 'qz:ride' ? document.querySelector('[data-qz-card="ride"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
     if(!card){ row.remove(); return; }
     row._card = card;
-    row.addEventListener('click', () => asOpen(card));
+    row.addEventListener('click', () => {
+      // Clinical Paperwork & Patient Contacts → My Contacts; Clinical Agreement → its form (signed: Documentation).
+      if(k === 'Ride Along Paperwork & Patient Contacts'){ showAppTab('ridealong'); showPage('contacts'); return; }
+      if(k === 'Ride Along Agreement'){
+        const signed = (card.querySelector('[data-status-label]') || {}).classList.contains('done');
+        showAppTab('ridealong'); showPage('paperwork'); if(!signed) showRideAlongAgreementPage(); return;
+      }
+      asOpen(card);
+    });
     new MutationObserver(asPaintSoon_).observe(card, { attributes: true, attributeFilter: ['style', 'class'], childList: true, characterData: true, subtree: true });
   });
   asPaint();
@@ -5697,11 +5747,12 @@ function asPaint(){
     row.querySelector('.as-mark').innerHTML = asSvg_(flag ? 'flag' : ok ? 'done' : AS_KIND[row.dataset.as] || 'doc');
     row.querySelector('.as-t').textContent = asTitle_(card);
     // Right side: done / Needs Revisions = the status word; otherwise when it's due (Patient Contacts: how many of the 5 first).
-    const pcN = row.dataset.as === 'Ride Along Paperwork & Patient Contacts' && typeof pcContacts !== 'undefined' ? pcContacts.length : 5;
+    const pcN = row.dataset.as === 'Ride Along Paperwork & Patient Contacts' && typeof pcTotal_ === 'function' ? pcTotal_() : 5;
     row.querySelector('.as-st').textContent = ok || flag ? (label ? label.textContent.trim() : '') : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
     if(shown){ n++; if(ok) done++; }
   });
   document.querySelectorAll('#asList .as-group').forEach(g => { g.hidden = !g.querySelector('[data-as]:not([hidden])'); });
+  if(typeof ccPreClin === 'function') ccPreClin(); // (Documentation's pre-clinical list follows the same cards)
   const a = document.getElementById('agbAs'), t = document.getElementById('agbAsT'), bar = document.getElementById('agbAsBar');
   if(a) a.textContent = done;
   if(t) t.textContent = n;
@@ -5764,6 +5815,54 @@ function asOpenChecklist(){
   });
 }
 document.addEventListener('DOMContentLoaded', asBuild_);
+
+/* BEFORE YOUR FIRST CLINICAL SHIFT (Documentation page, Dec 2026; contacts.css). The pre-clinical requirements with live
+   status where the portal knows it: Modules 1-2 (quizzes incl. Pharmacology + both exams), the Chapter 10 skills videos
+   (Medical Assessment, How to Obtain Vital Signs), and the assignment cards (Vital Signs, Clinical Readiness Quiz, Review
+   Session Assessment, CPR). A card that's hidden for this class (no portal quizzes, review assessment not required) hides
+   its row; classes without quiz / video tracking see those rows without a status. Painted by asPaint (card changes),
+   qzPaintProgress_ (scores, videos) and showPage('paperwork'). */
+const PC_PRE_VIDEOS = ['kPFUUgDqwRA', 'MMZPEmha0uE']; // (Medical Assessment, How to Obtain Vital Signs: skills.js SKILL_VIDEOS)
+const pcPreCard_ = k => k === 'qz:ride' ? document.querySelector('[data-qz-card="ride"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
+const pcPreDone_ = card => !!card && (card.querySelector('[data-status-label]') || { classList: { contains: () => false } }).classList.contains('done');
+function ccPreGo_(k){
+  const card = { vs: 'Vital Signs Practice', ride: 'qz:ride', cpr: 'CPR Card' }[k];
+  if(card){ const el = pcPreCard_(card); showAppTab('assignments'); if(el && typeof asOpen === 'function') asOpen(el); return; }
+  if(k === 'rev') return goToReviewSignup_();
+  if(k === 'mod'){ showAppTab('resources'); return; }
+  if(k === 'vid' || k === 'oth'){ showAppTab('resources'); setTimeout(() => { if(typeof svJumpToLib === 'function') svJumpToLib(); }, 60); return; }
+  if(k === 'pci') triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf');
+}
+function ccPreClin(){
+  const box = document.getElementById('ccPre'); if(!box) return;
+  const qzOn = typeof QZ !== 'undefined' && QZ && !QZ.off && !QZ.failed;
+  // Modules 1-2: every quiz in Chapters 1-15 (and Pharmacology) and the two module exams.
+  let mod = null;
+  if(qzOn){
+    const keys = Object.keys(QZ.quizzes || {}).filter(k => (/^\d+$/.test(k) && Number(k) <= 15) || k === 'pharm');
+    const ex = ['1', '2'].filter(m => (QZ.exams || {})[m]);
+    const all = keys.length + ex.length, done = keys.filter(k => QZ.quizzes[k].best != null).length + ex.filter(m => QZ.exams[m].score != null && !QZ.exams[m].inProgress).length;
+    if(all) mod = { done: done === all, text: done === all ? 'Done' : done + ' of ' + all + ' done' };
+  }
+  const vids = typeof svTracked === 'function' && svTracked() && typeof svState === 'function'
+    ? (PC_PRE_VIDEOS.every(id => svState(id).done) ? { done: true, text: 'Watched' } : { done: false, text: PC_PRE_VIDEOS.filter(id => svState(id).done).length + ' of 2 watched' }) : null;
+  const cardRow = (k, cardKey, doneWord) => { const el = pcPreCard_(cardKey); if(!el || el.style.display === 'none') return undefined; const d = pcPreDone_(el); return { done: d, text: d ? doneWord : 'Not yet' }; };
+  const rows = [
+    { k: 'mod', i: 'book', t: 'Complete Modules 1–2', s: 'Every quiz and both module exams', st: mod },
+    { k: 'vid', i: 'play', t: 'Watch the Patient Assessment and Vital Signs videos', s: 'Medical Assessment and How to Obtain Vital Signs (Chapter 10)', st: vids },
+    { k: 'vs', i: 'upload', t: 'Vital Signs Practice Assignment', s: 'Or complete it at your first shift, before counting any contacts', st: cardRow('vs', 'Vital Signs Practice', 'Submitted') },
+    { k: 'ride', i: 'steth', t: 'Pass the Clinical Readiness Quiz', s: '', st: cardRow('ride', 'qz:ride', 'Passed') },
+    { k: 'rev', i: 'cal', t: 'Review Session: Assessment', s: 'Demonstrate a patient assessment at a review session', st: cardRow('rev', 'Review Session Assessment', 'Completed') },
+    { k: 'cpr', i: 'upload', t: 'Upload your CPR certification', s: 'If you’re scheduling clinicals through Elevate EMS', st: cardRow('cpr', 'CPR Card', 'Submitted') },
+    { k: 'pci', i: 'doc', t: 'Read the Patient Contact Instructions', s: 'Before you fill out your paperwork', st: null },
+    { k: 'oth', i: 'play', t: 'Review the other skills videos', s: 'In case you get to perform these skills', st: null },
+  ].filter(r => r.st !== undefined);
+  const icon = { book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>' };
+  const svg = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icon[n] || (typeof AS_ICON !== 'undefined' ? AS_ICON[n] : '')) + '</svg>';
+  box.innerHTML = rows.map(r => `<button type="button" class="as-row${r.st && r.st.done ? ' done' : ''}" onclick="ccPreGo_('${r.k}')"><span class="as-mark">${svg(r.st && r.st.done ? 'done' : r.i)}</span><span class="as-main"><span class="as-t">${r.t}</span>${r.s ? `<span class="as-sub">${r.s}</span>` : ''}</span>${r.st ? `<span class="as-st">${r.st.text}</span>` : ''}<svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+  const counted = rows.filter(r => r.st), done = counted.filter(r => r.st.done).length, sum = document.getElementById('ccPreSum');
+  if(sum){ sum.textContent = !counted.length ? '' : done === counted.length ? 'All set' : done + ' of ' + counted.length + ' done'; sum.className = 'cc-pre-sum' + (counted.length && done === counted.length ? ' ok' : ''); }
+}
 
 // REVIEW SESSION: ASSESSMENT — only for cohorts that require it (getAssignmentStatus says reviewAssess: their roster
 // has the column). Turns on the card and the extra line in the Clinical Readiness attestation + sign-up text.
