@@ -216,7 +216,8 @@ function qzPaintHome_(){
 // The peach progress card: coursework lock date, chapter quizzes, module exams, skills videos (skills.js counts).
 function qzPaintProgress_(){
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.innerHTML = v; };
-  const bar = (id, a, b) => { const el = document.getElementById(id); if(el) el.style.width = (b ? Math.round(a / b * 100) : 0) + '%'; };
+  const bar = (id, a, b) => { const el = document.getElementById(id); if(!el) return; const p = b ? Math.round(a / b * 100) : 0;
+    el.style.width = p + '%'; el.style.setProperty('--p', Math.max(p, 1)); }; // (--p: the gradient spans the whole bar, home.css)
   // Standard class: "All coursework due" + the lock date. Custom schedule: "Upcoming coursework due" + the next deadline
   // they still owe (tap = the Deadlines pop-up); "Final deadline" once nothing is left.
   const next = QZ.custom ? qzNextDeadline_() : null;

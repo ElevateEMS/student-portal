@@ -339,3 +339,7 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
 .qd-g.past .qd-date{ color:#8a97a0; }
 .qd-i.done > span{ color:#8a97a0; }
 .qd-none{ margin:0; color:#5a6b76; font-size:13.5px; }
+
+/* The progress card's bars (Dec 20): the header's gold → orange gradient, laid across the WHOLE bar (the fill reveals it),
+   so early progress is gold and it warms to orange as they go. Module header + Skills page bars stay solid orange. */
+#hmProgress .hm-bar i{ background:linear-gradient(90deg, var(--gold), var(--orange)) left center / calc(10000% / var(--p, 100)) 100% no-repeat; }
