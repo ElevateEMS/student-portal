@@ -10,7 +10,7 @@
    ========================================================= */
 const DISC = { threads: null, open: null, topic: 'all', view: 'list', busy: false, photos: {} };
 const DISC_TOPIC_NAMES = { general: 'General', aw: 'Academy Week' };
-// The board's note (from the JB Learning discussion board, with Tag an instructor added): top of the board + the New post form.
+// The board's note (from the JB Learning discussion board, with Tag an instructor added): top of the board.
 const DISC_NOTE = 'This is a space for students to connect with classmates, ask questions to one another, share study tips, and form study groups. Participation is optional and this space is student-led. This space isn’t monitored regularly by instructors. If you need an instructor, use <b>Tag an instructor</b> on your post, come to a review session, or email us.';
 const discTopicName = t => DISC_TOPIC_NAMES[t] || (/^m\d$/.test(t) ? 'Module ' + t.slice(1) : t);
 const discEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,12 +98,11 @@ function discNewForm(){
     <label>Title<input id="discT" maxlength="150" placeholder="What's your question or topic?"></label>
     <div class="disc-row2"><label>Topic<select id="discTopic" onchange="discChapters()">${topicOpts}</select></label>
       <label><span>Chapter <span class="disc-muted">(optional)</span></span><select id="discCh"></select></label></div>
-    <label>Post<textarea id="discB" rows="6" maxlength="4000"></textarea></label>
-    <label class="disc-file">Add a photo <span class="disc-muted">(optional)</span><input type="file" id="discPh" accept="image/*"></label>
-    <label class="disc-check"><input type="checkbox" id="discAnon"> Post anonymously <span class="disc-muted">(classmates see “Anonymous classmate”; instructors can still see who posted)</span></label>
-    <div class="disc-note small">${DISC_NOTE}</div>
+    <label>Post<textarea id="discB" rows="4" maxlength="4000"></textarea></label>
     <p class="disc-err" id="discErr" hidden></p>
-    <div class="disc-btns"><button type="button" class="disc-btn ghost" data-d="list">Cancel</button><button type="button" class="disc-btn" data-d="post" ${DISC.busy ? 'disabled' : ''}>${DISC.busy ? 'Posting…' : 'Post'}</button></div></div>`;
+    <div class="disc-foot"><label class="disc-file">Add a photo <span class="disc-muted">(optional)</span><input type="file" id="discPh" accept="image/*"></label>
+      <label class="disc-check"><input type="checkbox" id="discAnon"> Post anonymously <span class="disc-muted">(instructors can still see who posted)</span></label>
+      <div class="disc-btns"><button type="button" class="disc-btn ghost" data-d="list">Cancel</button><button type="button" class="disc-btn" data-d="post" ${DISC.busy ? 'disabled' : ''}>${DISC.busy ? 'Posting…' : 'Post'}</button></div></div></div>`;
 }
 function discChapters(){
   const ts = document.getElementById('discTopic');

@@ -87,3 +87,16 @@ body.disc-on{ overflow:hidden; }
 
 .disc-btn.orange{ background:var(--orange); border-color:var(--orange); color:#fff; } /* (New post: the action, not another topic) */
 .disc-btn.orange:hover{ background:#d9741d; border-color:#d9741d; }
+
+/* New post form fits on a laptop screen; dropdowns get our own arrow, set in from the edge. */
+.disc-form{ gap:10px; padding:16px 20px; }
+.disc-form label{ gap:5px; }
+.disc-form select{ -webkit-appearance:none; appearance:none; padding-right:38px;
+  background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2302273D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px 16px; }
+.disc-form select:disabled{ background-color:var(--white); }
+
+.disc-form label{ margin:0; } /* (the portal's own label margins made the form too tall) */
+.disc-foot{ display:flex; align-items:flex-end; gap:12px 22px; flex-wrap:wrap; }
+.disc-foot .disc-btns{ margin-left:auto; }
+.disc-foot .disc-check{ align-self:center; }
+.disc-body{ padding-bottom:20px; }
