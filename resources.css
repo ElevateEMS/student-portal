@@ -143,3 +143,5 @@
 #reviewPanel .rs-panel-btns{ margin-left:auto; flex:none; }
 #reviewPanel .rs-panel-btns .rs-btn{ padding:0 10px; font-size:12px; height:30px; }
 @media(max-width:1250px){ #reviewPanel .rs-panel-head .hm-tile-ic{ display:none; } }
+
+.rs-24h{ margin:-4px 0 0; font-size:12.5px; color:#5a6b76; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
