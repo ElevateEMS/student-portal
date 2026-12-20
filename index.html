@@ -1274,7 +1274,7 @@
 <link rel="stylesheet" href="exam-player.css?v=8">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=20">
-<link rel="stylesheet" href="resources.css?v=11">
+<link rel="stylesheet" href="resources.css?v=12">
 <link rel="stylesheet" href="discussion.css?v=7">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -1629,7 +1629,7 @@
     </a>
     <button type="button" class="hm-tile rs-card" onclick="resOpenTuition()">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
-      <span class="hm-tile-t"><b>Tuition</b><span id="resTuitionSub">Make a tuition payment</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <span class="hm-tile-t"><b class="rs-wide">Tuition</b><b class="rs-narrow">Payment Portal</b><span id="resTuitionSub">Make a tuition payment</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </div>
   <!-- Row 3 (panels, not cards): the Discussion Board's newest posts (discussion.js discRenderPanel; current students
@@ -1653,15 +1653,15 @@
     <div class="ai-modal"><h3 id="resPopTitle"></h3><div id="resPopBody"></div>
       <div class="rs-pop-btns"><button type="button" class="rs-btn ghost" onclick="resClosePop()">Close</button><a class="rs-btn" id="resPopGo" href="#" target="_blank" rel="noopener"></a></div></div>
   </div>
-  <!-- Inline Syllabus/Schedule viewer — shown by viewCohortDocument(),
-       hidden again by closeCohortDocumentViewer(). Sits below the Quick
-       Access grid (not inside it) since it needs the full page width. -->
-  <div id="resDocViewer" style="display:none; max-width:1040px; margin:20px auto 0; padding:0 24px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div id="resDocViewerTitle" style="font-weight:800; font-size:15px; color:var(--navy);"></div>
-      <button type="button" class="ai-btn" style="margin:0; padding:8px 18px;" onclick="closeCohortDocumentViewer()">Close</button>
+  <!-- Syllabus / Schedule pop-up (Dec 2026: was an inline viewer that pushed the page down) — viewCohortDocument opens it,
+       closeCohortDocumentViewer closes it (✕, outside, Esc). pdf.js canvas pages, so pinch-zoom still works on phones. -->
+  <div class="ai-modal-overlay rs-docpop" id="resDocViewer" style="display:none;" onclick="if(event.target === this) closeCohortDocumentViewer()">
+    <div class="ai-modal rs-docbox" role="dialog" aria-modal="true" aria-labelledby="resDocViewerTitle">
+      <div class="rs-dochead"><h3 id="resDocViewerTitle"></h3>
+        <button type="button" class="rs-btn small ghost" id="resDocDl" onclick="downloadCohortDocument(resDocType)">Download</button>
+        <button type="button" class="rs-x" onclick="closeCohortDocumentViewer()" aria-label="Close">&times;</button></div>
+      <div id="resDocViewerBody" class="rs-docbody"></div>
     </div>
-    <div id="resDocViewerBody" style="background:var(--white); border-radius:14px; box-shadow:var(--shadow); border:1px solid var(--line); overflow:hidden; min-height:200px;"></div>
   </div>
 
   <!-- Review Sessions pop-up (resOpenReview): the sign-up dates and the questions form, same ids and saving as before. -->
@@ -6229,13 +6229,15 @@ async function fetchCohortDocument_(docType){
 // directly, anything else falls back to a "use Download instead" message
 // since browsers can't preview arbitrary file types inline. Closed again
 // with the Close button (closeCohortDocumentViewer).
+let resDocType = '';
 async function viewCohortDocument(docType, title){
   const viewer = document.getElementById('resDocViewer');
   const body = document.getElementById('resDocViewerBody');
+  resDocType = docType;
   document.getElementById('resDocViewerTitle').textContent = title;
   body.innerHTML = '<div style="padding:24px; color:#5a6b76;">Please wait — loading…</div>';
-  viewer.style.display = 'block';
-  viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  viewer.style.display = 'flex'; // (shown before the PDF draws: pdf.js sizes the pages to the pop-up's width)
+  document.body.style.overflow = 'hidden';
 
   try{
     const doc = await fetchCohortDocument_(docType);
@@ -6260,7 +6262,12 @@ async function viewCohortDocument(docType, title){
 function closeCohortDocumentViewer(){
   document.getElementById('resDocViewer').style.display = 'none';
   document.getElementById('resDocViewerBody').innerHTML = '';
+  document.body.style.overflow = '';
 }
+document.addEventListener('keydown', e => {
+  const v = document.getElementById('resDocViewer');
+  if(e.key === 'Escape' && v && v.style.display !== 'none') closeCohortDocumentViewer();
+});
 
 // Terminology/Patho study tool PDFs (Study Tools panel, Course Content
 // tab) are real hosted files (forms/ folder) — pdf.js renders straight
