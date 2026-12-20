@@ -10,6 +10,8 @@
    ========================================================= */
 const DISC = { threads: null, open: null, topic: 'all', view: 'list', busy: false, photos: {} };
 const DISC_TOPIC_NAMES = { general: 'General', aw: 'Academy Week' };
+// The board's note (from the JB Learning discussion board, with Tag an instructor added): top of the board + the New post form.
+const DISC_NOTE = 'This is a space for students to connect with classmates, ask questions to one another, share study tips, and form study groups. Participation is optional and this space is student-led. This space isn’t monitored regularly by instructors. If you need an instructor, use <b>Tag an instructor</b> on your post, come to a review session, or email us.';
 const discTopicName = t => DISC_TOPIC_NAMES[t] || (/^m\d$/.test(t) ? 'Module ' + t.slice(1) : t);
 const discEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const discSeenKey = () => 'elevateDiscSeen:' + String(siteEmail || '').toLowerCase();
@@ -25,7 +27,7 @@ function discAgo(ms){
 }
 const discText = s => discEsc(s).replace(/\n/g, '<br>');
 
-/* ---------- The Resources panel: the 4 newest posts ---------- */
+/* ---------- The Resources panel: the sections (Module 1–5, General, Academy Week); a row opens the board on it ---------- */
 async function discAfterStatus(){
   const panel = document.getElementById('discPanel'), wrap = document.getElementById('rsPanels');
   if(!panel) return;
@@ -38,11 +40,13 @@ async function discAfterStatus(){
 }
 function discCardLine(){
   const el = document.getElementById('discPanelList'); if(!el || !DISC.threads) return;
-  const top = DISC.threads.slice(0, 10);
-  el.innerHTML = top.length ? '<div class="disc-plist">' + top.map(t => { const n = discNew(t);
-    return `<button type="button" class="disc-prow" onclick="discOpen('thread', '${t.id}')"><span class="disc-prow-t">${n ? '<i class="disc-dot" aria-label="new replies"></i>' : ''}${discEsc(t.title)}</span>
-      <span class="disc-meta">${discEsc(t.by)}${t.instructor ? ' · Instructor' : ''} · ${discTopicName(t.topic)} · ${t.replies} repl${t.replies === 1 ? 'y' : 'ies'}${n ? ` <b>(${n} new)</b>` : ''} · ${discAgo(t.lastAt)}</span></button>`; }).join('') + '</div>'
-    : '<p class="rs-panel-empty">No posts yet. Ask a question or start a conversation with your classmates.</p>';
+  const mods = (typeof modules !== 'undefined' ? modules : []);
+  const secs = mods.map(m => ({ t: 'm' + m.num, name: 'Module ' + m.num, sub: m.name })).concat([{ t: 'general', name: 'General', sub: 'Anything else' }, { t: 'aw', name: 'Academy Week', sub: 'Prep, study groups, questions' }]);
+  el.innerHTML = '<div class="disc-secs">' + secs.map(x => {
+    const list = DISC.threads.filter(t => t.topic === x.t), n = list.reduce((a, t) => a + discNew(t), 0), last = list.length ? Math.max(...list.map(t => t.lastAt || 0)) : 0;
+    return `<button type="button" class="disc-sec" onclick="discOpen('topic', '${x.t}')"><span class="disc-sec-t"><b>${discEsc(x.name)}</b><span>${discEsc(x.sub)}</span></span>
+      <span class="disc-sec-n">${n ? `<b class="disc-sec-new">${n} new</b>` : ''}<span>${list.length} post${list.length === 1 ? '' : 's'}${last ? ' · ' + discAgo(last) : ''}</span></span></button>`;
+  }).join('') + '</div>';
 }
 
 /* ---------- The board (full screen, over the portal) ---------- */
@@ -52,6 +56,8 @@ function discOpen(view, id){
   if(!w){ w = document.createElement('div'); w.id = 'discWrap'; w.className = 'disc-wrap'; document.body.appendChild(w); w.addEventListener('click', discClick); }
   w.style.display = 'flex'; document.body.classList.add('disc-on');
   if(view === 'thread' && id) return discOpenThread(id);
+  if(view === 'topic' && id) DISC.topic = id;
+  else if(view === 'new' || !view) DISC.topic = 'all';
   if(view === 'new'){ DISC.view = 'new'; discDraw(); discChapters(); return; }
   discDraw(); discLoad();
 }
@@ -75,10 +81,11 @@ function discListView(){
   const topics = ['all', 'm1', 'm2', 'm3', 'm4', 'm5', 'general', 'aw'];
   const bar = `<div class="disc-bar"><div class="disc-topics">${topics.map(t => `<button type="button" class="disc-tb ${DISC.topic === t ? 'on' : ''}" data-d="topic" data-t="${t}">${t === 'all' ? 'All' : discTopicName(t)}</button>`).join('')}</div>
     <button type="button" class="disc-btn" data-d="new">New post</button></div>`;
-  if(DISC.threads === null) return bar + '<p class="disc-muted">Loading…</p>';
+  const note = `<div class="disc-note">${DISC_NOTE}</div>`;
+  if(DISC.threads === null) return note + bar + '<p class="disc-muted">Loading…</p>';
   const list = DISC.threads.filter(t => DISC.topic === 'all' || t.topic === DISC.topic);
-  if(!list.length) return bar + `<p class="disc-muted">${DISC.err ? discEsc(DISC.err) : 'No posts here yet. Ask a question or start a conversation with your classmates.'}</p>`;
-  return bar + `<div class="disc-list">${list.map(t => { const n = discNew(t);
+  if(!list.length) return note + bar + `<p class="disc-muted">${DISC.err ? discEsc(DISC.err) : 'No posts here yet. Ask a question or start a conversation with your classmates.'}</p>`;
+  return note + bar + `<div class="disc-list">${list.map(t => { const n = discNew(t);
     return `<button type="button" class="disc-item" data-d="thread" data-id="${t.id}">
       <span class="disc-item-t">${n ? '<i class="disc-dot" aria-label="new replies"></i>' : ''}${discEsc(t.title)}</span>
       <span class="disc-item-x">${discEsc(t.excerpt)}${t.excerpt.length >= 160 ? '…' : ''}</span>
@@ -94,11 +101,14 @@ function discNewForm(){
     <label>Post<textarea id="discB" rows="6" maxlength="4000"></textarea></label>
     <label class="disc-file">Add a photo <span class="disc-muted">(optional)</span><input type="file" id="discPh" accept="image/*"></label>
     <label class="disc-check"><input type="checkbox" id="discAnon"> Post anonymously <span class="disc-muted">(classmates see “Anonymous classmate”; instructors can still see who posted)</span></label>
+    <div class="disc-note small">${DISC_NOTE}</div>
     <p class="disc-err" id="discErr" hidden></p>
     <div class="disc-btns"><button type="button" class="disc-btn ghost" data-d="list">Cancel</button><button type="button" class="disc-btn" data-d="post" ${DISC.busy ? 'disabled' : ''}>${DISC.busy ? 'Posting…' : 'Post'}</button></div></div>`;
 }
 function discChapters(){
-  const sel = document.getElementById('discCh'), t = (document.getElementById('discTopic') || {}).value || '';
+  const ts = document.getElementById('discTopic');
+  if(ts && !ts.dataset.set){ ts.dataset.set = '1'; if(DISC.topic && DISC.topic !== 'all') ts.value = DISC.topic; } // (started from a section: that topic)
+  const sel = document.getElementById('discCh'), t = (ts || {}).value || '';
   if(!sel) return;
   const mod = (typeof modules !== 'undefined' ? modules : []).find(m => 'm' + m.num === t);
   let html = '<option value="">None</option>';

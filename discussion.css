@@ -70,3 +70,17 @@ body.disc-on{ overflow:hidden; }
   .disc-body{ padding:14px 14px 40px; }
   .disc-class{ margin-left:0; width:100%; }
 }
+
+/* The board's note (top of the board, and on the New post form). */
+.disc-note{ background:#fdf1e7; border:1px solid #f4d3b6; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.5; color:#5b3a1e; margin:0 0 14px; }
+.disc-note.small{ font-size:12.5px; margin:0; }
+/* The Resources panel's sections. */
+.disc-secs{ display:grid; height:100%; grid-auto-rows:minmax(44px, 1fr); }
+.disc-sec{ display:flex; align-items:center; gap:14px; width:100%; padding:11px 4px; border:0; border-top:1px solid var(--line); background:none; cursor:pointer; font:inherit; color:var(--navy); text-align:left; }
+.disc-sec:first-child{ border-top:0; }
+.disc-sec:hover b{ color:var(--orange); }
+.disc-sec-t{ flex:1; min-width:0; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.disc-sec-t b{ font-size:14.5px; font-weight:800; }
+.disc-sec-t span{ font-size:13px; color:#5a6b76; }
+.disc-sec-n{ flex:none; display:flex; align-items:center; gap:10px; font-size:12.5px; color:#5a6b76; }
+.disc-sec-new{ color:#fff; background:var(--orange); border-radius:6px; padding:1px 7px; font-size:11.5px; }
