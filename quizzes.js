@@ -130,11 +130,13 @@ const qzCanTake = () => siteAccess !== 'limited' && siteAccess !== 'resources';
 const qzPct = p => p == null ? '' : Math.round(p) + '%';
 
 function qzPaint(){
-  // Quizzes off (classes before 2027, or no quiz pass): no progress card, quiz cells, Grades card, readiness quiz, exam
-  // rows or NREMT Practice; Module 1 opens. (They start hidden in the page; shown only once quizzes are on.)
+  // Quizzes off (classes before 2027, or no quiz pass): no progress card, quiz cells, Grades card, readiness quiz or exam
+  // rows; Module 1 opens. (They start hidden in the page; shown only once quizzes are on.) NREMT Practice shows whenever
+  // the server says practice is on: older classes get a practice-only pass (QZ.off + QZ.practice).
   const off = !QZ || !!QZ.off || !!QZ.failed;
-  [document.getElementById('qzGradesCard'), document.querySelector('[data-qz-card="ride"]'), document.getElementById('practiceCard'), document.getElementById('hmProgress')]
+  [document.getElementById('qzGradesCard'), document.querySelector('[data-qz-card="ride"]'), document.getElementById('hmProgress')]
     .forEach(el => { if(el) el.style.display = off ? 'none' : ''; });
+  const pc = document.getElementById('practiceCard'); if(pc) pc.style.display = QZ && !QZ.failed && QZ.practice === true ? '' : 'none';
   qzPaintPracticeTile_(off);
   document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = off ? 'none' : ''; });
   if(off){
@@ -229,7 +231,7 @@ function qzPaintProgress_(){
 function qzPaintPracticeTile_(off){
   const card = document.getElementById('practiceCard');
   if(!card) return;
-  const ready = !off && QZ && QZ.practice === true;
+  const ready = !!QZ && !QZ.failed && QZ.practice === true; // (also for an older class's practice-only pass)
   card.disabled = !ready;
   const soon = document.getElementById('practiceSoon'), go = document.getElementById('practiceGo');
   if(soon) soon.style.display = ready ? 'none' : '';
