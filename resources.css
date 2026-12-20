@@ -186,3 +186,22 @@
 /* "Virtual Class Link" when its card is full width (narrower than 1100px). */
 .rs-link-w{ display:none; font-style:normal; }
 @media(max-width:1100px){ .rs-link-w{ display:inline; } }
+/* Discussion Board header buttons side by side (Dec 19): "New post" / "Open board", just "New" / "Open" on phones;
+   the small icon hides under 400px so it all fits. */
+@media(max-width:860px){
+  #discPanel .rs-panel-btns{ flex-direction:row; gap:6px; }
+  #discPanel .rs-panel-btns .rs-btn{ width:auto; }
+}
+@media(max-width:560px){ #discPanel .rs-bl{ display:none; } }
+@media(max-width:400px){ #discPanel .rs-panel-head .hm-tile-ic{ display:none; } }
+/* Virtual Class on phones (Dec 19): first, as one centered link line (no card). Before the link is set it's greyed. */
+@media(max-width:700px){
+  #resMeetCard{ order:-1; grid-column:1 / -1; justify-content:center; background:none; border:0; box-shadow:none; padding:2px 0 4px; gap:8px; text-align:center; }
+  #resMeetCard:hover{ border:0; box-shadow:none; }
+  #resMeetCard .hm-tile-t{ flex:0 1 auto; width:auto; }
+  #resMeetCard .hm-tile-t b{ color:var(--hm-burnt); }
+  #resMeetCard .hm-tile-t span{ font-size:12px; }
+  #resMeetCard.is-off .hm-tile-t b{ color:#9aa5ad; }
+  #resMeetCard.is-off .hm-tile-ic svg{ stroke:#9aa5ad; }
+}
+#discPanel .rs-bl{ margin-left:.28em; } /* (the button is a flex box, so the word's leading space would drop) */
