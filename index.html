@@ -1273,7 +1273,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=8">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=22">
+<link rel="stylesheet" href="home.css?v=23">
 <link rel="stylesheet" href="resources.css?v=13">
 <link rel="stylesheet" href="discussion.css?v=7">
 <script src="exam-player.js?v=2"></script>
@@ -3108,7 +3108,7 @@ function buildChapterRow(ch){
   row.className = 'hm-row';
   row.dataset.ch = ch.n;
   row.innerHTML = `<div class="hm-main"><div class="hm-tilenum">${ch.n}<span class="hm-check">${HM_SVG.check}</span></div>
-      <div class="hm-title"><b>${hmEsc(ch.name)}</b><div class="hm-meta" data-qzm="${k}"></div>${ch.note ? `<div class="hm-note">⚠️ ${ch.note}</div>` : ''}</div></div>
+      <div class="hm-title"><b>${/ and /.test(ch.name) ? `<span class="hm-tw">${hmEsc(ch.name)}</span><span class="hm-tn">${hmEsc(ch.name.replace(/ and /g, ' & '))}</span>` : hmEsc(ch.name)}</b><div class="hm-meta" data-qzm="${k}"></div>${ch.note ? `<div class="hm-note">⚠️ ${ch.note}</div>` : ''}</div></div>
     <div class="hm-links">${hmLinks_(ch, mat, extras, infoKey)}</div>
     <div class="hm-quiz" ${ch.n !== 39 ? `data-qzc="${k}"` : ''}></div>
     <div class="hm-video inline-video-wrap" hidden></div>

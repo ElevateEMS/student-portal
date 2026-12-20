@@ -309,3 +309,14 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
   .hm-stat:not(:first-child) .hm-stat-l{ font-size:12px; white-space:nowrap; }
   .hm-stat:not(:first-child) .hm-stat-v{ font-size:12.5px; }
 }
+/* Chapter rows on phones (Dec 19): titles stay within 2 lines ("&" for "and", 14px title, 38px number tile, tighter
+   gaps). Wider rows keep "and" and the full sizes. */
+.hm-tn{ display:none; }
+@container (max-width: 640px){
+  .hm-tw{ display:none; } .hm-tn{ display:inline; }
+  .hm-title b{ font-size:14px; }
+  .hm-tilenum{ width:38px; height:38px; font-size:18px; }
+  .hm-main{ gap:10px; }
+  .hm-row{ column-gap:8px; }
+  .hm-quiz .hm-btn{ padding:0 11px; }
+}
