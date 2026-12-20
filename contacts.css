@@ -150,3 +150,20 @@
   .cc-slim .cc-bar{ flex:1 1 auto; }
   .cc-trs{ flex-basis:100%; }
 }
+
+/* Dec 20: the slim bar's two labels take equal room, so the bar (and its 5-contact tick) centers over the gap between
+   the tiles; tile titles on one line (Example is a small link under the subtitle); the first-time example notice. */
+@media (min-width: 561px){
+  .cc-slim{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr); }
+  .cc-slim .cc-sl{ justify-self:start; }
+  .cc-slim .cc-trs{ justify-self:end; }
+}
+.cc-exlink{ align-self:flex-start; margin:3px 0 0; padding:0; border:0; background:none; font:700 12px 'Manrope', sans-serif; color:#c2611a; text-decoration:underline; cursor:pointer; }
+.cc-exlink:hover{ color:var(--orange); }
+@media (min-width: 680px){ .cc-tiles .cc-tt b{ white-space:nowrap; } }
+.cc-exnote{ z-index:205; }
+.cc-exnote .ai-modal{ max-width:460px; }
+.cc-exnote-btns{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px; }
+.cc-exnote-btns .cc-btn{ height:38px; padding:0 16px; font-size:13px; }
+.cc-btn.cc-orange{ background:var(--orange); border-color:var(--orange); }
+.cc-btn.cc-orange:hover{ background:#d9741d; border-color:#d9741d; }
