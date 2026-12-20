@@ -135,3 +135,18 @@
 @media (max-width: 560px){
   #pc-add-form > div:first-child .pc-method-btn{ flex:1 1 100%; }
 }
+
+/* My Contacts: one slim progress bar (Dec 20, option D): "Contacts 3/10", the bar (tick at the 5 minimum), the Training Record. */
+.cc-slim{ display:flex; align-items:center; gap:14px; padding:11px 16px; margin:0; background:var(--hm-peach); border:1px solid var(--hm-peach-line); border-radius:12px; }
+.cc-sl{ flex:none; font-size:12.5px; font-weight:700; color:var(--hm-muted); white-space:nowrap; }
+.cc-sl b{ font-size:16px; font-weight:800; color:var(--navy); }
+.cc-slim .cc-bar{ flex:1; min-width:60px; margin:0; }
+.cc-trs{ flex:none; font-size:12.5px; font-weight:700; color:#9a8a5e; white-space:nowrap; }
+.cc-trs.ok{ color:#1e7e34; }
+.cc-syncline{ margin:4px 4px 10px; text-align:right; min-height:4px; line-height:1.2; }
+.cc-ok, .cc-tt span.cc-ok{ color:#1e7e34; font-weight:700; font-size:inherit; }
+@media (max-width: 560px){
+  .cc-slim{ flex-wrap:wrap; gap:8px 12px; padding:10px 13px; }
+  .cc-slim .cc-bar{ flex:1 1 auto; }
+  .cc-trs{ flex-basis:100%; }
+}

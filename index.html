@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=8">
-<link rel="stylesheet" href="contacts.css?v=2">
+<link rel="stylesheet" href="contacts.css?v=3">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -2216,13 +2216,13 @@
 
       <p class="cc-tip">Filling out the forms works best on a tablet with a stylus. Uploading a photo or PDF works on any device.</p>
 
-      <!-- Progress (pcRenderProgress): the Training Record, contacts out of 10 (a tick at the 5 minimum). What's left is under Submit. -->
-      <section class="cc-prog" aria-label="Your progress">
-        <div class="cc-pcell cc-trcell"><span class="cc-l">Clinical Training Record</span><b id="ccTr">Not started yet</b></div>
-        <div class="cc-pcell"><div class="cc-line"><span class="cc-l">Patient contacts</span><span class="cc-v"><b id="ccN">0</b> of 10</span></div>
-          <div class="hm-bar cc-bar"><i id="pc-progress-bar"></i><span class="cc-tick" title="5 minimum"></span></div>
-          <div class="cc-min"><span>5 minimum required</span><span class="cc-sync" id="pc-sync-status"></span></div></div>
+      <!-- Progress (pcRenderProgress): one slim bar: contacts out of 10 (a tick at the 5 minimum) and the Training Record. -->
+      <section class="cc-slim" aria-label="Your progress">
+        <span class="cc-sl">Contacts <b id="ccN">0</b>/10</span>
+        <div class="hm-bar cc-bar" title="5 contacts minimum"><i id="pc-progress-bar"></i><span class="cc-tick"></span></div>
+        <span class="cc-trs" id="ccTr">Training Record not started</span>
       </section>
+      <p class="cc-syncline"><span class="cc-sync" id="pc-sync-status"></span></p>
 
       <!-- The two forms open in pop-ups (ccOpen; the cards below are moved into them when the page loads). -->
       <div class="cc-tiles">
@@ -2245,7 +2245,7 @@
           <button type="button" class="pc-method-btn" id="tr-method-photo-btn" onclick="trSelectMethod('photo')">Upload a Copy Instead</button>
         </div>
         <div id="tr-body">
-          <div id="tr-saved-note" style="display:none;" class="pc-locked-note" style="margin-bottom:14px;">✓ Saved — you can keep editing it any time before you submit.</div>
+          <div id="tr-saved-note" style="display:none;" class="pc-locked-note" style="margin-bottom:14px;">✓ Saved. It saves automatically as you go, and you can keep editing it any time before you submit.</div>
 
           <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Only one copy is submitted per student — fill this out and update it as you go between patient contacts (don't forget to save as you go). Remember: your preceptor during your clinical shifts signs your contacts on this sheet.</p>
 
@@ -3964,8 +3964,10 @@ function pcRenderProgress(){
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
   set('ccN', n);
   const tr = document.getElementById('ccTr');
-  if(tr){ tr.textContent = trainingMet ? 'Saved' : 'Not started yet'; tr.className = trainingMet ? 'ok' : ''; }
-  set('ccTrSub', trainingMet ? 'Saved. Update it after each shift.' : 'Fill out or upload');
+  if(tr){ tr.textContent = trainingMet ? 'Training Record saved ✓' : 'Training Record not started'; tr.className = 'cc-trs' + (trainingMet ? ' ok' : ''); }
+  // The tile: a small "✓ Saved" once it's on file, and that it saves on its own (a form 3 seconds after each stroke; an upload when both pages are in).
+  const trSub = document.getElementById('ccTrSub');
+  if(trSub) trSub.innerHTML = (trainingMet ? '<span class="cc-ok">✓ Saved</span> · ' : 'Fill out or upload · ') + 'saves automatically as you go';
   set('ccPcSub', 'Contact #' + pcNextIndex_());
 
   // What's left before they can submit (or that they're ready).
