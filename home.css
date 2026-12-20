@@ -303,7 +303,7 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
   .hm-stat:not(:first-child) .hm-stat-v{ justify-self:end; text-align:right; }
   .hm-stat .hm-stat-v b{ font-size:16px; }
   .hm-stat:first-child{ gap:1px; }
-  .hm-of{ display:none; } .hm-sl{ display:inline; }
+  .hm-of{ display:none; } .hm-sl{ display:inline; margin:0 2px; }
   .hm-stat .hm-bar{ margin-top:2px; }
   .hm-stat:not(:first-child){ column-gap:4px; }
   .hm-stat:not(:first-child) .hm-stat-l{ font-size:12px; white-space:nowrap; }
