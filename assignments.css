@@ -18,12 +18,13 @@
 .agb .hm-bar i{ background:linear-gradient(90deg, var(--gold), var(--orange)) left center / calc(10000% / var(--p, 100)) 100% no-repeat; }
 /* Course Grade: the label + "View all", the big number (and missed / final exam) under them. */
 .agb-grade{ cursor:pointer; transition:background .15s; row-gap:3px; }
-.agb-grade:hover{ background:#fbe6d4; }
+.agb-cell.agb-grade{ background:var(--white); } /* (white: the one to look at first, and it opens All grades) */
+.agb-cell.agb-grade:hover{ background:#fffaf5; }
 .agb-grade:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
 .agb-all{ justify-self:end; display:inline-flex; align-items:center; gap:1px; font-size:12px; font-weight:700; color:var(--orange); white-space:nowrap; }
 .agb-all svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
 .agb-gl{ grid-column:1 / -1; display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
-.agb-big{ font-size:24px; font-weight:800; line-height:1.05; color:var(--navy); }
+.agb-big{ font-size:28px; font-weight:800; line-height:1.05; color:var(--navy); }
 .agb-big.ok{ color:#1e7e34; }
 .agb-big.low{ color:#a34e14; }
 .agb-big.none{ color:#9aa5ad; }
@@ -43,7 +44,7 @@
   .agb-ls{ display:inline; }
   .agb-v{ font-size:12.5px; }
   .agb-v b{ font-size:16px; }
-  .agb-big{ font-size:21px; }
+  .agb-big{ font-size:24px; }
   .agb-sub{ font-size:11.5px; }
   .agb-cell .hm-bar{ margin-top:2px; }
 }
