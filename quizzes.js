@@ -209,7 +209,10 @@ function qzPaintHome_(){
   // has the module number and chapter range; the bar shows how far), with one bar: the quizzes,
   // then (past a thin divider line) a short exam section that fills once it's taken.
   (typeof modules !== 'undefined' ? modules : []).forEach(mod => {
-    const keys = []; for(let n = mod.range[0]; n <= Math.min(mod.range[1], 38); n++) if(QZ.quizzes[String(n).padStart(2, '0')]) keys.push(String(n).padStart(2, '0'));
+    const keys = []; for(let n = mod.range[0]; n <= Math.min(mod.range[1], 38); n++){
+      if(QZ.quizzes[String(n).padStart(2, '0')]) keys.push(String(n).padStart(2, '0'));
+      if(n === 12 && QZ.quizzes.pharm) keys.push('pharm'); // (the Pharmacology Quiz is one of Module 2's quizzes)
+    }
     const done = keys.filter(k => QZ.quizzes[k].best != null).length, all = keys.length && done === keys.length;
     const ex = document.querySelector(`[data-qze="${mod.num}"]`), e = (QZ.exams || {})[mod.num];
     const exDone = !!(e && e.score != null && !e.inProgress), complete = all && (!e || exDone);
@@ -249,12 +252,15 @@ function qzPaintProgress_(){
       box.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); qzOpenDeadlines(); } }; }
     else { box.removeAttribute('role'); box.removeAttribute('tabindex'); box.removeAttribute('title'); box.onclick = null; box.onkeydown = null; }
   }
-  const ch = Object.keys(QZ.quizzes).filter(k => /^\d+$/.test(k)), qd = ch.filter(k => QZ.quizzes[k].best != null).length;
-  set('hmQz', qd); set('hmQzT', ch.length); bar('hmQzBar', qd, ch.length);
+  const ch = Object.keys(QZ.quizzes).filter(k => qzIsQuiz_(k)), qd = ch.filter(k => QZ.quizzes[k].best != null).length;
   const ed = Object.values(QZ.exams || {}).filter(e => e.score != null).length;
-  set('hmEx', ed); bar('hmExBar', ed, 5);
   const sv = typeof svCounts === 'function' ? svCounts() : { done: 0, total: 19 };
-  set('hmSv', sv.done); set('hmSvT', sv.total); bar('hmSvBar', sv.done, sv.total);
+  // The same three on Course Content (hm…) and the Assignments grades bar (agb…).
+  ['hm', 'agb'].forEach(p => {
+    set(p + 'Qz', qd); set(p + 'QzT', ch.length); bar(p + 'QzBar', qd, ch.length);
+    set(p + 'Ex', ed); bar(p + 'ExBar', ed, 5);
+    set(p + 'Sv', sv.done); set(p + 'SvT', sv.total); bar(p + 'SvBar', sv.done, sv.total);
+  });
 }
 // NREMT Practice tile: hidden for classes without quizzes; "Coming soon" until the server says practice is ready.
 function qzPaintPracticeTile_(off){
@@ -322,8 +328,9 @@ function qzExamRow_(m){
 /* ---------- Grades (Assignments page) ---------- */
 // Coursework so far = quizzes (average of each quiz's best score) and module exams (average), weighted 20 / 50,
 // counting what they've taken plus anything locked and never taken (0). The final exam (30%) is added after Academy Week.
+const qzIsQuiz_ = k => /^\d+$/.test(k) || k === 'pharm'; // (the 39 quizzes: Chapters 1-38 + Pharmacology; Clinical Readiness is an assignment)
 function qzGrade_(){
-  const chq = Object.entries(QZ.quizzes || {}).filter(([k]) => /^\d+$/.test(k)).map(([, q]) => q);
+  const chq = Object.entries(QZ.quizzes || {}).filter(([k]) => qzIsQuiz_(k)).map(([, q]) => q);
   const qs = chq.filter(q => q.best != null || q.closed).map(q => q.best != null ? q.best : 0);
   const es = Object.values(QZ.exams || {}).filter(e => e.score != null || e.state === 'closed').map(e => e.score != null ? e.score : 0);
   const missed = chq.filter(q => q.best == null && q.closed).length + Object.values(QZ.exams || {}).filter(e => e.score == null && e.state === 'closed').length;
@@ -333,19 +340,15 @@ function qzGrade_(){
   if(qs.length){ sum += avg(qs) * w.quizzes; weight += w.quizzes; }
   if(es.length){ sum += avg(es) * w.exams; weight += w.exams; }
   return { pct: weight ? Math.round(sum / weight) : null, quizzes: chq.filter(q => q.best != null).length, exams: Object.values(QZ.exams || {}).filter(e => e.score != null).length, missed, w,
-    quizTotal: Object.keys(QZ.quizzes || {}).filter(k => /^\d+$/.test(k)).length, examTotal: Object.keys(QZ.exams || {}).length };
+    quizTotal: Object.keys(QZ.quizzes || {}).filter(k => qzIsQuiz_(k)).length, examTotal: Object.keys(QZ.exams || {}).length };
 }
-// The grades bar at the top of Assignments (index.html #qzGradesCard, assignments.css): the grade, quizzes and exams
-// (the same bars as the Course Content card), and the pass / fail requirements. Assignments is index.html's (asPaint).
+// The grades bar at the top of Assignments (index.html #qzGradesCard, assignments.css): the Course Grade box (tap = All
+// grades). Quizzes / exams / skills videos are qzPaintProgress_'s (the same as Course Content); Assignments is index.html's.
 function qzPaintGrades_(){
-  const card = document.getElementById('qzGradesCard');
-  if(!card || !QZ || QZ.failed) return;
-  const g = qzGrade_(), set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
-  const bar = (id, a, b) => { const el = document.getElementById(id); if(!el) return; const p = b ? Math.round(a / b * 100) : 0;
-    el.style.width = p + '%'; el.style.setProperty('--p', Math.max(p, 1)); };
-  // Once the final exam is in: the course grade (and the final under it). Before: coursework so far (and any missed).
+  if(!document.getElementById('qzGradesCard') || !QZ || QZ.failed) return;
+  const g = qzGrade_();
+  // Once the final exam is in: the course grade with the final under it. Before: the grade so far (and any missed).
   const fin = !!(QZ.course && QZ.course.course != null), pct = fin ? Math.round(QZ.course.course) : g.pct;
-  set('agbGradeL', fin ? 'Course grade' : 'Coursework so far');
   const big = document.getElementById('agbGrade');
   big.textContent = pct == null ? '–' : pct + '%';
   big.className = 'agb-big ' + (pct == null ? 'none' : pct >= 80 ? 'ok' : 'low');
@@ -353,41 +356,32 @@ function qzPaintGrades_(){
   sub.textContent = fin ? (QZ.course.final != null ? 'Final exam ' + qzPct(QZ.course.final) : '') : g.missed ? g.missed + ' missed' : '';
   sub.className = 'agb-sub' + (!fin && g.missed ? ' miss' : '');
   sub.hidden = !sub.textContent;
-  set('agbQz', g.quizzes); set('agbQzT', g.quizTotal); bar('agbQzBar', g.quizzes, g.quizTotal);
-  document.getElementById('agbExCell').hidden = !g.examTotal;
-  set('agbEx', g.exams); set('agbExT', g.examTotal); bar('agbExBar', g.exams, g.examTotal);
-  const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  document.getElementById('agbReqs').innerHTML = ['pharm', 'ride'].map(k => QZ.quizzes[k]).filter(Boolean).map(q => {
-    const ok = !!q.passMark && q.best != null && q.best >= q.passMark;
-    return `<span class="agb-req${ok ? ' ok' : ''}">${ok ? check : ''}${qzEsc(q.title.replace(/ Quiz$/, ''))}${ok ? '' : ' <small>not passed<span class="agb-rw"> yet</span></small>'}</span>`;
-  }).join('');
 }
 function qzOpenGrades(){
   if(!QZ) return;
   const mods = (typeof modules !== 'undefined' ? modules : []);
-  const cell = q => q.best == null ? (q.closed ? '<b class="qzg-zero">0%</b> <span class="qz-sub">missed</span>' : `<span class="qz-sub">${q.dueText ? (q.extended ? 'extended to ' : 'due ') + qzEsc(q.dueText) : '–'}</span>`)
-    : `<b>${qzPct(q.best)}</b> <span class="qz-sub">${q.tries ? `${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}` : 'set by your instructor'}</span>`;
-  const examCell = e => e.score != null ? `<b>${qzPct(e.score)}</b>${e.retake === 'used' ? ' <span class="qz-sub">retake taken</span>' : e.state === 'retake' ? ' <span class="qz-sub">retake unlocked</span>' : ''}`
-    : e.state === 'closed' ? '<b class="qzg-zero">0%</b> <span class="qz-sub">missed</span>'
-    : `<span class="qz-sub">${e.inProgress ? 'In progress' : e.state === 'notOpen' ? 'Opens ' + qzEsc(e.opensText) : (e.extended ? 'Extended to ' : 'Due ') + qzEsc(e.dueText)}</span>`;
+  // Percentages only: the score, 0% when it closed without being taken, – when it hasn't been taken yet.
+  const pctCell = (v, closed) => v != null ? `<b>${qzPct(v)}</b>` : closed ? '<b class="qzg-zero">0%</b>' : '<span class="qz-sub">–</span>';
+  const cell = q => pctCell(q.best, q.closed);
+  const examCell = e => pctCell(e.score, e.state === 'closed');
   const g = qzGrade_();
   const html = mods.map(mod => {
     const rows = [];
     for(let n = mod.range[0]; n <= mod.range[1]; n++){
       const k = String(n).padStart(2, '0'), q = QZ.quizzes[k];
       if(q) rows.push(`<tr><td>${qzEsc(q.title)}</td><td>${cell(q)}</td></tr>`);
-      if(n === 12 && QZ.quizzes.pharm) rows.push(`<tr class="qzg-req"><td>${qzEsc(QZ.quizzes.pharm.title)} <span class="qz-sub">(required · ${QZ.quizzes.pharm.passMark}% to pass)</span></td><td>${cell(QZ.quizzes.pharm)}</td></tr>`);
+      if(n === 12 && QZ.quizzes.pharm) rows.push(`<tr><td>${qzEsc(QZ.quizzes.pharm.title)} ${QZ.quizzes.pharm.passMark ? `<span class="qz-sub">(${QZ.quizzes.pharm.passMark}% to pass)</span>` : ''}</td><td>${cell(QZ.quizzes.pharm)}</td></tr>`);
     }
     const e = QZ.exams[mod.num];
     if(e) rows.push(`<tr class="qzg-exam"><td>${qzEsc(e.title)}</td><td>${examCell(e)}</td></tr>`);
     return `<h4>Module ${mod.num}: ${qzEsc(mod.name)}</h4><table class="qzg-table">${rows.join('')}</table>`;
   }).join('');
-  const ride = QZ.quizzes.ride;
+  const ride = QZ.quizzes.ride, cur = QZ.course && QZ.course.course != null ? Math.round(QZ.course.course) : g.pct;
   document.getElementById('qzGradesList').innerHTML =
-    `<p class="qzg-sum">Coursework so far: <b>${g.pct == null ? '–' : g.pct + '%'}</b> <span class="qz-sub">· quizzes ${g.w.quizzes}%, module exams ${g.w.exams}%, final exam ${g.w.final}% after Academy Week</span></p>`
+    `<p class="qzg-sum">Current course grade: <b>${cur == null ? '–' : cur + '%'}</b> <span class="qz-sub">· quizzes ${g.w.quizzes}%, module exams ${g.w.exams}%, final exam ${g.w.final}% (taken during Academy Week)</span></p>`
     + html
-    + (ride ? `<h4>Before clinical shifts</h4><table class="qzg-table"><tr class="qzg-req"><td>${qzEsc(ride.title)} <span class="qz-sub">(required · ${ride.passMark}% to pass)</span></td><td>${ride.best == null && ride.closed ? '<span class="qz-sub">Not taken (closed)</span>' : cell(ride)}</td></tr></table>` : '')
-    + '<p class="qz-sub" style="margin-top:12px;">Quizzes count your best score. Anything that closes without being taken counts as 0. Pharmacology and Clinical Readiness are pass/fail requirements: they don’t count toward your course grade.</p>';
+    + (ride ? `<h4>Before clinical shifts</h4><table class="qzg-table"><tr class="qzg-req"><td>${qzEsc(ride.title)} <span class="qz-sub">(required · ${ride.passMark}% to pass)</span></td><td>${ride.best == null ? '<span class="qz-sub">–</span>' : cell(ride)}</td></tr></table>` : '')
+    + '<p class="qz-sub" style="margin-top:12px;">Quizzes count your best score. Anything that closes without being taken counts as 0. The Pharmacology Quiz is one of your quizzes and also needs 80% to pass. The Clinical Readiness Quiz is an assignment: it doesn’t count toward your course grade.</p>';
   document.getElementById('qzGradesModal').style.display = 'flex';
 }
 function qzCloseGrades(){ document.getElementById('qzGradesModal').style.display = 'none'; }

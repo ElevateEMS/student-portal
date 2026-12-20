@@ -4,56 +4,52 @@
 #tab-assignments{ --hm-peach:#fdf1e7; --hm-peach-line:#f4d3b6; --hm-peach-bar:#f6dcc2; --hm-muted:#5a6b76; }
 
 /* ---------- Grades bar ---------- */
-/* Top: the grade, the pass / fail requirements, View all grades. Under it: quizzes · exams · assignments with bars. */
-.agb{ background:var(--hm-peach); border:1px solid var(--hm-peach-line); border-radius:14px; overflow:hidden; margin:0 0 20px; }
-.agb [hidden]{ display:none !important; }
-.agb-top{ display:flex; align-items:center; gap:10px 14px; padding:14px 18px; border-bottom:1px solid var(--hm-peach-line); }
-.agb-grade{ flex:none; display:flex; align-items:center; gap:11px; }
-.agb-big{ font-size:28px; font-weight:800; line-height:1; color:var(--navy); }
-.agb-big.ok{ color:#1e7e34; }
-.agb-big.low{ color:#a34e14; }
-.agb-big.none{ color:#9aa5ad; }
+/* Top: Course Grade (tap = All grades) + Assignments (two columns wide). Under: Quizzes · Module exams · Skills videos,
+   the same as the Course Content card. Six grid columns, so phones can make the top two halves. */
+.agb{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:1px; background:var(--hm-peach-line); border:1px solid var(--hm-peach-line);
+  border-radius:14px; overflow:hidden; margin:0 0 20px; }
+.agb-cell{ grid-column:span 2; min-width:0; background:var(--hm-peach); padding:12px 18px 13px; display:grid; grid-template-columns:minmax(0, 1fr) auto;
+  align-items:baseline; align-content:center; gap:6px 8px; }
+.agb-as{ grid-column:span 4; }
 .agb-l{ font-size:12.5px; font-weight:700; color:var(--hm-muted); }
-.agb-sub{ font-size:12px; font-weight:600; color:var(--hm-muted); margin-top:1px; }
-.agb-sub.miss{ color:#a34e14; font-weight:700; }
-.agb-reqs{ flex:1; min-width:0; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
-.agb-req{ display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--navy); background:var(--white);
-  border:1px solid var(--hm-peach-line); border-radius:7px; padding:4px 9px; white-space:nowrap; }
-.agb-req small{ font-size:12px; font-weight:600; color:var(--hm-muted); }
-.agb-req.ok{ color:#1e7e34; }
-.agb-req svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.agb-btn{ flex:none; height:34px; padding:0 14px; border:0; border-radius:8px; background:var(--orange); color:var(--white);
-  font:700 13px 'Manrope', sans-serif; cursor:pointer; }
-.agb-btn:hover{ background:#d9741d; }
-.agb-stats{ display:flex; }
-.agb-cell{ flex:1 1 0; min-width:0; padding:12px 18px 13px; display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:baseline; gap:6px 8px;
- }
-.agb-cell + .agb-cell{ border-left:1px solid var(--hm-peach-line); }
 .agb-v{ justify-self:end; text-align:right; white-space:nowrap; font-size:13px; color:var(--hm-muted); }
 .agb-v b{ font-size:18px; font-weight:800; color:var(--navy); }
 .agb-cell .hm-bar{ grid-column:1 / -1; margin:0; }
 .agb .hm-bar i{ background:linear-gradient(90deg, var(--gold), var(--orange)) left center / calc(10000% / var(--p, 100)) 100% no-repeat; }
+/* Course Grade: the label + "View all", the big number (and missed / final exam) under them. */
+.agb-grade{ cursor:pointer; transition:background .15s; row-gap:3px; }
+.agb-grade:hover{ background:#fbe6d4; }
+.agb-grade:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
+.agb-all{ justify-self:end; display:inline-flex; align-items:center; gap:1px; font-size:12px; font-weight:700; color:var(--orange); white-space:nowrap; }
+.agb-all svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.agb-gl{ grid-column:1 / -1; display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
+.agb-big{ font-size:24px; font-weight:800; line-height:1.05; color:var(--navy); }
+.agb-big.ok{ color:#1e7e34; }
+.agb-big.low{ color:#a34e14; }
+.agb-big.none{ color:#9aa5ad; }
+.agb-sub{ font-size:12px; font-weight:600; color:var(--hm-muted); }
+.agb-sub.miss{ color:#a34e14; font-weight:700; }
+.agb [hidden]{ display:none !important; }
+.agb-ls{ display:none; }
 /* Classes without portal quizzes: just the Assignments count. */
 .agb.agb-off .agb-qz{ display:none !important; }
-.agb.agb-off .agb-cell{ border-left:0 !important; }
-/* Phones: the requirements drop under the grade + button; the three counts stay in a row ("11/38", "Exams"). */
+.agb.agb-off .agb-as{ grid-column:1 / -1; }
+/* Phones: Course Grade and Assignments side by side; the three counts in a row ("11/39", "Exams", "Videos"). */
 @media (max-width: 560px){
-  .agb-top{ flex-wrap:wrap; padding:12px 13px; }
-  .agb-grade{ order:1; gap:9px; }
-  .agb-btn{ order:2; margin-left:auto; height:32px; padding:0 12px; font-size:12.5px; }
-  .agb-reqs{ order:3; flex:1 1 100%; justify-content:flex-start; }
-  .agb-big{ font-size:24px; }
-  .agb-req{ font-size:12px; padding:3px 8px; }
+  .agb-grade, .agb-as{ grid-column:span 3; }
   .agb-cell{ padding:9px 12px 10px; column-gap:4px; }
-  .agb-cell .agb-l{ font-size:12px; white-space:nowrap; }
-  .agb-lw, .agb-rw{ display:none; }
+  .agb-l{ font-size:12px; white-space:nowrap; }
+  .agb-lw{ display:none; }
+  .agb-ls{ display:inline; }
   .agb-v{ font-size:12.5px; }
   .agb-v b{ font-size:16px; }
+  .agb-big{ font-size:21px; }
+  .agb-sub{ font-size:11.5px; }
   .agb-cell .hm-bar{ margin-top:2px; }
 }
-@media (max-width: 400px){
-  .agb-cell{ grid-template-columns:minmax(0, 1fr); row-gap:2px; }
-  .agb-v{ justify-self:start; text-align:left; }
+@media (max-width: 440px){
+  .agb-qz:not(.agb-grade){ grid-template-columns:minmax(0, 1fr); row-gap:2px; }
+  .agb-qz:not(.agb-grade) .agb-v{ justify-self:start; text-align:left; }
 }
 
 /* ---------- Rows ---------- */
@@ -68,22 +64,26 @@
 .as-row:first-child{ border-top:0; }
 .as-row:hover{ background:#fbf7f1; }
 .as-row:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
-.as-mark{ flex:none; display:flex; width:22px; height:22px; color:#c9c2b4; }
-.as-mark svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.as-row.done .as-mark{ color:#1e7e34; }
-.as-row.flag .as-mark{ color:var(--orange); }
-.as-row .as-mark.as-doc{ color:var(--orange); }
+.as-mark{ flex:none; display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; background:var(--hm-peach); color:#c2611a; }
+.as-mark svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.as-row.done .as-mark{ background:#e6f4ea; color:#1e7e34; }
+.as-row.done .as-mark svg{ stroke-width:2.6; }
+.as-row.flag .as-mark{ background:var(--orange); color:var(--white); }
+.as-row.flag .as-mark svg{ stroke-width:3; }
 .as-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .as-t{ font-weight:800; font-size:14.5px; line-height:1.3; }
-.as-due, .as-sub{ font-size:12.5px; font-weight:700; color:var(--orange); }
-.as-sub{ font-weight:600; color:var(--hm-muted); }
-.as-due:empty, .as-sub:empty{ display:none; }
-.as-st{ flex:none; font-size:12.5px; font-weight:700; color:#9a8a5e; white-space:nowrap; }
+.as-sub{ font-size:12.5px; font-weight:600; color:var(--hm-muted); }
+.as-sub:empty{ display:none; }
+.as-st{ flex:none; max-width:46%; text-align:right; font-size:12.5px; font-weight:700; color:var(--orange); line-height:1.3; }
+.as-st:empty{ display:none; }
 .as-row.done .as-st{ color:#1e7e34; }
 .as-row.flag .as-st{ color:var(--orange); }
+.as-st.as-view{ color:#9a8a5e; }
 .as-go{ flex:none; width:16px; height:16px; fill:none; stroke:#9aa5ad; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 @media (max-width: 560px){
-  .as-row{ gap:10px; padding:12px 13px; }
+  .as-row{ gap:10px; padding:11px 12px; }
+  .as-mark{ width:30px; height:30px; border-radius:8px; }
+  .as-mark svg{ width:17px; height:17px; }
   .as-t{ font-size:14px; }
   .as-st{ font-size:12px; }
   .as-go{ width:14px; height:14px; }
