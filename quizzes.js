@@ -339,16 +339,22 @@ function qzGrade_(){
   let sum = 0, weight = 0;
   if(qs.length){ sum += avg(qs) * w.quizzes; weight += w.quizzes; }
   if(es.length){ sum += avg(es) * w.exams; weight += w.exams; }
-  return { pct: weight ? Math.round(sum / weight) : null, quizzes: chq.filter(q => q.best != null).length, exams: Object.values(QZ.exams || {}).filter(e => e.score != null).length, missed, w,
+  // exact: one decimal, worked out the way the server does (the Admin app's pre-final grade), for the All grades pop-up.
+  const r1 = x => Math.round(x * 10) / 10, qa = qs.length ? r1(avg(qs)) : null, ea = es.length ? r1(avg(es)) : null;
+  const exact = qa == null && ea == null ? null : ea == null ? qa : qa == null ? ea : r1((w.quizzes * qa + w.exams * ea) / (w.quizzes + w.exams));
+  return { pct: weight ? Math.round(sum / weight) : null, exact, quizzes: chq.filter(q => q.best != null).length, exams: Object.values(QZ.exams || {}).filter(e => e.score != null).length, missed, w,
     quizTotal: Object.keys(QZ.quizzes || {}).filter(k => qzIsQuiz_(k)).length, examTotal: Object.keys(QZ.exams || {}).length };
 }
 // The grades bar at the top of Assignments (index.html #qzGradesCard, assignments.css): the Course Grade box (tap = All
 // grades). Quizzes / exams / skills videos are qzPaintProgress_'s (the same as Course Content); Assignments is index.html's.
+// The Course Grade box: a whole number, but never rounded up to the passing 80 (79.6 shows 79%; the pop-up has 79.6%).
+const qzBoxPct_ = x => x == null ? null : Math.round(x) >= 80 && x < 80 ? 79 : Math.round(x);
+const qzPct1_ = x => x == null ? '–' : (Math.round(x * 10) / 10) + '%'; // (one decimal when it has one, like the Admin app)
 function qzPaintGrades_(){
   if(!document.getElementById('qzGradesCard') || !QZ || QZ.failed) return;
   const g = qzGrade_();
   // Once the final exam is in: the course grade with the final under it. Before: the grade so far (and any missed).
-  const fin = !!(QZ.course && QZ.course.course != null), pct = fin ? Math.round(QZ.course.course) : g.pct;
+  const fin = !!(QZ.course && QZ.course.course != null), pct = qzBoxPct_(fin ? QZ.course.course : g.exact);
   const big = document.getElementById('agbGrade');
   big.textContent = pct == null ? '–' : pct + '%';
   big.className = 'agb-big ' + (pct == null ? 'none' : pct >= 80 ? 'ok' : 'low');
@@ -376,12 +382,14 @@ function qzOpenGrades(){
     if(e) rows.push(`<tr class="qzg-exam"><td>${qzEsc(e.title)}</td><td>${examCell(e)}</td></tr>`);
     return `<h4>Module ${mod.num}: ${qzEsc(mod.name)}</h4><table class="qzg-table">${rows.join('')}</table>`;
   }).join('');
-  const ride = QZ.quizzes.ride, cur = QZ.course && QZ.course.course != null ? Math.round(QZ.course.course) : g.pct;
+  // The exact grade (one decimal, the same number as the Admin app), and the final exam once it's typed in after Academy Week.
+  const fin = QZ.course && QZ.course.course != null, cur = fin ? QZ.course.course : g.exact, final = QZ.course ? QZ.course.final : null;
   document.getElementById('qzGradesList').innerHTML =
-    `<p class="qzg-sum">Current course grade: <b>${cur == null ? '–' : cur + '%'}</b> <span class="qz-sub">· quizzes ${g.w.quizzes}%, module exams ${g.w.exams}%, final exam ${g.w.final}% (taken during Academy Week)</span></p>`
+    `<p class="qzg-sum">Current course grade: <b>${qzPct1_(cur)}</b> <span class="qz-sub">· quizzes ${g.w.quizzes}%, module exams ${g.w.exams}%, final exam ${g.w.final}% (taken during Academy Week)</span></p>`
+    + `<p class="qzg-pass"><b>To pass the course:</b> 80% or higher overall, <b>and</b> 80% or higher on the final exam.</p>`
     + html
-    + (ride ? `<h4>Before clinical shifts</h4><table class="qzg-table"><tr class="qzg-req"><td>${qzEsc(ride.title)} <span class="qz-sub">(required · ${ride.passMark}% to pass)</span></td><td>${ride.best == null ? '<span class="qz-sub">–</span>' : cell(ride)}</td></tr></table>` : '')
-    + '<p class="qz-sub" style="margin-top:12px;">Quizzes count your best score. Anything that closes without being taken counts as 0. The Pharmacology Quiz is one of your quizzes and also needs 80% to pass. The Clinical Readiness Quiz is an assignment: it doesn’t count toward your course grade.</p>';
+    + `<h4>Final Exam</h4><table class="qzg-table"><tr class="qzg-exam"><td>Final Exam <span class="qz-sub">(taken during Academy Week · 80% to pass)</span></td><td>${final != null ? `<b>${qzPct1_(final)}</b>` : '<span class="qz-sub">–</span>'}</td></tr></table>`
+    + '<p class="qz-sub" style="margin-top:12px;">Quizzes count your best score. Anything that closes without being taken counts as 0. The Pharmacology Quiz is one of your quizzes and also needs 80% to pass.</p>';
   document.getElementById('qzGradesModal').style.display = 'flex';
 }
 function qzCloseGrades(){ document.getElementById('qzGradesModal').style.display = 'none'; }

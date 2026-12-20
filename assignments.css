@@ -19,13 +19,14 @@
 /* Course Grade: the label + "View all", the big number (and missed / final exam) under them. */
 /* Course Grade (the whole box opens All grades): wide = "Course / Grade" on the left, the % in the middle, an arrow on
    the right; phones = "Course Grade" on top with the arrow, the % under it. */
-.agb-cell.agb-grade{ grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; column-gap:12px; background:var(--white);
+.agb-cell.agb-grade{ grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; column-gap:12px; background:var(--white);
   cursor:pointer; transition:background .15s; } /* (white: the one to look at first) */
 .agb-cell.agb-grade:hover{ background:#fffaf5; }
 .agb-grade:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
 .agb-grade .agb-l{ line-height:1.25; }
 .agb-lb{ display:block; }
 .agb-gl{ display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; text-align:center; }
+.agb-grade > .agb-all{ justify-self:end; }
 .agb-all{ width:16px; height:16px; fill:none; stroke:#9aa5ad; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 .agb-big{ font-size:28px; font-weight:800; line-height:1.05; color:var(--navy); }
 .agb-big.ok{ color:#1e7e34; }
@@ -59,6 +60,9 @@
   .agb-qz:not(.agb-grade){ grid-template-columns:minmax(0, 1fr); row-gap:2px; }
   .agb-qz:not(.agb-grade) .agb-v{ justify-self:start; text-align:left; }
 }
+
+/* All grades pop-up: what it takes to pass (quizzes.js qzOpenGrades). */
+.qzg-pass{ margin:0 0 6px; padding:9px 12px; border-radius:8px; background:#fdf1e7; border:1px solid #f4d3b6; font-size:13px; color:var(--navy); }
 
 /* ---------- Rows ---------- */
 #assignmentsMainWrap > .assignment-item, #assignmentsMainWrap > #remindersPdfCard{ display:none !important; } /* (the rows stand in for them) */
