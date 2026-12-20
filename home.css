@@ -189,10 +189,24 @@
 /* Medium widths (half a laptop screen, tablets): the progress card goes 2 × 2 and the tiles one per line, so nothing
    is left alone on a row. */
 @media (max-width: 860px){
+  /* 2 × 2: Coursework due · Skills videos on top, Chapter quizzes · Module exams under them */
   .hm-progress{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
-  .hm-stat:nth-child(3){ border-left:0; }
-  .hm-stat:nth-child(n+3){ border-top:1px solid var(--hm-peach-line); }
-  .hm-tiles{ grid-template-columns:minmax(0, 1fr); gap:12px; }
+  .hm-stat:nth-child(4){ order:1; }
+  .hm-stat:nth-child(2){ order:2; border-left:0; border-top:1px solid var(--hm-peach-line); }
+  .hm-stat:nth-child(3){ order:3; border-top:1px solid var(--hm-peach-line); }
+  /* The three tiles stay one row, without their description lines */
+  .hm-tiles{ display:flex; gap:12px; }
+  .hm-tile{ flex:1 1 0; min-width:0; }
+  .hm-tile-t > span{ display:none; }
+}
+/* Phones: no room for the icon beside the name, so it sits on top (and the arrow goes) */
+@media (max-width: 640px){
+  .hm-tiles{ gap:10px; }
+  .hm-tile{ flex-direction:column; justify-content:flex-start; gap:8px; padding:14px 8px 12px; text-align:center; }
+  .hm-tile-ic{ width:40px; height:40px; }
+  .hm-tile-t b{ font-size:13.5px; line-height:1.25; }
+  .hm-tile-go{ display:none; }
+  .hm-tile-t .hm-soon{ display:block; width:max-content; margin:5px auto 0; font-size:10px; }
 }
 /* Chapter rows: one line when the module is wide enough for it; otherwise title + grade on top and the links on their
    own line underneath (by the rows' own width, so any window size works). */
@@ -204,6 +218,22 @@
 @container (max-width: 420px){
   .hm-links{ margin-left:0; }
   .hm-row{ padding:12px 14px; }
+}
+/* Chapter links, phones / slim windows: even icon-over-word columns (PPT, Guide…) so every chapter's links stay one row;
+   counts become a badge on the icon. Wide rows show the full words (.hm-lf) instead. */
+.hm-ls, .hm-n{ display:none; }
+.hm-ic{ position:relative; display:inline-flex; }
+@container (max-width: 640px){
+  .hm-links{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:2px; margin-left:0; }
+  .hm-links > .hm-lmenu{ display:flex; }
+  .hm-links .hm-link{ width:100%; flex-direction:column; justify-content:center; gap:4px; min-height:50px; padding:4px 2px; font-size:11.5px; line-height:1.1; text-align:center; }
+  .hm-links .hm-link svg{ width:18px; height:18px; }
+  .hm-lf{ display:none; }
+  .hm-ls{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hm-n{ display:block; position:absolute; top:-6px; right:-10px; min-width:15px; height:15px; padding:0 4px; box-sizing:border-box; border-radius:8px;
+    background:var(--hm-burnt); color:var(--white); font:700 9.5px/15px 'Manrope',sans-serif; font-style:normal; text-align:center; }
+  .hm-link.sk .hm-n{ background:var(--navy); }
+  .hm-link.soon .hm-n{ background:#9aa5ad; }
 }
 @media (max-width: 420px){
   .hm-btn{ padding:0 12px; }
@@ -221,3 +251,15 @@
 .hm-stat:first-child{ grid-template-columns:minmax(0, 1fr); gap:2px; }
 .hm-stat:first-child .hm-stat-v{ justify-self:start; text-align:left; }
 @media(max-width:560px){ .hm-stat{ grid-template-columns:minmax(0, 1fr); gap:3px; } .hm-stat-v{ justify-self:start; text-align:left; } .hm-stat .hm-bar{ margin-top:3px; } }
+
+/* Study Resources pop-up (Dec 2026: was a panel that opened in the page) */
+.st-modal{ max-width:680px; max-height:88vh; padding:20px 22px 22px; background:#fdf1e7; }
+.st-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.st-head h3{ margin:0; font:700 20px 'Cinzel',serif; color:var(--navy); }
+.st-x{ flex:none; width:36px; height:36px; border:1px solid var(--line); border-radius:10px; background:var(--white); color:var(--navy); font-size:22px; line-height:1; cursor:pointer; }
+.st-x:hover{ border-color:var(--navy); }
+@media (max-width: 560px){
+  .st-modal{ padding:16px 14px 18px; max-height:92vh; }
+  .st-modal .download-item{ gap:10px; padding:12px 13px; }
+}
+html{ touch-action:manipulation; } /* (no double-tap zoom) */

@@ -33,7 +33,7 @@ const SKILL_VIDEOS = [
   { id: 'gme4wyrtQis', title: 'Traction Splint', ch: 31, secs: 359 },
 ];
 const SV_WATCHED = 90; // % played that counts as watched (the server decides; this is only for the screen)
-let svOpenLib = true;  // the library section open / folded
+let svOpenLib = (() => { try { return localStorage.getItem('svLibOpen') !== '0'; } catch(e){ return true; } })();  // the library section open / folded (remembered on this device; open the first time)
 
 // Tracking is on for students whose class has quizzes (a quiz pass). Staff preview and older classes just watch.
 // (QZ first: the page draws Course Content before the sign-in variables exist, and QZ is null until sign-in.)
@@ -59,13 +59,13 @@ function svPaint(){
   box.innerHTML = `<section class="sv-lib ${svOpenLib ? 'open' : ''}">
     <button type="button" class="hm-mod-head" aria-expanded="${svOpenLib}" onclick="svToggleLib()">
       <span class="hm-num sv-num"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg></span>
-      <span class="hm-mod-t"><b>Skills Video Library</b><span>Watch every video before Academy Week</span></span>
+      <span class="hm-mod-t"><b>Skills Video Library</b></span>
       ${tracked ? `<span class="hm-mod-sum"><span>${c.done} of ${c.total} watched</span><span class="hm-bar"><i style="width:${Math.round(c.done / c.total * 100)}%"></i></span></span>` : ''}
       <svg class="hm-caret" viewBox="0 0 24 24" aria-hidden="true" style="${svOpenLib ? 'transform:rotate(180deg)' : ''}"><path d="M6 9l6 6 6-6"/></svg></button>
     <div ${svOpenLib ? '' : 'hidden'}>${rows}</div></section>`;
   if(typeof qzPaintProgress_ === 'function' && tracked) qzPaintProgress_();
 }
-function svToggleLib(){ svOpenLib = !svOpenLib; svPaint(); }
+function svToggleLib(){ svOpenLib = !svOpenLib; try { localStorage.setItem('svLibOpen', svOpenLib ? '1' : '0'); } catch(e){} svPaint(); }
 
 /* ---------- The player (pop-up) ---------- */
 let SVP = null; // { list: [ids], id, player, ranges: [[a, b]…] (this visit, not yet saved), last, timer, sinceSave }
