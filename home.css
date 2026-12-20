@@ -208,3 +208,15 @@
   .hm-btn{ padding:0 12px; }
 }
 @media (prefers-reduced-motion: reduce){ .hm-caret, .hm-bar i{ transition:none; } }
+/* Slim progress card (Dec 19): each section = the label and its number on one line, the bar under them. */
+.hm-stat{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:baseline; gap:6px 10px; padding:11px 20px; }
+.hm-stat-v{ justify-self:end; text-align:right; white-space:nowrap; font-size:13px; }
+.hm-stat-v b{ font-size:18px; }
+.hm-stat .hm-bar{ grid-column:1 / -1; margin:0; }
+.hm-stat:first-child .hm-stat-v{ font-size:12.5px; }
+.hm-stat:first-child .hm-stat-v b{ font-size:15.5px; }
+@media(max-width:860px){ .hm-stat{ padding:10px 14px; } }
+/* Coursework due has no bar: its date sits under the label (same height as the others' line + bar). */
+.hm-stat:first-child{ grid-template-columns:minmax(0, 1fr); gap:2px; }
+.hm-stat:first-child .hm-stat-v{ justify-self:start; text-align:left; }
+@media(max-width:560px){ .hm-stat{ grid-template-columns:minmax(0, 1fr); gap:3px; } .hm-stat-v{ justify-self:start; text-align:left; } .hm-stat .hm-bar{ margin-top:3px; } }

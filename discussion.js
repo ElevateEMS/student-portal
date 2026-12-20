@@ -101,7 +101,8 @@ function discNewForm(){
     <label>Post<textarea id="discB" rows="4" maxlength="4000"></textarea></label>
     <p class="disc-err" id="discErr" hidden></p>
     <div class="disc-foot"><label class="disc-file">Add a photo <span class="disc-muted">(optional)</span><input type="file" id="discPh" accept="image/*"></label>
-      <label class="disc-check"><input type="checkbox" id="discAnon"> Post anonymously <span class="disc-muted">(instructors can still see who posted)</span></label>
+      <span class="disc-checks"><label class="disc-check"><input type="checkbox" id="discAnon"> Post anonymously <span class="disc-muted">(instructors can still see who posted)</span></label>
+      <label class="disc-check"><input type="checkbox" id="discTagNow"> Tag an instructor <span class="disc-muted">(Bella and Nick get an email)</span></label></span>
       <div class="disc-btns"><button type="button" class="disc-btn ghost" data-d="list">Cancel</button><button type="button" class="disc-btn" data-d="post" ${DISC.busy ? 'disabled' : ''}>${DISC.busy ? 'Posting…' : 'Post'}</button></div></div></div>`;
 }
 function discChapters(){
@@ -125,7 +126,7 @@ function discThreadView(){
   return `<article class="disc-post"><h2>${discEsc(t.title)}</h2>
       <div class="disc-meta">${who(t)} · ${discTopicName(t.topic)}${t.chapter ? ' · Chapter ' + t.chapter : ''} · ${discAgo(t.at)}</div>
       <div class="disc-text">${discText(t.body)}</div>${photo(t.photo)}
-      <div class="disc-post-acts"><button type="button" class="disc-btn ghost small" data-d="tag">Tag an instructor</button>${acts(t)}</div></article>
+      <div class="disc-post-acts">${DISC.tagged === t.id ? '<button type="button" class="disc-btn ghost small" disabled>Instructor tagged ✓</button>' : '<button type="button" class="disc-btn ghost small" data-d="tag">Tag an instructor</button>'}${acts(t)}</div></article>
     <div class="disc-replies"><h3>${o.replies.length} repl${o.replies.length === 1 ? 'y' : 'ies'}</h3>
       ${o.replies.map(r => `<div class="disc-reply ${r.instructor ? 'ins' : ''}"><div class="disc-meta">${who(r)} · ${discAgo(r.at)}</div>
         ${r.removed ? '<p class="disc-muted">This reply was removed.</p>' : `<div class="disc-text">${discText(r.body)}</div>${photo(r.photo)}${acts(r, r.id)}`}</div>`).join('')}</div>
@@ -181,6 +182,7 @@ async function discClick(e){
     try{
       const photo = await discPhotoData(document.getElementById('discPh'));
       const r = await qzPost_({ type: 'discPost', title, body, topic: keep.topic, chapter: keep.ch ? Number(keep.ch) : null, anon: keep.anon, photo });
+      if(document.getElementById('discTagNow').checked){ try{ await qzPost_({ type: 'discFlag', kind: 'tag', thread: r.id }); DISC.tagged = r.id; }catch(err){ console.error('discFlag:', err); } }
       DISC.busy = false; DISC.threads = null; return discOpenThread(r.id);
     }catch(err){ DISC.busy = false; b.disabled = false; b.textContent = 'Post'; return discShowErr(err.message); }
   }

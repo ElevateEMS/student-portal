@@ -100,3 +100,4 @@ body.disc-on{ overflow:hidden; }
 .disc-foot .disc-btns{ margin-left:auto; }
 .disc-foot .disc-check{ align-self:center; }
 .disc-body{ padding-bottom:20px; }
+.disc-checks{ display:grid; gap:6px; align-self:center; }
