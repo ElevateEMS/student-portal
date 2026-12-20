@@ -93,7 +93,7 @@
 .rs-btn.orange:hover{ background:#d9741d; border-color:#d9741d; }
 .rs-panel-cta{ align-self:center; width:100%; max-width:260px; }
 @media(max-width:1100px){ .rs-cards{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-@media(max-width:700px){ .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:calc(100% - 32px); } .hm-tile.rs-card{ padding:14px 12px 14px; } .rs-cards > .rs-card:last-child{ grid-column:span 2; } }
+@media(max-width:700px){ .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:calc(100% - 32px); } .hm-tile.rs-card{ padding:14px 12px 14px; } }
 #tab-links > main{ max-width:1248px; } /* (the Resources page only: wider, so 5 cards fit in one row) */
 #tab-links .rs-cards, #tab-links .rs-panels{ width:100%; }
 
@@ -110,5 +110,19 @@
 .rs-btn.peach{ background:#fdf1e7; border-color:#f4d3b6; color:#c2611a !important; }
 .rs-btn.peach:hover{ background:#fbe5d3; border-color:#eebd94; }
 .rs-more{ display:block; margin:6px auto 0; border:0; background:none; padding:2px 0 0; color:#c2611a; font:700 13px 'Manrope',sans-serif; cursor:pointer; text-decoration:underline; }
-#reviewPanel{ align-self:start; }
-.rs-panels{ align-items:start; }
+
+/* 4th pass: peach cards (the Course Content page's peach), white icon squares; both panels the same height;
+   slim screens = Schedule · Syllabus, then JB Learning · Tuition, then Virtual Class full width. */
+.hm-tile.rs-card{ background:#fdf1e7; border-color:#f4d3b6; }
+.hm-tile.rs-card:hover{ border-color:var(--orange); }
+.rs-card .hm-tile-ic{ background:var(--white); }
+.rs-card .rs-dl{ background:var(--white); border-color:#f4d3b6; }
+.rs-tiles .hm-tile.rs-card:disabled .hm-tile-t span{ font-style:italic; }
+.rs-panels{ align-items:stretch; }
+@media(max-width:1100px){
+  .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  #resSchedCard{ order:1; } #resSylCard{ order:2; }
+  .rs-cards > .rs-card:first-child{ order:3; } /* (JB Learning) */
+  .rs-cards > .rs-card:last-child{ order:4; grid-column:auto; } /* (Tuition) */
+  #resMeetCard{ order:5; grid-column:1 / -1; }
+}
