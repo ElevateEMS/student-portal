@@ -145,3 +145,6 @@
 @media(max-width:1250px){ #reviewPanel .rs-panel-head .hm-tile-ic{ display:none; } }
 
 .rs-24h{ margin:-4px 0 0; font-size:12.5px; color:#5a6b76; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Top cards: the icon on its own (no square), like the arrows and download icons. */
+.rs-card .hm-tile-ic{ background:none; width:24px; height:24px; border-radius:0; }
+.rs-card .hm-tile-ic svg{ width:23px; height:23px; }
