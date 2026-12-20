@@ -19,9 +19,18 @@
 /* Course Grade: the label + "View all", the big number (and missed / final exam) under them. */
 /* Course Grade (the whole box opens All grades): wide = "Course / Grade" on the left, the % in the middle, an arrow on
    the right; phones = "Course Grade" on top with the arrow, the % under it. */
-.agb-cell.agb-grade{ grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; column-gap:12px; background:var(--white);
-  cursor:pointer; transition:background .15s; } /* (white: the one to look at first) */
-.agb-cell.agb-grade:hover{ background:#fffaf5; }
+.agb-cell.agb-grade{ grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; column-gap:12px; 
+  cursor:pointer; transition:background .15s; }
+.agb-cell.agb-grade:hover{ background:#0b3d5a; }
+/* Navy, like the header (Dec 20): the label light, the % gold (passing) or light orange (under 80), the arrow gold. */
+.agb-cell.agb-grade{ background:var(--navy); }
+.agb-grade .agb-l{ color:#c9d3da; }
+.agb-grade .agb-big.ok, .agb-grade .agb-big:not(.low):not(.none){ color:var(--gold); }
+.agb-grade .agb-big.low{ color:#ffb27a; }
+.agb-grade .agb-big.none{ color:#8fa3b1; }
+.agb-grade .agb-sub{ color:#c9d3da; }
+.agb-grade .agb-sub.miss{ color:#ffb27a; }
+.agb-grade .agb-all{ stroke:var(--gold); }
 .agb-grade:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
 .agb-grade .agb-l{ line-height:1.25; }
 .agb-lb{ display:block; }
