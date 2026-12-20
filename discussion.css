@@ -57,7 +57,7 @@ body.disc-on{ overflow:hidden; }
 .disc-form select:disabled{ opacity:.5; }
 .disc-row2{ display:grid; grid-template-columns:2fr 1fr; gap:12px; }
 .disc-check{ display:flex !important; grid-template-columns:none !important; align-items:flex-start; gap:8px !important; font-weight:600 !important; }
-.disc-check input{ margin-top:3px; }
+.disc-check input{ width:18px; height:18px; margin:1px 0 0; flex-shrink:0; accent-color:var(--orange); cursor:pointer; }
 .disc-form label.disc-file{ display:block; }
 .disc-file .disc-muted{ font-weight:400; }
 .disc-file input{ display:block; margin-top:6px; }
