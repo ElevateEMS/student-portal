@@ -1259,12 +1259,12 @@
 <link rel="stylesheet" href="exam-player.css?v=5">
 <link rel="stylesheet" href="quizzes.css?v=9">
 <link rel="stylesheet" href="home.css?v=11">
-<link rel="stylesheet" href="resources.css?v=7">
+<link rel="stylesheet" href="resources.css?v=8">
 <link rel="stylesheet" href="discussion.css?v=1">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=21"></script>
-<script src="discussion.js?v=2"></script>
+<script src="discussion.js?v=3"></script>
 <script src="skills.js?v=3"></script>
 </head>
 <body>
@@ -1625,8 +1625,8 @@
       <div id="discPanelList"><p class="rs-panel-empty">Loading…</p></div>
     </section>
     <section class="rs-panel" id="reviewPanel" aria-label="Review Sessions">
-      <div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg></span><b>Review Sessions</b></div>
-      <button type="button" class="rs-btn peach rs-panel-cta" onclick="resOpenReview()">Sign up &amp; questions</button>
+      <div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg></span><b>Review Sessions</b>
+        <span class="rs-panel-btns"><button type="button" class="rs-btn small" onclick="resOpenReview()">Sign up &amp; questions</button></span></div>
       <div id="reviewPanelList"><p class="rs-panel-empty">Loading…</p></div>
     </section>
   </div>
@@ -5016,6 +5016,7 @@ function showAppTab(tab){
   // re-run it now that the tab is actually visible and has real
   // dimensions. Cheap no-op for tabs without a canvas.
   resizeCanvas();
+  if(tab === 'links') rsFit_(); // (the Resources panels reach the bottom of the window)
 }
 
 /* ---------------------------------------------------------
@@ -6094,6 +6095,15 @@ function resMeetCard_(link){
   a.href = link || '#';
   document.getElementById('resMeetSub').textContent = link ? 'Google Meet' : 'Not set yet';
 }
+// The Resources panels reach just above the bottom of the window (laptops / iPads; phones keep their natural height).
+function rsFit_(){
+  const p = document.getElementById('rsPanels'); if(!p) return;
+  if(window.innerWidth <= 860 || !p.offsetParent){ p.style.height = ''; return; }
+  const top = p.getBoundingClientRect().top + window.scrollY;
+  p.style.height = Math.max(360, Math.round(window.innerHeight - top - 24)) + 'px';
+}
+let rsFitT = null;
+window.addEventListener('resize', () => { clearTimeout(rsFitT); rsFitT = setTimeout(rsFit_, 150); });
 function resOpenDoc(type){ viewCohortDocument(type, type === 'schedule' ? scheduleTitle : 'Course Syllabus'); }
 // JB Learning and Tuition: the details and the link live in a pop-up.
 let resTuitionDue = '', resTuition = null;
@@ -6145,10 +6155,7 @@ function resReviewSub_(available, selected){
   const toDate = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]) : null; };
   const mine = new Set(selected);
   const all = available.map(d => ({ d, t: toDate(d) })).filter(x => x.t).sort((a, b) => a.t - b.t);
-  // The next 4 (their signed-up dates always among them); the pop-up has every date.
-  const keep = new Set(all.filter(x => mine.has(x.d)).map(x => x.d));
-  all.forEach(x => { if(keep.size < 4) keep.add(x.d); });
-  const rows = all.filter(x => keep.has(x.d)), more = all.length - rows.length;
+  const rows = all, more = 0; // (every upcoming date; the panel's list scrolls when there are more than fit)
   el.innerHTML = rows.length ? '<div class="rs-dates">' + rows.map(x => `<button type="button" class="rs-date ${mine.has(x.d) ? 'on' : ''}" onclick="resOpenReview()"><span>${x.t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>${mine.has(x.d) ? '<b>Signed up ✓</b>' : '<em>Sign up</em>'}</button>`).join('') + '</div>'
       + (more > 0 ? `<button type="button" class="rs-more" onclick="resOpenReview()">See all dates (${all.length})</button>` : '')
     : '<p class="rs-panel-empty">No review sessions are scheduled yet. Check back soon.</p>';

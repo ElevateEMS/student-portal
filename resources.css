@@ -126,3 +126,20 @@
   .rs-cards > .rs-card:last-child{ order:4; grid-column:auto; } /* (Tuition) */
   #resMeetCard{ order:5; grid-column:1 / -1; }
 }
+
+/* 5th pass: download icon without a box; panels fill to the bottom of the window (rsFit_ sets the height), lists scroll
+   inside; a 70 / 30 split (the line falls about mid Virtual Class). */
+.rs-card .rs-dl, .rs-card .rs-dl:hover{ border:0; background:none; width:22px; height:22px; }
+.rs-card .rs-dl svg{ width:19px; height:19px; stroke:var(--hm-burnt); stroke-width:2.3; }
+.rs-card .rs-dl:hover svg{ stroke:var(--orange); }
+.rs-panels{ grid-template-columns:minmax(0, 7fr) minmax(0, 3fr); }
+.rs-panels.solo{ grid-template-columns:minmax(0, 1fr); }
+.rs-panel{ min-height:0; }
+#discPanelList, #reviewPanelList{ flex:1; min-height:0; overflow-y:auto; }
+#reviewPanel .rs-panel-head > b{ white-space:nowrap; }
+@media(max-width:1100px){ .rs-panels{ grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); } }
+@media(max-width:860px){ .rs-panels{ height:auto !important; grid-template-columns:minmax(0, 1fr); } #discPanelList, #reviewPanelList{ overflow:visible; } }
+#reviewPanel .rs-panel-head{ flex-wrap:nowrap; gap:10px; }
+#reviewPanel .rs-panel-btns{ margin-left:auto; flex:none; }
+#reviewPanel .rs-panel-btns .rs-btn{ padding:0 10px; font-size:12px; height:30px; }
+@media(max-width:1250px){ #reviewPanel .rs-panel-head .hm-tile-ic{ display:none; } }

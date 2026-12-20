@@ -38,7 +38,7 @@ async function discAfterStatus(){
 }
 function discCardLine(){
   const el = document.getElementById('discPanelList'); if(!el || !DISC.threads) return;
-  const top = DISC.threads.slice(0, 4);
+  const top = DISC.threads.slice(0, 10);
   el.innerHTML = top.length ? '<div class="disc-plist">' + top.map(t => { const n = discNew(t);
     return `<button type="button" class="disc-prow" onclick="discOpen('thread', '${t.id}')"><span class="disc-prow-t">${n ? '<i class="disc-dot" aria-label="new replies"></i>' : ''}${discEsc(t.title)}</span>
       <span class="disc-meta">${discEsc(t.by)}${t.instructor ? ' · Instructor' : ''} · ${discTopicName(t.topic)} · ${t.replies} repl${t.replies === 1 ? 'y' : 'ies'}${n ? ` <b>(${n} new)</b>` : ''} · ${discAgo(t.lastAt)}</span></button>`; }).join('') + '</div>'
