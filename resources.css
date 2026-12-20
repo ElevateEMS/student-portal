@@ -96,3 +96,19 @@
 @media(max-width:700px){ .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:calc(100% - 32px); } .hm-tile.rs-card{ padding:14px 12px 14px; } .rs-cards > .rs-card:last-child{ grid-column:span 2; } }
 #tab-links > main{ max-width:1248px; } /* (the Resources page only: wider, so 5 cards fit in one row) */
 #tab-links .rs-cards, #tab-links .rs-panels{ width:100%; }
+
+/* Compact cards (3rd pass): small icon beside the title, one line under it; about half the height. */
+.hm-tile.rs-card{ flex-direction:row; align-items:center; gap:12px; padding:12px 14px; height:auto; }
+.rs-card .hm-tile-ic{ width:36px; height:36px; border-radius:9px; }
+.rs-card .hm-tile-ic svg{ width:19px; height:19px; }
+.rs-card .hm-tile-t{ width:auto; flex:1; min-width:0; }
+.rs-card .hm-tile-t b{ font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rs-card .hm-tile-t span{ font-size:12.5px; }
+.rs-card .hm-tile-go, .rs-card .rs-dl{ position:static; }
+.rs-card .rs-dl{ width:30px; height:30px; }
+/* The peach button (the Course Content page's peach, burnt-orange words). */
+.rs-btn.peach{ background:#fdf1e7; border-color:#f4d3b6; color:#c2611a !important; }
+.rs-btn.peach:hover{ background:#fbe5d3; border-color:#eebd94; }
+.rs-more{ display:block; margin:6px auto 0; border:0; background:none; padding:2px 0 0; color:#c2611a; font:700 13px 'Manrope',sans-serif; cursor:pointer; text-decoration:underline; }
+#reviewPanel{ align-self:start; }
+.rs-panels{ align-items:start; }
