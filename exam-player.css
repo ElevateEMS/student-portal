@@ -79,11 +79,12 @@ body.xp-open { overflow: hidden; }
 .xp-blank { display: inline-block; min-width: 150px; min-height: 34px; border: 2px dashed #9fb3c8; border-radius: 6px; padding: 2px 10px; vertical-align: middle; background: #f7f9fc; cursor: pointer; font-size: 18px; }
 .xp-blank.ready { border-color: #0b4f9c; background: #eaf2fc; }
 .xp-blank.full { border-style: solid; border-color: #0b4f9c; background: #dbe8f7; }
-.xp-sel { font: inherit; font-size: 17px; padding: 4px 8px; border: 1px solid #9fb3c8; border-radius: 6px; background: #fff; }
+.xp-sel { font: inherit; font-size: 17px; padding: 4px 36px 4px 8px; border: 1px solid #9fb3c8; border-radius: 6px; -webkit-appearance: none; appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 14px 14px; } /* (own arrow, 12px in from the edge) */
 .xp-pool { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; background: #f3f4f6; border-radius: 8px; max-width: 1400px; }
 .xp-chip { background: #fff; border: 1px solid #9fb3c8; border-radius: 6px; padding: 8px 14px; cursor: grab; font-size: 17px; user-select: none; }
 .xp-chip.on { border-color: #0b4f9c; background: #0b4f9c; color: #fff; }
-.xp-chip.used:not(.on) { opacity: .4; } /* already in a box (tap the box to take it back out) */
+/* (No fade once an option is placed: every option can be used again, so it always looks ready to drag.) */
 .xp-foot { background: #f3f4f6; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 48px 18px 128px; border-top: 1px solid #dde2e8; }
 
 /* Pop-ups: calculator, notes, submit */
