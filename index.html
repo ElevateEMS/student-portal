@@ -4801,7 +4801,7 @@ async function logLoginEvent(){
   try{
     const res = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      body: JSON.stringify({ type: "logLogin", cohort: siteCohort, fullName: siteName, email: siteEmail, kind: siteLoginKind || 'Signed in' })
+      body: JSON.stringify({ type: "logLogin", cohort: siteCohort, fullName: siteName, email: siteEmail, kind: siteLoginKind || 'Signed in', device: siteDevice_() })
     });
     const data = await res.json();
     if(data.status === "ok"){ siteLoginLogRow = data.loginLogRow; siteStartCheckIns_(); }
@@ -4837,6 +4837,7 @@ function siteStartCheckIns_(){
     if(document.visibilityState !== 'visible' || !siteLoginLogRow || !siteLoginStartTime) return;
     fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: "logSessionEnd", cohort: siteCohort, row: siteLoginLogRow,
       durationMinutes: Math.round((Date.now() - siteLoginStartTime) / 60000) }) }).catch(() => {}); // (a missed one just skips)
+    siteFlushAct_();
   }, SITE_CHECK_IN_MS);
 }
 
@@ -4848,7 +4849,68 @@ function siteStartCheckIns_(){
 // even if the page is gone a moment later"). Best effort, not guaranteed —
 // a crashed browser or dead battery means a session's duration just never
 // gets filled in. The login itself is already logged regardless.
-document.addEventListener('pagehide', sendSessionEndBeacon);
+document.addEventListener('pagehide', () => { siteFlushAct_(true); sendSessionEndBeacon(); });
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') siteFlushAct_(true); });
+
+/* ---------- Activity Log (Dec 2026) ----------
+   What a student opens — a lecture played, a PowerPoint / study guide downloaded, a chapter extra, a Study Resources
+   item, NREMT Practice, the Discussion Board, a quiz / exam started, a page — goes to the class's "Activity Log" tab
+   (Student Hub script logActivity_; the Admin app's Logs read it). Collected here and sent in batches: 10 seconds after
+   the last one, with each check-in, and when the portal is hidden or closed. Skills videos are tracked on their own. */
+// "iPhone · Safari", "Mac · Chrome", "iPad · Safari (home screen)"…
+function siteDevice_(){
+  const ua = navigator.userAgent || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'Chromebook' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Other';
+  const br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const home = navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  return os + ' · ' + br + (home ? ' (home screen)' : '');
+}
+let siteActQ = [], siteActTimer = null;
+function siteAct(type, detail){
+  if(!siteLoginToken || !type) return;
+  siteActQ.push({ at: Date.now(), type, detail: String(detail || '').slice(0, 300) });
+  clearTimeout(siteActTimer); siteActTimer = setTimeout(() => siteFlushAct_(), 10e3);
+}
+function siteFlushAct_(beacon){
+  clearTimeout(siteActTimer);
+  if(!siteActQ.length || !siteCohort) return;
+  const body = JSON.stringify({ type: 'logActivity', cohort: siteCohort, fullName: siteName, email: siteEmail, device: siteDevice_(), events: siteActQ.splice(0) });
+  if(beacon && navigator.sendBeacon) navigator.sendBeacon(APPS_SCRIPT_URL, body);
+  else fetch(APPS_SCRIPT_URL, { method: 'POST', body }).catch(() => {}); // (best effort)
+}
+// One listener for the whole page: works out what was opened from the button that was clicked.
+document.addEventListener('click', e => {
+  if(!siteLoginToken) return;
+  const el = e.target.closest && e.target.closest('button, a, [onclick]'); if(!el) return;
+  const oc = el.getAttribute('onclick') || '', row = el.closest('.hm-row');
+  const chN = row ? Number(row.dataset.ch) : null, chObj = chN ? chapters.find(c => c.n === chN) : null;
+  const chL = chN ? `Ch ${chN}${chObj ? ' · ' + chObj.name : ''}` : '';
+  const arg = re => { const m = oc.match(re); return m ? m[1] : ''; };
+  // Chapter rows
+  if(row && el.dataset.vid){ siteAct('Lecture', chL + (el.dataset.label && !/^lecture$/i.test(el.dataset.label) ? ' · ' + el.dataset.label : '')); return; }
+  if(row && el.tagName === 'A' && el.closest('.hm-links, .hm-lmenu-list') && !oc){ siteAct('Lecture', chL + (el.textContent.trim() && !/^lecture/i.test(el.textContent.trim()) ? ' · ' + el.textContent.trim() : '')); return; }
+  if(/triggerFileDownload_\(/.test(oc)){
+    const file = arg(/,\s*'([^']*)'\s*\)/);
+    if(/powerpoint/i.test(file)){ siteAct('PowerPoint', chL || file.replace(/\.pptx?$/i, '')); return; }
+    if(/study guide/i.test(file)){ siteAct('Study guide', chL || file.replace(/\.pdf$/i, '')); return; }
+    if(row){ siteAct('Extra', chL + ' · ' + file.replace(/\.[a-z0-9]+$/i, '')); return; }
+    if(el.closest('#studyToolsPanel')){ siteAct('Study Resources', file.replace(/\.[a-z0-9]+$/i, '') + ' (download)'); return; }
+  }
+  if(/viewChapterExtraPdf_|downloadChapterExtraPdf_/.test(oc)){ siteAct('Extra', chL + ' · ' + arg(/'([^']*?)(?:\.pdf)?'\s*(?:,\s*this)?\s*\)/) + (/download/.test(oc) ? ' (download)' : '')); return; }
+  if(/toggleInlineVideo_/.test(oc)){ siteAct('Extra', chL + ' · ' + (el.dataset.videoLabel || 'video')); return; }
+  // Study Resources pop-up
+  if(el.closest('#studyToolsPanel')){
+    const item = el.closest('.download-item'), name = item ? (item.querySelector('.dl-name') || {}).textContent : '';
+    if(name) siteAct('Study Resources', name.trim() + (/download/i.test(el.textContent) ? ' (download)' : ''));
+    return;
+  }
+  if(el.id === 'flashcardsLink'){ siteAct('Study Resources', 'Flashcards App'); return; }
+  if(el.id === 'practiceCard' || /qzOpenPractice/.test(oc)){ siteAct('NREMT Practice', 'Opened'); return; }
+  if(/discOpen\(/.test(oc)){ siteAct('Discussion', /'new'/.test(oc) ? 'New post' : 'Opened the board'); return; }
+  if(/qzStartQuiz\(/.test(oc)){ const k = arg(/qzStartQuiz\('([^']+)'/); siteAct('Quiz', /^\d+$/.test(k) ? `Started · Ch ${Number(k)}` : k === 'pharm' ? 'Started · Pharmacology quiz' : k === 'ride' ? 'Started · Ride-along quiz' : 'Started · ' + k); return; }
+  if(/qzStartExam\(/.test(oc)){ siteAct('Exam', `Opened · Module ${arg(/qzStartExam\('([^']+)'/)} exam`); return; }
+}, true);
 
 // Former-cohort students (or anyone with 'resources' access) only get
 // Course Content — Resources/Assignments/Patient Contacts aren't relevant
@@ -5044,6 +5106,7 @@ function showAppTab(tab){
   const selected = document.querySelector(`.nav-menu-dropdown button[data-tab="${tab}"]`);
   selected.classList.add('active');
   document.getElementById('navMenuCurrentLabel').textContent = selected.textContent;
+  if(typeof siteAct === 'function') siteAct('Page', selected.textContent.trim()); // (the Activity Log)
 
   closeNavMenu();
   window.scrollTo({top:0, behavior:'smooth'});
