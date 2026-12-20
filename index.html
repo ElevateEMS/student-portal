@@ -1276,10 +1276,11 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
+<link rel="stylesheet" href="assignments.css?v=1">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=30"></script>
+<script src="quizzes.js?v=31"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
@@ -1660,7 +1661,7 @@
   <div class="ai-modal-overlay rs-docpop" id="resDocViewer" style="display:none;" onclick="if(event.target === this) closeCohortDocumentViewer()">
     <div class="ai-modal rs-docbox" role="dialog" aria-modal="true" aria-labelledby="resDocViewerTitle">
       <div class="rs-dochead"><h3 id="resDocViewerTitle"></h3>
-        <button type="button" class="rs-btn small ghost" id="resDocDl" onclick="downloadCohortDocument(resDocType)">Download</button>
+        <button type="button" class="rs-btn small ghost" id="resDocDl" onclick="resDocDownload_()">Download</button>
         <button type="button" class="rs-x" onclick="closeCohortDocumentViewer()" aria-label="Close">&times;</button></div>
       <div id="resDocViewerBody" class="rs-docbody"></div>
     </div>
@@ -1724,11 +1725,21 @@
     Your instructors have limited your access until outstanding items are resolved. Please reach out to staff to restore full access.
   </div>
 
-  <!-- Grades: coursework so far + counts; "View all grades" = every quiz and exam (quizzes.js) -->
-  <div class="assignment-item qzg-card" data-type="quiz" id="qzGradesCard" style="display:none;">
-    <div class="ai-head"><div class="ai-title">📊 Grades</div></div>
-    <div class="qzg-body"><p class="qz-sub">Loading your grades…</p></div>
-  </div>
+  <!-- Grades bar (Dec 2026 revamp, assignments.css): the grade, quizzes, exams (quizzes.js qzPaintGrades_), assignments
+       (asPaint, below); pass/fail requirements + "View all grades" along the bottom. agb-off = a class without portal
+       quizzes: just the Assignments count. -->
+  <section class="agb agb-off" id="qzGradesCard" aria-label="Your grades">
+    <div class="agb-top agb-qz">
+      <div class="agb-grade"><div class="agb-big none" id="agbGrade">–</div><div><div class="agb-l" id="agbGradeL">Coursework so far</div><div class="agb-sub" id="agbSub" hidden></div></div></div>
+      <div class="agb-reqs" id="agbReqs"></div>
+      <button type="button" class="agb-btn" onclick="qzOpenGrades()">View all grades</button>
+    </div>
+    <div class="agb-stats">
+      <div class="agb-cell agb-qz"><div class="agb-l">Quizzes</div><div class="agb-v"><b id="agbQz">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbQzT">38</span></div><div class="hm-bar"><i id="agbQzBar"></i></div></div>
+      <div class="agb-cell agb-qz" id="agbExCell"><div class="agb-l"><span class="agb-lw">Module </span>exams</div><div class="agb-v"><b id="agbEx">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbExT">5</span></div><div class="hm-bar"><i id="agbExBar"></i></div></div>
+      <div class="agb-cell"><div class="agb-l">Assignments</div><div class="agb-v"><b id="agbAs">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbAsT">0</span></div><div class="hm-bar"><i id="agbAsBar"></i></div></div>
+    </div>
+  </section>
 
   <div class="reminders-pdf-card" id="remindersPdfCard">
     <div class="rp-text">
@@ -4751,6 +4762,7 @@ function siteLogout(){
 // (where asking "are you sure?" wouldn't make sense; they don't have a
 // choice).
 function forceReturnToLogin(){
+  if(typeof asClose === 'function') asClose();
   siteLoginGeneration++; // invalidate any still-in-flight fetches from this session
   sendSessionEndBeacon();
   if(siteLoginToken) sitePost_({ type: "endSession", token: siteLoginToken }).catch(() => {}); // (the script forgets this device)
@@ -5607,6 +5619,140 @@ function setAssignmentCollapsed_(itemEl, collapsed){
     head.removeAttribute('aria-expanded');
   }
 }
+/* ---------------------------------------------------------
+   ASSIGNMENTS AS ROWS (Dec 2026 revamp, like Canvas; assignments.css). Each card is a row: status mark, title, short due
+   date, status word. Tapping one moves that same card into a pop-up (asOpen) and closing moves it back (asClose), so
+   every Submit, upload, checkbox and link works exactly as before. The rows follow their cards (MutationObserver): the
+   status label, the due line, shown / hidden (Clinical Readiness Quiz, Review Session Assessment). asPaint also fills
+   the grades bar's Assignments count (done = the card's label is green; Needs Revisions doesn't count).
+   --------------------------------------------------------- */
+const AS_GROUPS = [
+  ['Getting Started', ['First Class Paperwork Signatures', 'Ride Along Agreement', 'Orientation Roster', 'Fingerprinting', 'CPR Card']],
+  ['Clinicals', ['Vital Signs Practice', 'qz:ride', 'Review Session Assessment', 'Ride Along Readiness', 'Ride Alongs Scheduled', 'Ride Along Paperwork & Patient Contacts']],
+  ['Academy Week', ['Test Prep Practice Quiz', 'Academy Week Compliance']],
+];
+const AS_MARK = {
+  todo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
+  done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6v5.6M12 16.3v.2"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+};
+const AS_GO = '<svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+let asOpenCard = null, asHome = null, asPaintT = 0;
+function asBuild_(){
+  const anchor = document.getElementById('remindersPdfCard');
+  if(!anchor || document.getElementById('asList')) return;
+  const list = document.createElement('div');
+  list.id = 'asList'; list.className = 'as-list';
+  list.innerHTML = '<div class="as-rows"><button type="button" class="as-row" onclick="asOpenChecklist()"><span class="as-mark as-doc">' + AS_MARK.doc + '</span>'
+    + '<span class="as-main"><span class="as-t">Reminders &amp; To-Do List</span><span class="as-sub">First day through Academy Week</span></span><span class="as-st">View</span>' + AS_GO + '</button></div>'
+    + AS_GROUPS.map(([name, keys]) => '<section class="as-group"><h3 class="as-gh">' + name + '</h3><div class="as-rows">'
+      + keys.map(k => '<button type="button" class="as-row" data-as="' + escapeHtml_(k) + '"><span class="as-mark"></span><span class="as-main"><span class="as-t"></span><span class="as-due"></span></span><span class="as-st"></span>' + AS_GO + '</button>').join('')
+      + '</div></section>').join('');
+  anchor.after(list);
+  list.querySelectorAll('[data-as]').forEach(row => {
+    const k = row.dataset.as;
+    const card = k === 'qz:ride' ? document.querySelector('[data-qz-card="ride"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
+    if(!card){ row.remove(); return; }
+    row._card = card;
+    row.addEventListener('click', () => asOpen(card));
+    new MutationObserver(asPaintSoon_).observe(card, { attributes: true, attributeFilter: ['style', 'class'], childList: true, characterData: true, subtree: true });
+  });
+  asPaint();
+}
+function asPaintSoon_(){ if(!asPaintT) asPaintT = requestAnimationFrame(() => { asPaintT = 0; asPaint(); }); }
+// The title's own words (not the Instructions button or the arrow that sit inside it).
+function asTitle_(card){
+  const t = card.querySelector('.ai-title');
+  return t ? [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim() : '';
+}
+// "Due by 11:59 PM on January 14, 2027" → "Due 1/14" (the last date in the line).
+function asDue_(card){
+  const el = card.querySelector('.ai-due'), t = el ? el.textContent.trim() : '';
+  if(!t || el.classList.contains('unset')) return '';
+  if(/^closed/i.test(t)) return 'Closed';
+  const all = [...t.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/g)];
+  if(!all.length) return t.length <= 48 ? t.replace(/\.$/, '') : ''; // (a short line with no date, e.g. "Required before your first clinical shift")
+  const m = all[all.length - 1], mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]) + 1;
+  return (/^extended/i.test(t) ? 'Extended to ' : 'Due ') + mon + '/' + m[2];
+}
+function asPaint(){
+  let n = 0, done = 0;
+  document.querySelectorAll('#asList [data-as]').forEach(row => {
+    const card = row._card, label = card.querySelector('[data-status-label]'), shown = card.style.display !== 'none';
+    const flag = !!label && label.classList.contains('flag'), ok = !flag && !!label && label.classList.contains('done');
+    row.hidden = !shown;
+    row.classList.toggle('done', ok); row.classList.toggle('flag', flag);
+    row.querySelector('.as-mark').innerHTML = AS_MARK[flag ? 'flag' : ok ? 'done' : 'todo'];
+    row.querySelector('.as-t').textContent = asTitle_(card);
+    row.querySelector('.as-due').textContent = ok ? '' : asDue_(card);
+    row.querySelector('.as-st').textContent = label ? label.textContent.trim() : '';
+    if(shown){ n++; if(ok) done++; }
+  });
+  document.querySelectorAll('#asList .as-group').forEach(g => { g.hidden = !g.querySelector('[data-as]:not([hidden])'); });
+  const a = document.getElementById('agbAs'), t = document.getElementById('agbAsT'), bar = document.getElementById('agbAsBar');
+  if(a) a.textContent = done;
+  if(t) t.textContent = n;
+  if(bar){ const p = n ? Math.round(done / n * 100) : 0; bar.style.width = p + '%'; bar.style.setProperty('--p', Math.max(p, 1)); }
+}
+function asOpen(card){
+  asClose();
+  let pop = document.getElementById('asPop');
+  if(!pop){
+    pop = document.createElement('div');
+    pop.id = 'asPop'; pop.className = 'ai-modal-overlay as-pop'; pop.style.display = 'none';
+    pop.innerHTML = '<div class="ai-modal as-box" role="dialog" aria-modal="true"><button type="button" class="as-x" onclick="asClose()" aria-label="Close">&times;</button><div class="as-popbody" id="asPopBody"></div></div>';
+    pop.addEventListener('click', e => { if(e.target === pop) asClose(); });
+    // Buttons that go to another page (Documentation, Clinical Requests, the CPR day, the Academy Week attestation,
+    // Review Sessions): the pop-up closes first, so the page they land on isn't behind it.
+    pop.addEventListener('click', e => {
+      const b = e.target.closest('button, a');
+      if(b && /showAppTab|showPage|showCprSignupPage|showAcademyWeekAttestation|goToReviewSignup_/.test(b.getAttribute('onclick') || '')) asClose();
+    }, true);
+    document.body.appendChild(pop);
+  }
+  asHome = document.createComment('assignment');
+  card.before(asHome);
+  const body = document.getElementById('asPopBody');
+  body.appendChild(card);
+  if(card.classList.contains('ai-collapsed')) setAssignmentCollapsed_(card, false);
+  asOpenCard = card;
+  pop.style.display = 'flex';
+  body.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function asClose(){
+  if(!asOpenCard) return;
+  if(asHome && asHome.parentNode) asHome.replaceWith(asOpenCard);
+  asOpenCard = null; asHome = null;
+  const pop = document.getElementById('asPop');
+  if(pop) pop.style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || !asOpenCard) return;
+  if(typeof ExamPlayer !== 'undefined' && ExamPlayer.isOpen()) return;
+  const info = document.getElementById('ai-info-modal');
+  if(info && info.style.display !== 'none' && info.style.display !== '') return;
+  asClose();
+});
+// Reminders & To-Do List: the checklist PDF in the Syllabus / Schedule pop-up (moved up to the page so it shows here too).
+function asOpenChecklist(){
+  const v = document.getElementById('resDocViewer'), body = document.getElementById('resDocViewerBody');
+  if(!v || !body) return;
+  if(v.parentNode !== document.body) document.body.appendChild(v);
+  resDocType = 'checklist';
+  document.getElementById('resDocViewerTitle').textContent = 'Reminders & To-Do List';
+  body.innerHTML = '<div style="padding:24px; color:#5a6b76;">Please wait — loading…</div>';
+  v.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  renderPdfIntoContainer_('forms/EMT_Course_Checklist.pdf', body).catch(err => {
+    console.error('asOpenChecklist error:', err);
+    body.innerHTML = '<div style="padding:24px; color:#c0392b;">Something went wrong loading this document. Please try again.</div>';
+  });
+}
+document.addEventListener('DOMContentLoaded', asBuild_);
+
 // REVIEW SESSION: ASSESSMENT — only for cohorts that require it (getAssignmentStatus says reviewAssess: their roster
 // has the column). Turns on the card and the extra line in the Clinical Readiness attestation + sign-up text.
 function setReviewAssessReq_(on){
@@ -5826,7 +5972,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
     chevron.textContent = '▸';
     title.prepend(chevron);
     const toggle = () => {
-      if(!itemEl.classList.contains('ai-done')) return;
+      if(!itemEl.classList.contains('ai-done') || itemEl.closest('#asPop')) return; // (in the pop-up it stays open)
       const collapsed = !itemEl.classList.contains('ai-collapsed');
       setAssignmentCollapsed_(itemEl, collapsed);
     };
@@ -6356,6 +6502,11 @@ async function viewCohortDocument(docType, title){
   }
 }
 
+// The Assignments page's Reminders & To-Do List opens in this same pop-up (asOpenChecklist): its own file to download.
+function resDocDownload_(){
+  if(resDocType === 'checklist') triggerFileDownload_('forms/EMT_Course_Checklist.pdf', 'EMT Course Checklist.pdf');
+  else downloadCohortDocument(resDocType);
+}
 function closeCohortDocumentViewer(){
   document.getElementById('resDocViewer').style.display = 'none';
   document.getElementById('resDocViewerBody').innerHTML = '';

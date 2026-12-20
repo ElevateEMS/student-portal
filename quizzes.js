@@ -8,7 +8,7 @@
                       (div[data-qzm]); Chapter 12 also the Pharmacology Quiz row (div[data-qz="pharm"])
                     → each module header's "X of N quizzes" ([data-hm-sum]) and its exam row ([data-qze])
                     → the progress card (#hmProgress) and the NREMT Practice tile (#practiceCard)
-     Assignments    → Grades card at the top (#qzGradesCard, "View all grades" pop-up)
+     Assignments    → the grades bar at the top (#qzGradesCard, "View all grades" pop-up)
                     → Clinical Readiness Quiz card (data-type="quiz", data-qz-card="ride")
 
    Server: the Cloud Function (QZ_FN_URL; "Elevate EMS Admin/Cloud Functions/functions/index.js"), POST { pass, type, … }.
@@ -146,8 +146,9 @@ function qzPaint(){
   // rows; Module 1 opens. (They start hidden in the page; shown only once quizzes are on.) NREMT Practice shows whenever
   // the server says practice is on: older classes get a practice-only pass (QZ.off + QZ.practice).
   const off = !QZ || !!QZ.off || !!QZ.failed;
-  [document.getElementById('qzGradesCard'), document.querySelector('[data-qz-card="ride"]'), document.getElementById('hmProgress')]
+  [document.querySelector('[data-qz-card="ride"]'), document.getElementById('hmProgress')]
     .forEach(el => { if(el) el.style.display = off ? 'none' : ''; });
+  { const gb = document.getElementById('qzGradesCard'); if(gb) gb.classList.toggle('agb-off', off); } // (the grades bar keeps its Assignments count)
   const pc = document.getElementById('practiceCard'); if(pc) pc.style.display = QZ && !QZ.failed && QZ.practice === true ? '' : 'none';
   qzPaintPracticeTile_(off);
   document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = off ? 'none' : ''; });
@@ -334,25 +335,32 @@ function qzGrade_(){
   return { pct: weight ? Math.round(sum / weight) : null, quizzes: chq.filter(q => q.best != null).length, exams: Object.values(QZ.exams || {}).filter(e => e.score != null).length, missed, w,
     quizTotal: Object.keys(QZ.quizzes || {}).filter(k => /^\d+$/.test(k)).length, examTotal: Object.keys(QZ.exams || {}).length };
 }
+// The grades bar at the top of Assignments (index.html #qzGradesCard, assignments.css): the grade, quizzes and exams
+// (the same bars as the Course Content card), and the pass / fail requirements. Assignments is index.html's (asPaint).
 function qzPaintGrades_(){
   const card = document.getElementById('qzGradesCard');
-  if(!card || !QZ) return;
-  if(QZ.failed){ card.querySelector('.qzg-body').innerHTML = '<p class="qz-sub">Couldn’t load your grades right now. Try again later.</p>'; return; }
-  const g = qzGrade_(), other = ['pharm', 'ride'].map(k => QZ.quizzes[k]).filter(Boolean);
-  card.querySelector('.qzg-body').innerHTML = `
-    ${QZ.course && QZ.course.course != null
-      // Once the final exam is in: the final course grade (the quiz server's, from the Admin app's final exam).
-      ? `<div class="qzg-top"><div class="qzg-big ${QZ.course.course >= 80 ? 'ok' : 'low'}">${qzPct(QZ.course.course)}</div>
-          <div><div class="qzg-label">Course grade</div>
-            <div class="qz-sub">${QZ.course.final != null ? 'Final exam ' + qzPct(QZ.course.final) + ' · ' : ''}${QZ.course.prefinal != null ? 'Quizzes and exams ' + qzPct(QZ.course.prefinal) : ''}</div></div></div>`
-      : `<div class="qzg-top"><div class="qzg-big ${g.pct == null ? 'none' : g.pct >= 80 ? 'ok' : 'low'}">${g.pct == null ? '–' : g.pct + '%'}</div>
-      <div><div class="qzg-label">Coursework so far</div>
-        <div class="qz-sub">${g.pct == null ? 'Shows up after your first quiz or exam.' : 'Based on what you’ve taken so far. Missed work counts as 0.'}</div>
-        ${g.missed ? `<div class="qz-sub qzg-missed">${g.missed} missed (closed, never taken)</div>` : ''}</div></div>`}
-    <div class="qzg-counts"><span><b>${g.quizzes}</b> of ${g.quizTotal} quizzes</span>${g.examTotal ? `<span><b>${g.exams}</b> of ${g.examTotal} exams</span>` : ''}
-      ${other.map(q => `<span>${qzEsc(q.title.replace(/ Quiz$/, ''))} ${q.passMark && q.best != null && q.best >= q.passMark ? '<b class="ok">✓</b>' : '<span class="qz-sub">not passed yet</span>'}</span>`).join('')}</div>
-    <div class="qzg-weights">Quizzes ${g.w.quizzes}% · Module exams ${g.w.exams}% · Final exam ${g.w.final}% (at Academy Week)</div>
-    <button type="button" class="ai-btn" onclick="qzOpenGrades()">View all grades</button>`;
+  if(!card || !QZ || QZ.failed) return;
+  const g = qzGrade_(), set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  const bar = (id, a, b) => { const el = document.getElementById(id); if(!el) return; const p = b ? Math.round(a / b * 100) : 0;
+    el.style.width = p + '%'; el.style.setProperty('--p', Math.max(p, 1)); };
+  // Once the final exam is in: the course grade (and the final under it). Before: coursework so far (and any missed).
+  const fin = !!(QZ.course && QZ.course.course != null), pct = fin ? Math.round(QZ.course.course) : g.pct;
+  set('agbGradeL', fin ? 'Course grade' : 'Coursework so far');
+  const big = document.getElementById('agbGrade');
+  big.textContent = pct == null ? '–' : pct + '%';
+  big.className = 'agb-big ' + (pct == null ? 'none' : pct >= 80 ? 'ok' : 'low');
+  const sub = document.getElementById('agbSub');
+  sub.textContent = fin ? (QZ.course.final != null ? 'Final exam ' + qzPct(QZ.course.final) : '') : g.missed ? g.missed + ' missed' : '';
+  sub.className = 'agb-sub' + (!fin && g.missed ? ' miss' : '');
+  sub.hidden = !sub.textContent;
+  set('agbQz', g.quizzes); set('agbQzT', g.quizTotal); bar('agbQzBar', g.quizzes, g.quizTotal);
+  document.getElementById('agbExCell').hidden = !g.examTotal;
+  set('agbEx', g.exams); set('agbExT', g.examTotal); bar('agbExBar', g.exams, g.examTotal);
+  const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  document.getElementById('agbReqs').innerHTML = ['pharm', 'ride'].map(k => QZ.quizzes[k]).filter(Boolean).map(q => {
+    const ok = !!q.passMark && q.best != null && q.best >= q.passMark;
+    return `<span class="agb-req${ok ? ' ok' : ''}">${ok ? check : ''}${qzEsc(q.title.replace(/ Quiz$/, ''))}${ok ? '' : ' <small>not passed<span class="agb-rw"> yet</span></small>'}</span>`;
+  }).join('');
 }
 function qzOpenGrades(){
   if(!QZ) return;
