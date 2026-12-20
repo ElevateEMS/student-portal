@@ -442,3 +442,11 @@ body.pr-open { overflow: hidden; }
   .xp-foot .f-main, .xp.no-list .xp-foot .f-main { flex: 0 1 180px; }
   .xp-foot .f-prev, .xp-foot .f-next, .xp.no-list .xp-foot .f-prev, .xp.no-list .xp-foot .f-next { flex: 0 0 56px; }
 }
+/* Submit pop-up (Dec 19): the unanswered numbers all one width (2-digit width, so the grid lines up); on phones the
+   two buttons share one row. */
+.xp-miss button { min-width: 44px; text-align: center; box-sizing: border-box; }
+@media (max-width: 600px) {
+  .xp-confirm { padding: 22px 18px; }
+  .xp-confirm .xp-intro-btns { flex-wrap: nowrap; gap: 10px; }
+  .xp-confirm .xp-btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+}
