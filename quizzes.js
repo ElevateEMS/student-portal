@@ -190,8 +190,8 @@ function qzPaintHome_(){
   });
   document.querySelectorAll('[data-qzc]').forEach(el => { el.innerHTML = qzCell_(el.dataset.qzc, Number(el.dataset.qzc) === next); });
   document.querySelectorAll('[data-qzm]').forEach(el => { el.innerHTML = qzMeta_(el.dataset.qzm, Number(el.dataset.qzm) === next); });
-  // Module headers: "3 of 7 chapters" → "Quizzes done · exam remaining" → "Module complete", with a two-piece bar
-  // (the quizzes, then a short piece for the module exam that fills once it's taken).
+  // Module headers: "3 of 7 chapters" → "Quizzes done · exam remaining" → "Module complete", with one bar: the quizzes,
+  // then (past a thin divider line) a short exam section that fills once it's taken.
   (typeof modules !== 'undefined' ? modules : []).forEach(mod => {
     const keys = []; for(let n = mod.range[0]; n <= Math.min(mod.range[1], 38); n++) if(QZ.quizzes[String(n).padStart(2, '0')]) keys.push(String(n).padStart(2, '0'));
     const done = keys.filter(k => QZ.quizzes[k].best != null).length, all = keys.length && done === keys.length;

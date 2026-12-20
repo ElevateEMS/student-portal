@@ -148,3 +148,14 @@
 /* Top cards: the icon on its own (no square), like the arrows and download icons. */
 .rs-card .hm-tile-ic{ background:none; width:24px; height:24px; border-radius:0; }
 .rs-card .hm-tile-ic svg{ width:23px; height:23px; }
+
+/* Phones / slim (Dec 19): Review Sessions above the Discussion Board; the board's two buttons stacked on the right of
+   its header; no arrows on the cards so titles fit (the whole card opens it). */
+@media(max-width:860px){
+  #reviewPanel{ order:-1; }
+  #discPanel .rs-panel-head{ flex-wrap:nowrap; }
+  #discPanel .rs-panel-btns{ flex-direction:column; margin-left:auto; width:auto; flex:none; gap:6px; }
+  #discPanel .rs-panel-btns .rs-btn{ width:100%; }
+}
+@media(max-width:380px){ #discPanel .rs-panel-head .hm-tile-ic{ display:none; } }
+@media(max-width:700px){ .rs-card .hm-tile-go{ display:none; } }

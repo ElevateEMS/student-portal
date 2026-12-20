@@ -1273,13 +1273,13 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=5">
 <link rel="stylesheet" href="quizzes.css?v=9">
-<link rel="stylesheet" href="home.css?v=15">
-<link rel="stylesheet" href="resources.css?v=10">
-<link rel="stylesheet" href="discussion.css?v=6">
+<link rel="stylesheet" href="home.css?v=16">
+<link rel="stylesheet" href="resources.css?v=11">
+<link rel="stylesheet" href="discussion.css?v=7">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=22"></script>
-<script src="discussion.js?v=7"></script>
+<script src="quizzes.js?v=23"></script>
+<script src="discussion.js?v=8"></script>
 <script src="skills.js?v=4"></script>
 </head>
 <body>
@@ -6141,9 +6141,10 @@ function resTuitionCard_(){
   const el = document.getElementById('resTuitionSub'); if(!el) return;
   const t = resTuition;
   if(t && t.paidInFull) el.innerHTML = '<span class="rs-paid">Paid in full ✓</span>';
-  else if(t && !t.next.paid) el.textContent = 'Next payment' + (t.next.due ? ' due ' + resShort_(t.next.due) : ''); // (the amount is in the pop-up)
-  else if(t && !t.final.paid) el.textContent = 'Final payment' + (t.final.due ? ' due ' + resShort_(t.final.due) : '');
-  else el.textContent = resTuitionDue ? 'Final payments due ' + resShort_(resTuitionDue) : 'Make a tuition payment';
+  // "Payment due 12/31" (short, so the card stays 2 lines; next vs final and the amount are in the pop-up)
+  else if(t && !t.next.paid) el.textContent = t.next.due ? 'Payment due ' + resShort_(t.next.due) : 'Make a tuition payment';
+  else if(t && !t.final.paid) el.textContent = t.final.due ? 'Payment due ' + resShort_(t.final.due) : 'Make a tuition payment';
+  else el.textContent = resTuitionDue ? 'Payment due ' + resShort_(resTuitionDue) : 'Make a tuition payment';
 }
 function resOpenPop_(title, html, goText, goHref){
   document.getElementById('resPopTitle').textContent = title;

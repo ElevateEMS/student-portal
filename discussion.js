@@ -79,7 +79,7 @@ function discDraw(){
 }
 function discListView(){
   const topics = ['all', 'm1', 'm2', 'm3', 'm4', 'm5', 'general', 'aw'];
-  const bar = `<div class="disc-bar"><div class="disc-topics">${topics.map(t => `<button type="button" class="disc-tb ${DISC.topic === t ? 'on' : ''}" data-d="topic" data-t="${t}">${t === 'all' ? 'All' : discTopicName(t)}</button>`).join('')}</div>
+  const bar = `<div class="disc-bar"><div class="disc-topics">${topics.map(t => `<button type="button" class="disc-tb ${DISC.topic === t ? 'on' : ''}" data-d="topic" data-t="${t}">${t === 'all' ? 'All' : /^m\d$/.test(t) ? `<span class="disc-tf">${discTopicName(t)}</span><span class="disc-ts">Mod ${t.slice(1)}</span>` : discTopicName(t)}</button>`).join('')}</div>
     <button type="button" class="disc-btn orange" data-d="new">New post</button></div>`;
   const note = `<div class="disc-note">${DISC_NOTE}</div>`;
   if(DISC.threads === null) return note + bar + '<p class="disc-muted">Loading…</p>';

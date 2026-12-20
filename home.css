@@ -62,8 +62,10 @@
 .hm-mod-sum span{ font-size:12.5px; font-weight:700; color:#c7d3dc; }
 .hm-mod-sum span.ok{ color:#9fdcb3; }
 .hm-mod-sum .hm-bar{ width:140px; background:rgba(255,255,255,.16); }
-.hm-mod-bars{ display:flex; gap:4px; width:140px; }
-.hm-mod-sum .hm-mod-bars .hm-bar{ width:auto; min-width:0; }
+.hm-mod-bars{ display:flex; gap:0; width:140px; border-radius:3px; overflow:hidden; } /* one bar; the exam section after a thin navy line */
+.hm-mod-sum .hm-mod-bars .hm-bar{ width:auto; min-width:0; border-radius:0; }
+.hm-mod-bars .hm-bar i{ border-radius:0; }
+.hm-mod-bars .hm-bar + .hm-bar{ border-left:2px solid var(--navy); }
 .hm-caret{ flex:none; width:20px; height:20px; fill:none; stroke:var(--gold); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
 .hm-mod.open .hm-caret{ transform:rotate(180deg); }
 .hm-mod-body{ display:none; }
@@ -263,3 +265,4 @@
   .st-modal .download-item{ gap:10px; padding:12px 13px; }
 }
 html{ touch-action:manipulation; } /* (no double-tap zoom) */
+#hmProgress .hm-bar i{ background:#d9a92b; } /* (the progress card's bars are gold; module + Skills bars stay orange) */
