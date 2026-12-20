@@ -69,7 +69,12 @@
   .agb-qz:not(.agb-grade) .agb-v{ justify-self:start; text-align:left; }
 }
 
-/* All grades pop-up: what it takes to pass (quizzes.js qzOpenGrades). */
+/* All grades pop-up (quizzes.js qzOpenGrades): "Course Grade: 86.4%" centered on the header line (the number in a deeper
+   gold → orange so it reads on white), the grade breakdown under it, then what it takes to pass. */
+#qzGradesModal .qzg-head{ text-align:center; margin:0 0 6px; }
+.qzg-g{ background:linear-gradient(90deg, #d9a92b, #c2611a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+#qzGradesModal .qzg-sum{ text-align:center; font-size:12.5px; color:#5a6b76; margin:0 0 12px; }
+#qzGradesModal .qzg-sum b{ color:var(--navy); }
 .qzg-pass{ margin:0 0 6px; padding:9px 12px; border-radius:8px; background:#fdf1e7; border:1px solid #f4d3b6; font-size:13px; color:var(--navy); }
 
 /* ---------- Rows ---------- */

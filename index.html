@@ -1276,11 +1276,11 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
-<link rel="stylesheet" href="assignments.css?v=7">
+<link rel="stylesheet" href="assignments.css?v=8">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=33"></script>
+<script src="quizzes.js?v=34"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
@@ -1288,7 +1288,7 @@
 
 <div class="ai-modal-overlay" id="qzGradesModal" style="display:none;" onclick="if(event.target === this) qzCloseGrades()">
   <div class="ai-modal">
-    <h3>All Grades</h3>
+    <h3 class="qzg-head" id="qzGradesHead">Course Grade</h3>
     <div id="qzGradesList"></div>
     <button class="ai-modal-close-btn" onclick="qzCloseGrades()">Close</button>
   </div>
@@ -5635,7 +5635,7 @@ const AS_GROUPS = [
 const AS_ICON = {
   upload: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   sign: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
-  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/>',
+  steth: '<path d="M6 3v5a5 5 0 0 0 10 0V3"/><path d="M11 13v2a5 5 0 0 0 10 0v-1.5"/><circle cx="21" cy="12" r="1.6"/><path d="M5 3h2M15 3h2"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
   attest: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
@@ -5644,7 +5644,7 @@ const AS_ICON = {
   flag: '<path d="M12 6.5v7.5M12 17.6v.4"/>',
 };
 const AS_KIND = { 'First Class Paperwork Signatures': 'upload', 'Fingerprinting': 'upload', 'CPR Card': 'upload', 'Vital Signs Practice': 'upload',
-  'Orientation Roster': 'sign', 'Ride Along Agreement': 'sign', 'qz:ride': 'quiz', 'Review Session Assessment': 'cal', 'Ride Alongs Scheduled': 'cal',
+  'Orientation Roster': 'sign', 'Ride Along Agreement': 'sign', 'qz:ride': 'steth', 'Review Session Assessment': 'cal', 'Ride Alongs Scheduled': 'cal',
   'Ride Along Paperwork & Patient Contacts': 'clip', 'Ride Along Readiness': 'attest', 'Test Prep Practice Quiz': 'attest', 'Academy Week Compliance': 'attest' };
 const asSvg_ = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + AS_ICON[k] + '</svg>';
 const AS_GO = '<svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';

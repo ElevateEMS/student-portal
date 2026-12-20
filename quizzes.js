@@ -384,8 +384,10 @@ function qzOpenGrades(){
   }).join('');
   // The exact grade (one decimal, the same number as the Admin app), and the final exam once it's typed in after Academy Week.
   const fin = QZ.course && QZ.course.course != null, cur = fin ? QZ.course.course : g.exact, final = QZ.course ? QZ.course.final : null;
+  // Top: "Course Grade: 86.4%" (the header line), the grade breakdown under it, then what it takes to pass.
+  document.getElementById('qzGradesHead').innerHTML = `Course Grade: <span class="qzg-g">${qzPct1_(cur)}</span>`;
   document.getElementById('qzGradesList').innerHTML =
-    `<p class="qzg-sum">Current course grade: <b>${qzPct1_(cur)}</b> <span class="qz-sub">· quizzes ${g.w.quizzes}%, module exams ${g.w.exams}%, final exam ${g.w.final}% (taken during Academy Week)</span></p>`
+    `<p class="qzg-sum"><b>Grade breakdown:</b> quizzes ${g.w.quizzes}% · module exams ${g.w.exams}% · final exam ${g.w.final}% (during Academy Week)</p>`
     + `<p class="qzg-pass"><b>To pass the course:</b> 80% or higher overall, <b>and</b> 80% or higher on the final exam.</p>`
     + html
     + `<h4>Final Exam</h4><table class="qzg-table"><tr class="qzg-exam"><td>Final Exam <span class="qz-sub">(taken during Academy Week · 80% to pass)</span></td><td>${final != null ? `<b>${qzPct1_(final)}</b>` : '<span class="qz-sub">–</span>'}</td></tr></table>`
