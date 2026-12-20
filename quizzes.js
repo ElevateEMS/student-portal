@@ -190,14 +190,15 @@ function qzPaintHome_(){
   });
   document.querySelectorAll('[data-qzc]').forEach(el => { el.innerHTML = qzCell_(el.dataset.qzc, Number(el.dataset.qzc) === next); });
   document.querySelectorAll('[data-qzm]').forEach(el => { el.innerHTML = qzMeta_(el.dataset.qzm, Number(el.dataset.qzm) === next); });
-  // Module headers: "3 of 7 chapters" → "Quizzes done · exam remaining" → "Module complete", with one bar: the quizzes,
+  // Module headers: Not started → In progress → Exam remaining → Module complete (words, not counts: the header already
+  // has the module number and chapter range; the bar shows how far), with one bar: the quizzes,
   // then (past a thin divider line) a short exam section that fills once it's taken.
   (typeof modules !== 'undefined' ? modules : []).forEach(mod => {
     const keys = []; for(let n = mod.range[0]; n <= Math.min(mod.range[1], 38); n++) if(QZ.quizzes[String(n).padStart(2, '0')]) keys.push(String(n).padStart(2, '0'));
     const done = keys.filter(k => QZ.quizzes[k].best != null).length, all = keys.length && done === keys.length;
     const ex = document.querySelector(`[data-qze="${mod.num}"]`), e = (QZ.exams || {})[mod.num];
     const exDone = !!(e && e.score != null && !e.inProgress), complete = all && (!e || exDone);
-    const label = complete ? 'Module complete' : all ? 'Quizzes done · exam remaining' : `${done} of ${keys.length} chapters`;
+    const label = complete ? 'Module complete' : all ? 'Exam remaining' : done ? 'In progress' : 'Not started';
     const bars = `<span class="hm-bar" style="flex:${keys.length}"><i style="width:${keys.length ? Math.round(done / keys.length * 100) : 0}%"></i></span>`
       + (e ? `<span class="hm-bar" style="flex:1"><i style="width:${exDone ? 100 : 0}%"></i></span>` : '');
     const sum = document.querySelector(`[data-hm-sum="${mod.num}"]`);

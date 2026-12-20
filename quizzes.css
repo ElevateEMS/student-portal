@@ -88,7 +88,7 @@ body.qx-blank .xp-root > *{ filter:blur(22px); }
 #qxShot{ position:fixed; inset:0; z-index:100001; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(238,241,245,.35); }
 .qx-shot-card{ background:#fff; color:var(--navy); border-radius:12px; padding:16px 22px; font:700 15px 'Manrope',sans-serif; box-shadow:0 10px 30px rgba(2,39,61,.2); text-align:center; }
 /* Showing the saved copy from the last load (quizzes.js qzFromCache): buttons greyed until the fresh answer arrives. */
-body.qz-stale .hm-btn, body.qz-stale .qz-btn, body.qz-stale #practiceCard, body.qz-stale [data-qz-ride-btn]{ opacity:.5; pointer-events:none; }
+body.qz-stale .hm-btn:not(.sv-row .hm-btn), body.qz-stale .qz-btn, body.qz-stale [data-qz-ride-btn]{ opacity:.5; pointer-events:none; } /* (NREMT Practice + Skills videos don't need fresh info) */
 /* A taken quiz: grade + redo arrow as one button (quizzes.js qzRedo_). */
 .qz-redo{ flex:none; display:inline-flex; align-items:center; gap:8px; padding:4px 6px 4px 8px; margin:-4px -6px -4px 0; border:0; border-radius:10px;
   background:none; cursor:pointer; font:inherit; color:inherit; }
