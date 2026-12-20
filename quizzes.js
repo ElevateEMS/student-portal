@@ -217,9 +217,20 @@ function qzPaintHome_(){
 function qzPaintProgress_(){
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.innerHTML = v; };
   const bar = (id, a, b) => { const el = document.getElementById(id); if(el) el.style.width = (b ? Math.round(a / b * 100) : 0) + '%'; };
-  const lock = String(QZ.lockText || '');
+  // Standard class: "All coursework due" + the lock date. Custom schedule: "Upcoming coursework due" + the next deadline
+  // they still owe (tap = the Deadlines pop-up); "Final deadline" once nothing is left.
+  const next = QZ.custom ? qzNextDeadline_() : null;
+  const lock = String(next ? next.dueText : QZ.lockText || '');
   const at = lock.indexOf(' at ');
+  set('hmLockL', !QZ.custom ? 'All coursework due' : next ? 'Upcoming coursework due' : 'Final deadline');
   set('hmLock', lock ? (at > 0 ? `<b>${qzEsc(lock.slice(0, at))}</b> at ${qzEsc(lock.slice(at + 4))}` : `<b>${qzEsc(lock)}</b>`) : '<b>TBD</b>');
+  const box = document.getElementById('hmLockBox');
+  if(box){
+    box.classList.toggle('hm-stat-go', !!QZ.custom);
+    if(QZ.custom){ box.setAttribute('role', 'button'); box.tabIndex = 0; box.title = 'See every deadline'; box.onclick = qzOpenDeadlines;
+      box.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); qzOpenDeadlines(); } }; }
+    else { box.removeAttribute('role'); box.removeAttribute('tabindex'); box.removeAttribute('title'); box.onclick = null; box.onkeydown = null; }
+  }
   const ch = Object.keys(QZ.quizzes).filter(k => /^\d+$/.test(k)), qd = ch.filter(k => QZ.quizzes[k].best != null).length;
   set('hmQz', qd); set('hmQzT', ch.length); bar('hmQzBar', qd, ch.length);
   const ed = Object.values(QZ.exams || {}).filter(e => e.score != null).length;
@@ -669,3 +680,49 @@ async function qzPracReview_(index){
   ExamPlayer.review({ title: r.mode === 'sim' ? 'NREMT Simulation' : 'Study Mode', kind: r.mode === 'sim' ? 'exam' : 'quiz', mode: r.mode,
     questions: r.questions, answers: r.answers, result: r.result, onClose: qzPracBack_ });
 }
+
+/* ---------- Deadlines (custom schedules): the Coursework box's next date + the pop-up with every deadline ---------- */
+// Every quiz / exam with a deadline: { key, name, at, dueText, extended, done, missed }.
+function qzDeadlineItems_(){
+  const out = [];
+  Object.entries(QZ.quizzes || {}).forEach(([k, q]) => {
+    if(q.dueAt == null) return;
+    const name = /^\d+$/.test(k) ? `Chapter ${Number(k)}` : k === 'pharm' ? 'Pharmacology quiz' : k === 'ride' ? 'Ride-along quiz' : (q.title || k);
+    const ch = /^\d+$/.test(k) && typeof chapters !== 'undefined' ? chapters.find(c => c.n === Number(k)) : null; // (its name: "Medical Terminology")
+    out.push({ key: k, kind: 'quiz', n: /^\d+$/.test(k) ? Number(k) : null, name, title: ch ? ch.name : '', at: q.dueAt, dueText: q.dueText, extended: !!q.extended,
+      done: q.best != null, missed: q.best == null && !!q.closed });
+  });
+  Object.entries(QZ.exams || {}).forEach(([m, e]) => {
+    if(e.dueAt == null) return;
+    out.push({ key: 'exam-' + m, kind: 'exam', n: null, name: `Module ${m} exam`, title: e.title || '', at: e.dueAt, dueText: e.dueText, extended: !!e.extended,
+      done: e.score != null && !e.inProgress, missed: e.score == null && e.state === 'closed' });
+  });
+  return out.sort((a, b) => a.at - b.at || (a.kind === b.kind ? (a.n || 0) - (b.n || 0) : a.kind === 'quiz' ? -1 : 1));
+}
+// The soonest deadline they still owe (not done, not closed), or null.
+function qzNextDeadline_(){
+  const now = Date.now();
+  return qzDeadlineItems_().find(x => !x.done && !x.missed && x.at > now) || null;
+}
+function qzOpenDeadlines(){
+  let ov = document.getElementById('qzDeadlinePop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'qzDeadlinePop'; ov.className = 'ai-modal-overlay';
+    ov.onclick = e => { if(e.target === ov) qzCloseDeadlines(); };
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov.style.display !== 'none') qzCloseDeadlines(); });
+  }
+  const groups = [];
+  qzDeadlineItems_().forEach(x => { const g = groups[groups.length - 1]; if(g && g.at === x.at) g.items.push(x); else groups.push({ at: x.at, dueText: x.dueText, items: [x] }); });
+  const now = Date.now(), next = qzNextDeadline_();
+  const row = x => `<li class="qd-i ${x.done ? 'done' : x.missed ? 'miss' : ''}"><span>${qzEsc(x.name)}${x.title && x.kind === 'quiz' && x.n ? `<small>${qzEsc(x.title)}</small>` : ''}</span>`
+    + `${x.done ? '<b class="qd-ok">Done ✓</b>' : x.missed ? '<b class="qd-miss">Missed</b>' : x.extended ? '<b class="qd-ext">Extended</b>' : ''}</li>`;
+  ov.innerHTML = `<div class="ai-modal qd-box" role="dialog" aria-modal="true" aria-labelledby="qdTitle">
+    <div class="qd-head"><h3 id="qdTitle">Deadlines</h3><button type="button" class="qd-x" onclick="qzCloseDeadlines()" aria-label="Close">&times;</button></div>
+    ${groups.length ? groups.map(g => `<section class="qd-g ${g.items.every(x => x.done || x.missed) ? 'past' : ''} ${next && g.at === next.at ? 'next' : ''}">
+      <div class="qd-date">${qzEsc(g.dueText)}${next && g.at === next.at ? '<span class="qd-next">Up next</span>' : ''}</div><ul>${g.items.map(row).join('')}</ul></section>`).join('')
+      : '<p class="qd-none">No deadlines are set yet.</p>'}</div>`;
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+  const nx = ov.querySelector('.qd-g.next'); if(nx) nx.scrollIntoView({ block: 'center' });
+}
+function qzCloseDeadlines(){ const ov = document.getElementById('qzDeadlinePop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }

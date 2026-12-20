@@ -320,3 +320,22 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
   .hm-row{ column-gap:8px; }
   .hm-quiz .hm-btn{ padding:0 11px; }
 }
+
+/* The Deadlines pop-up (custom schedules; the Coursework box opens it: qzOpenDeadlines in quizzes.js). */
+.qd-box{ max-width:560px; max-height:86vh; padding:20px 22px 22px; }
+.qd-head{ display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
+.qd-head h3{ margin:0 !important; font:700 20px 'Cinzel',serif; color:var(--navy); }
+.qd-x{ width:36px; height:36px; border:1px solid var(--line); border-radius:10px; background:var(--white); color:var(--navy); font-size:22px; line-height:1; cursor:pointer; }
+.qd-g{ border-top:1px solid var(--line); padding:12px 0 10px; }
+.qd-g:first-of-type{ border-top:0; padding-top:4px; }
+.qd-date{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:14.5px; color:var(--navy); margin:0 0 6px; }
+.qd-next{ font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:6px; background:var(--orange); color:var(--white); }
+.qd-g ul{ list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.qd-i{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:13.5px; color:var(--navy); }
+.qd-i small{ display:inline; margin-left:6px; font-size:12px; color:#5a6b76; }
+.qd-ok{ color:#1e7e34; font-size:12.5px; white-space:nowrap; }
+.qd-miss{ color:#b42318; font-size:12.5px; white-space:nowrap; }
+.qd-ext{ color:#c2611a; font-size:12.5px; white-space:nowrap; }
+.qd-g.past .qd-date{ color:#8a97a0; }
+.qd-i.done > span{ color:#8a97a0; }
+.qd-none{ margin:0; color:#5a6b76; font-size:13.5px; }
