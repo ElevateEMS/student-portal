@@ -278,3 +278,9 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
   .sv-row-r .sv-watched{ display:none; }
   .sv-row-r .hm-btn{ height:34px; padding:0 12px; font-size:12.5px; }
 }
+/* Phones (Dec 19): the three tiles' icons on their own (no peach square, like the Resources cards) and tighter tiles. */
+@media (max-width: 640px){
+  .hm-tiles .hm-tile{ gap:6px; padding:12px 6px 11px; }
+  .hm-tiles .hm-tile-ic{ background:none; width:26px; height:26px; border-radius:0; }
+  .hm-tiles .hm-tile-ic svg{ width:25px; height:25px; }
+}
