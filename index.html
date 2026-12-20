@@ -1259,7 +1259,7 @@
 <link rel="stylesheet" href="exam-player.css?v=5">
 <link rel="stylesheet" href="quizzes.css?v=9">
 <link rel="stylesheet" href="home.css?v=11">
-<link rel="stylesheet" href="resources.css?v=3">
+<link rel="stylesheet" href="resources.css?v=5">
 <link rel="stylesheet" href="discussion.css?v=1">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -1591,26 +1591,26 @@
   <!-- RESOURCES (Dec 2026 revamp; styles in resources.css + home.css tiles): short cards only, details live in pop-ups
        (no ⓘ icons, no pills). Row 1 the class (schedule, syllabus, Google Meet), row 2 textbook + tuition, row 3 review
        sessions (+ the discussion board later). loadResourcesPageInfo fills them; resOpen* open the pop-ups. -->
-  <div class="hm-tiles rs-tiles">
-    <button type="button" class="hm-tile" id="resSchedCard" onclick="resOpenDoc('schedule')" disabled>
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg></span>
-      <span class="hm-tile-t"><b class="res-sched-title">Suggested Schedule</b><span id="resSchedSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('schedule')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('schedule')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
-    </button>
-    <button type="button" class="hm-tile" id="resSylCard" onclick="resOpenDoc('syllabus')" disabled>
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
-      <span class="hm-tile-t"><b>Course Syllabus</b><span id="resSylSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('syllabus')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('syllabus')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
-    </button>
-    <a class="hm-tile is-off" id="resMeetCard" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.classList.contains('is-off')) return false;">
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10l6-3.5v11l-6-3.5"/></svg></span>
-      <span class="hm-tile-t"><b>Virtual Class Link</b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-  </div>
-  <div class="hm-tiles rs-tiles rs-two">
-    <button type="button" class="hm-tile" onclick="resOpenJbl()">
+  <!-- Top: the 5 cards in one row (JB Learning · Schedule · Syllabus in the middle · Virtual Class · Tuition); tall cards
+       (icon on top, title, one short line) so they fit 5 across on the wider Resources page; 3 / 2 per row on smaller screens. -->
+  <div class="rs-cards">
+    <button type="button" class="hm-tile rs-card" onclick="resOpenJbl()">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5.5v14c-3.2-1.8-6.5-1.8-9.5-.5zM21.5 5.5c-3-1.3-6.3-1.3-9.5.5v14c3.2-1.8 6.5-1.8 9.5-.5z"/></svg></span>
       <span class="hm-tile-t"><b>JB Learning</b><span>Digital textbook</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
-    <button type="button" class="hm-tile" onclick="resOpenTuition()">
+    <button type="button" class="hm-tile rs-card" id="resSchedCard" onclick="resOpenDoc('schedule')" disabled>
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg></span>
+      <span class="hm-tile-t"><b class="res-sched-title">Suggested Schedule</b><span id="resSchedSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('schedule')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('schedule')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
+    </button>
+    <button type="button" class="hm-tile rs-card" id="resSylCard" onclick="resOpenDoc('syllabus')" disabled>
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+      <span class="hm-tile-t"><b>Course Syllabus</b><span id="resSylSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('syllabus')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('syllabus')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
+    </button>
+    <a class="hm-tile rs-card is-off" id="resMeetCard" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.classList.contains('is-off')) return false;">
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10l6-3.5v11l-6-3.5"/></svg></span>
+      <span class="hm-tile-t"><b>Virtual Class Link</b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <button type="button" class="hm-tile rs-card" onclick="resOpenTuition()">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
       <span class="hm-tile-t"><b>Tuition Payment Portal</b><span id="resTuitionSub">Make a tuition payment</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
@@ -1626,8 +1626,8 @@
     </section>
     <section class="rs-panel" id="reviewPanel" aria-label="Review Sessions">
       <div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg></span><b>Review Sessions</b></div>
+      <button type="button" class="rs-btn orange rs-panel-cta" onclick="resOpenReview()">Sign up &amp; questions</button>
       <div id="reviewPanelList"><p class="rs-panel-empty">Loading…</p></div>
-      <button type="button" class="rs-btn ghost rs-panel-foot" onclick="resOpenReview()">Sign up &amp; questions</button>
     </section>
   </div>
   <!-- JB Learning / Tuition pop-up (resOpenJbl / resOpenTuition fill it) -->

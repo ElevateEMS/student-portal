@@ -79,3 +79,20 @@
 .rs-date b{ font-size:12.5px; color:#1e7e34; }
 .rs-date.on{ background:#f0f7f2; border-color:#b9dcc2; }
 @media(max-width:860px){ .rs-panels{ grid-template-columns:minmax(0, 1fr); } .rs-panel-btns{ margin-left:0; width:100%; } }
+/* One row of 5 tall cards on a wider page (Dec 2026, 2nd pass). */
+.rs-cards{ width:calc(100% - 48px); max-width:1200px; margin:22px auto 0; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; }
+.rs-panels{ max-width:1200px; }
+.hm-tile.rs-card{ position:relative; flex-direction:column; align-items:flex-start; gap:10px; padding:16px 16px 18px; text-align:left; height:100%; box-sizing:border-box; }
+.rs-card .hm-tile-t{ width:100%; }
+.rs-card .hm-tile-t b{ font-size:15px; line-height:1.25; }
+.rs-card .hm-tile-t span{ line-height:1.35; }
+.rs-card .hm-tile-go{ position:absolute; top:16px; right:14px; }
+.rs-card .rs-dl{ position:absolute; top:14px; right:12px; width:32px; height:32px; }
+.rs-card .rs-dl svg{ width:16px; height:16px; }
+.rs-btn.orange{ background:var(--orange); border-color:var(--orange); }
+.rs-btn.orange:hover{ background:#d9741d; border-color:#d9741d; }
+.rs-panel-cta{ align-self:center; width:100%; max-width:260px; }
+@media(max-width:1100px){ .rs-cards{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+@media(max-width:700px){ .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:calc(100% - 32px); } .hm-tile.rs-card{ padding:14px 12px 14px; } .rs-cards > .rs-card:last-child{ grid-column:span 2; } }
+#tab-links > main{ max-width:1248px; } /* (the Resources page only: wider, so 5 cards fit in one row) */
+#tab-links .rs-cards, #tab-links .rs-panels{ width:100%; }
