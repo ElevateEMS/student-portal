@@ -1276,7 +1276,7 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
-<link rel="stylesheet" href="assignments.css?v=3">
+<link rel="stylesheet" href="assignments.css?v=4">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -1730,8 +1730,9 @@
        Assignments = asPaint, below). agb-off = a class without portal quizzes: just the Assignments count. -->
   <section class="agb agb-off" id="qzGradesCard" aria-label="Your grades">
     <div class="agb-cell agb-grade agb-qz" role="button" tabindex="0" title="See all your grades" onclick="qzOpenGrades()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qzOpenGrades();}">
-      <div class="agb-l">Course Grade</div><div class="agb-all">View all<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="agb-l">Course <span class="agb-lb">Grade</span></div>
       <div class="agb-gl"><span class="agb-big none" id="agbGrade">–</span><span class="agb-sub" id="agbSub" hidden></span></div>
+      <svg class="agb-all" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </div>
     <div class="agb-cell agb-as"><div class="agb-l">Assignments</div><div class="agb-v"><b id="agbAs">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbAsT">0</span></div><div class="hm-bar"><i id="agbAsBar"></i></div></div>
     <div class="agb-cell agb-qz"><div class="agb-l">Quizzes</div><div class="agb-v"><b id="agbQz">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbQzT">39</span></div><div class="hm-bar"><i id="agbQzBar"></i></div></div>
