@@ -435,3 +435,10 @@ body.pr-open { overflow: hidden; }
 /* The portal's own page footer style (index.html footer { max-width; margin: auto }) also hit this bar, which squeezed it
    to the middle on phones and hid most of SUBMIT. Full width, like it's meant to be. */
 .xp-root footer.xp-foot{ max-width:none; margin:0; text-align:left; font-size:inherit; color:inherit; }
+/* Phones (Dec 19): ← SUBMIT → as one centered group (Submit a set width, the arrows beside it), not stretched to the
+   phone's edges. Same for CHECK ANSWER / NEXT in Study Mode. */
+@media (max-width: 600px) {
+  .xp-foot, .xp.no-list .xp-foot { justify-content: center; gap: 10px; padding-left: 20px; padding-right: 20px; }
+  .xp-foot .f-main, .xp.no-list .xp-foot .f-main { flex: 0 1 180px; }
+  .xp-foot .f-prev, .xp-foot .f-next, .xp.no-list .xp-foot .f-prev, .xp.no-list .xp-foot .f-next { flex: 0 0 56px; }
+}
