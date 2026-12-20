@@ -198,11 +198,11 @@ function qzPaintHome_(){
     const done = keys.filter(k => QZ.quizzes[k].best != null).length, all = keys.length && done === keys.length;
     const ex = document.querySelector(`[data-qze="${mod.num}"]`), e = (QZ.exams || {})[mod.num];
     const exDone = !!(e && e.score != null && !e.inProgress), complete = all && (!e || exDone);
-    const label = complete ? 'Module complete' : all ? 'Exam remaining' : done ? 'In progress' : 'Not started';
+    const label = complete ? 'Module complete' : all ? 'Exam remaining' : done || exDone ? 'In progress' : 'Not started';
     const bars = `<span class="hm-bar" style="flex:${keys.length}"><i style="width:${keys.length ? Math.round(done / keys.length * 100) : 0}%"></i></span>`
       + (e ? `<span class="hm-bar" style="flex:1"><i style="width:${exDone ? 100 : 0}%"></i></span>` : '');
     const sum = document.querySelector(`[data-hm-sum="${mod.num}"]`);
-    if(sum) sum.innerHTML = keys.length ? `<span class="${complete ? 'ok' : ''}">${label}</span><span class="hm-mod-bars">${bars}</span>` : '';
+    if(sum) sum.innerHTML = keys.length ? `<span>${label}</span><span class="hm-mod-bars">${bars}</span>` : '';
     if(ex) ex.innerHTML = e ? qzExamRow_(String(mod.num)) : `Opens after Chapter ${Math.min(mod.range[1], 38)}`;
   });
   if(typeof hmAutoOpen === 'function'){
