@@ -65,6 +65,11 @@ function svPaint(){
     <div ${svOpenLib ? '' : 'hidden'}>${rows}</div></section>`;
   if(typeof qzPaintProgress_ === 'function' && tracked) qzPaintProgress_();
 }
+// The progress card's Skills videos box: scroll down to the library and open it if it's folded (remembered, like its header).
+function svJumpToLib(){
+  if(!svOpenLib) svToggleLib();
+  const box = document.getElementById('svLibrary'); if(box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function svToggleLib(){ svOpenLib = !svOpenLib; try { localStorage.setItem('svLibOpen', svOpenLib ? '1' : '0'); } catch(e){} svPaint(); }
 
 /* ---------- The player (pop-up) ---------- */

@@ -289,3 +289,8 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
 @media (max-width: 760px){
   .hm-mod-sum[data-hm-sum] > span:first-child{ display:none; }
 }
+
+/* The Skills videos box jumps to the library (svJumpToLib). */
+.hm-stat-go{ cursor:pointer; transition:background .15s; }
+.hm-stat-go:hover{ background:#fbe6d4; }
+.hm-stat-go:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
