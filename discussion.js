@@ -123,18 +123,24 @@ function discThreadView(){
   const who = x => `<span class="disc-by ${x.instructor ? 'ins' : ''}">${discEsc(x.by)}${x.instructor ? ' <span class="disc-ins">Instructor</span>' : ''}</span>`;
   const photo = id => id ? `<div class="disc-photo" data-photo="${id}">${DISC.photos[id] ? `<img src="${DISC.photos[id]}" alt="Attached photo">` : '<span class="disc-muted">Loading photo…</span>'}</div>` : '';
   const acts = (x, rid) => x.instructor ? '' : `<span class="disc-acts">${x.mine ? `<button type="button" class="disc-link" data-d="del" data-r="${rid || ''}">Delete</button>` : `<button type="button" class="disc-link" data-d="report" data-r="${rid || ''}">Report</button>`}</span>`;
-  return `<article class="disc-post"><h2>${discEsc(t.title)}</h2>
+  // Tag an instructor / Delete sit top right of the post. "Instructor tagged ✓" stays until Bella or Nick replies (server).
+  const tagged = t.tagged || DISC.tagged === t.id;
+  return `<article class="disc-post"><div class="disc-post-head"><h2>${discEsc(t.title)}</h2>
+      <div class="disc-post-acts">${tagged ? '<button type="button" class="disc-btn ghost small" disabled>Instructor tagged ✓</button>' : '<button type="button" class="disc-btn ghost small" data-d="tag">Tag an instructor</button>'}${acts(t)}</div></div>
       <div class="disc-meta">${who(t)} · ${discTopicName(t.topic)}${t.chapter ? ' · Chapter ' + t.chapter : ''} · ${discAgo(t.at)}</div>
-      <div class="disc-text">${discText(t.body)}</div>${photo(t.photo)}
-      <div class="disc-post-acts">${DISC.tagged === t.id ? '<button type="button" class="disc-btn ghost small" disabled>Instructor tagged ✓</button>' : '<button type="button" class="disc-btn ghost small" data-d="tag">Tag an instructor</button>'}${acts(t)}</div></article>
+      <div class="disc-text">${discText(t.body)}</div>${photo(t.photo)}</article>
     <div class="disc-replies"><h3>${o.replies.length} repl${o.replies.length === 1 ? 'y' : 'ies'}</h3>
       ${o.replies.map(r => `<div class="disc-reply ${r.instructor ? 'ins' : ''}"><div class="disc-meta">${who(r)} · ${discAgo(r.at)}</div>
         ${r.removed ? '<p class="disc-muted">This reply was removed.</p>' : `<div class="disc-text">${discText(r.body)}</div>${photo(r.photo)}${acts(r, r.id)}`}</div>`).join('')}</div>
     <div class="disc-form disc-replyform"><label>Reply<textarea id="discR" rows="3" maxlength="4000"></textarea></label>
-      <label class="disc-file">Add a photo <span class="disc-muted">(optional)</span><input type="file" id="discRPh" accept="image/*"></label>
-      <label class="disc-check"><input type="checkbox" id="discRAnon"> Reply anonymously</label>
       <p class="disc-err" id="discErr" hidden></p>
-      <div class="disc-btns"><button type="button" class="disc-btn" data-d="reply" ${DISC.busy ? 'disabled' : ''}>${DISC.busy ? 'Posting…' : 'Post reply'}</button></div></div>`;
+      <div class="disc-rrow"><label class="disc-btn ghost small disc-addph">Add photo<input type="file" id="discRPh" accept="image/*" onchange="discPhName(this)"></label><span class="disc-phname" id="discRPhName"></span>
+        <label class="disc-check"><input type="checkbox" id="discRAnon"> Reply anonymously</label>
+        <button type="button" class="disc-btn" data-d="reply" ${DISC.busy ? 'disabled' : ''}>${DISC.busy ? 'Posting…' : 'Post reply'}</button></div></div>`;
+}
+// The reply row's Add photo: the chosen file's name beside it.
+function discPhName(inp){
+  const el = document.getElementById('discRPhName'); if(el) el.textContent = inp.files && inp.files[0] ? inp.files[0].name : '';
 }
 async function discOpenThread(id){
   DISC.view = 'thread'; DISC.open = null; discDraw();
@@ -200,7 +206,7 @@ async function discClick(e){
     const ask = d === 'tag' ? 'Tag an instructor on this post? Bella and Nick will get an email and take a look.'
       : 'Report this to Elevate EMS staff? They’ll get an email and review it. The person who posted it won’t know who reported it.';
     if(!confirm(ask)) return;
-    try{ await qzPost_({ type: 'discFlag', kind: d, thread: DISC.open.thread.id, reply: b.dataset.r || null }); b.textContent = d === 'tag' ? 'Instructor tagged ✓' : 'Reported ✓'; b.disabled = true; }
+    try{ await qzPost_({ type: 'discFlag', kind: d, thread: DISC.open.thread.id, reply: b.dataset.r || null }); b.textContent = d === 'tag' ? 'Instructor tagged ✓' : 'Reported ✓'; b.disabled = true; if(d === 'tag' && !b.dataset.r && DISC.open && DISC.open.thread) DISC.open.thread.tagged = true; }
     catch(err){ alert(err.message); }
     return;
   }

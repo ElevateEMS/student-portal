@@ -103,3 +103,21 @@ body.disc-on{ overflow:hidden; }
 .disc-foot .disc-check{ align-self:center; }
 .disc-body{ padding-bottom:20px; }
 .disc-checks{ display:grid; gap:6px; align-self:center; }
+
+/* Dec 20: post actions top right (beside the title); the reply's Add photo · Reply anonymously · Post reply on one row. */
+.disc-post-head{ display:flex; align-items:flex-start; gap:12px 16px; }
+.disc-post-head h2{ flex:1; min-width:0; }
+.disc-post-head .disc-post-acts{ flex:none; margin-top:0; gap:12px; }
+.disc-rrow{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; }
+.disc-rrow .disc-btn[data-d="reply"]{ margin-left:auto; }
+.disc-addph{ position:relative; display:inline-flex; align-items:center; overflow:hidden; cursor:pointer; }
+.disc-addph input{ position:absolute; inset:0; opacity:0; cursor:pointer; font-size:0; }
+.disc-phname{ font-size:12.5px; color:#5a6b76; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.disc-phname:empty{ display:none; }
+.disc-form .disc-rrow .disc-check{ align-self:center; }
+@media(max-width:640px){
+  .disc-post-head{ flex-direction:column-reverse; gap:8px; }
+  .disc-post-head .disc-post-acts{ align-self:flex-end; }
+}
+.disc-form label.disc-addph{ display:inline-flex; gap:0; font-weight:700; }
+.disc-form .disc-rrow label.disc-check{ display:flex !important; }

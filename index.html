@@ -1275,11 +1275,11 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=25">
 <link rel="stylesheet" href="resources.css?v=15">
-<link rel="stylesheet" href="discussion.css?v=7">
+<link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=28"></script>
-<script src="discussion.js?v=8"></script>
+<script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
 <body>
@@ -4657,6 +4657,7 @@ async function siteVerifyCode_(){
   try{
     siteApplySession_(await sitePost_({ type: "verifyLoginCode", email: siteEmail, code: code }));
     siteSaveLogin();
+    siteLoginKind = 'Signed in'; // (the Login Log's Type: entered a code)
     enterAppShell();
   }catch(err){
     console.error("siteVerifyCode_ error:", err);
@@ -4793,16 +4794,17 @@ async function checkSiteAccess(){
    pagehide listener below). Lands in a "Login Log" tab in the master
    Config spreadsheet, right alongside the Cohorts tab.
    --------------------------------------------------------- */
+let siteLoginKind = '', siteCheckInTimer = null;
 async function logLoginEvent(){
   siteLoginStartTime = Date.now();
   siteLoginLogRow = null;
   try{
     const res = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      body: JSON.stringify({ type: "logLogin", cohort: siteCohort, fullName: siteName, email: siteEmail })
+      body: JSON.stringify({ type: "logLogin", cohort: siteCohort, fullName: siteName, email: siteEmail, kind: siteLoginKind || 'Signed in' })
     });
     const data = await res.json();
-    if(data.status === "ok") siteLoginLogRow = data.loginLogRow;
+    if(data.status === "ok"){ siteLoginLogRow = data.loginLogRow; siteStartCheckIns_(); }
   }catch(err){
     console.error("logLoginEvent error:", err);
     // Not shown to the student — this is background telemetry, a failure
@@ -4823,7 +4825,19 @@ function sendSessionEndBeacon(){
   if(navigator.sendBeacon){
     navigator.sendBeacon(APPS_SCRIPT_URL, payload);
   }
-  siteLoginLogRow = null; siteLoginStartTime = null;
+  siteLoginLogRow = null; siteLoginStartTime = null; clearInterval(siteCheckInTimer);
+}
+
+// Check-ins (Dec 2026): the exit beacon above rarely makes it (phones, home-screen app, nobody signs out), so while the
+// portal is open AND on screen it updates this login's Ended At / Duration every 5 minutes. Hidden = no check-ins.
+const SITE_CHECK_IN_MS = 5 * 60e3;
+function siteStartCheckIns_(){
+  clearInterval(siteCheckInTimer);
+  siteCheckInTimer = setInterval(() => {
+    if(document.visibilityState !== 'visible' || !siteLoginLogRow || !siteLoginStartTime) return;
+    fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: "logSessionEnd", cohort: siteCohort, row: siteLoginLogRow,
+      durationMinutes: Math.round((Date.now() - siteLoginStartTime) / 60000) }) }).catch(() => {}); // (a missed one just skips)
+  }, SITE_CHECK_IN_MS);
 }
 
 // Fires when the tab is closed, backgrounded, or navigated away from —
@@ -5004,6 +5018,7 @@ async function siteResumeSession_(){
     siteEmail = saved.email;
     siteApplySession_(await sitePost_({ type: "resumeSession", token: saved.token, email: saved.email }));
     siteSaveLogin(); // (another 30 days from today)
+    siteLoginKind = 'Reopened'; // (the Login Log's Type: came back on a saved sign-in)
     enterAppShell();
   }catch(err){
     console.error("siteResumeSession_ error:", err);
