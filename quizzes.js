@@ -213,8 +213,12 @@ function qzPaintHome_(){
     const ex = document.querySelector(`[data-qze="${mod.num}"]`), e = (QZ.exams || {})[mod.num];
     const exDone = !!(e && e.score != null && !e.inProgress), complete = all && (!e || exDone);
     const label = complete ? 'Module complete' : all ? 'Exam remaining' : done || exDone ? 'In progress' : 'Not started';
-    const bars = `<span class="hm-bar" style="flex:${keys.length}"><i style="width:${keys.length ? Math.round(done / keys.length * 100) : 0}%"></i></span>`
-      + (e ? `<span class="hm-bar" style="flex:1"><i style="width:${exDone ? 100 : 0}%"></i></span>` : '');
+    // One gold → orange gradient across the whole bar (like the progress card): each fill shows its own stretch of it.
+    const total = keys.length + (e ? 1 : 0), qw = keys.length ? done / keys.length : 0;
+    const fill = (w, from, units) => { if(!w) return 'width:0%'; const s = total / (units * w), at = from / total;
+      return `width:${Math.round(w * 100)}%;background-size:${(s * 100).toFixed(2)}% 100%;background-position:${s > 1 ? (s * at / (s - 1) * 100).toFixed(2) : 0}% 0`; };
+    const bars = `<span class="hm-bar" style="flex:${keys.length}"><i style="${fill(qw, 0, keys.length)}"></i></span>`
+      + (e ? `<span class="hm-bar" style="flex:1"><i style="${fill(exDone ? 1 : 0, keys.length, 1)}"></i></span>` : '');
     const sum = document.querySelector(`[data-hm-sum="${mod.num}"]`);
     if(sum) sum.innerHTML = keys.length ? `<span>${label}</span><span class="hm-mod-bars">${bars}</span>` : '';
     if(ex) ex.innerHTML = e ? qzExamRow_(String(mod.num)) : `Opens after Chapter ${Math.min(mod.range[1], 38)}`;
