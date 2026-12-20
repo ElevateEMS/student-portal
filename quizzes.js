@@ -63,11 +63,23 @@ const QZ_ERRORS = {
   photo: 'That photo couldn’t be used. Try a smaller JPG or PNG.',
   notYours: 'You can only delete your own posts.',
   moveAsk: 'This exam is open on another device. Use “Continue here” on Course Content to move it to this device.',
+  preview: 'Preview only \u2014 quizzes can\u2019t be taken here. Nothing in a staff preview is saved.',
   moveUsed: 'This exam has already been moved to another device once. Continue it on the device you’re using now, or contact Elevate EMS staff.',
 };
 const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Admin Login preview of a real class (sitePreview, index.html): everything shows, but nothing can be taken or saved.
+// The Cloud Function says no too (a preview pass only reads); this just answers first.
+const QZ_PREVIEW_READS = ['quizStatus', 'practiceHome', 'discList', 'discThread', 'discPhoto'];
+const qzPreview_ = () => typeof sitePreview !== 'undefined' && !!sitePreview;
+function qzPreviewStop_(){
+  if(!qzPreview_()) return false;
+  qxNotice_('Preview only', QZ_ERRORS.preview);
+  const o = document.getElementById('qxEval'); if(o) o.style.zIndex = '10001'; // (above NREMT Practice's screen)
+  return true;
+}
 async function qzPost_(body, again){
+  if(qzPreview_() && !QZ_PREVIEW_READS.includes(body.type)){ const e = new Error(QZ_ERRORS.preview); e.code = 'preview'; throw e; }
   if(!siteQzPass){
     if(body.type === 'quizStatus') return { off: true, quizzes: {}, exams: {} }; // (a class without quizzes, or staff preview)
     throw new Error(QZ_ERRORS.off);
@@ -394,6 +406,7 @@ function qzPaintRide_(){
 function qzStartQuiz(key){
   const q = QZ && QZ.quizzes[key];
   if(!q || typeof ExamPlayer === 'undefined') return;
+  if(qzPreviewStop_()) return;
   let attempt = null;
   qzLock_(true);
   ExamPlayer.open({
@@ -538,6 +551,7 @@ function qxStop_(){
 function qzStartExam(m){
   const e = QZ && QZ.exams[m];
   if(!e || typeof ExamPlayer === 'undefined') return;
+  if(qzPreviewStop_()) return;
   if(qxIsPhone_()){ qxNotice_('Use a laptop or iPad', 'Module exams can’t be taken on a phone. Please open the Student Portal on a laptop, desktop or iPad to take this exam.'); return; }
   if(!e.evalDone && !e.inProgress){ qxEvalOpen_(m); return; }
   if(e.inProgress && e.elsewhere){
@@ -645,7 +659,7 @@ async function qzOpenPractice(){
   if(card) card.disabled = true;
   try{
     const data = await qzPost_({ type: 'practiceHome' });
-    Practice.open({ cats: data.cats, modules: data.modules, attempts: data.attempts,
+    Practice.open({ cats: data.cats, modules: data.modules, attempts: data.attempts, preview: qzPreview_(),
       onStudy: qzStudy_, onSim: qzSim_, onReview: qzPracReview_, onClose: () => {} });
   }catch(err){ alert('Couldn’t open NREMT Practice: ' + err.message); }
   if(card) card.disabled = !(QZ && QZ.practice === true);
@@ -655,6 +669,7 @@ async function qzPracBack_(){
   catch(err){ console.error('practiceHome error:', err); }
 }
 async function qzStudy_(settings){
+  if(qzPreviewStop_()) return;
   let r;
   try{ r = await qzPost_({ type: 'practiceStudy', settings }); }catch(err){ alert(err.message); return; }
   if(!r.questions || !r.questions.length){ alert('Nothing to study there.'); return; }
@@ -666,6 +681,7 @@ async function qzStudy_(settings){
   });
 }
 async function qzSim_(){
+  if(qzPreviewStop_()) return;
   let r;
   try{ r = await qzPost_({ type: 'practiceSim' }); }catch(err){ alert(err.message); return; }
   ExamPlayer.open({

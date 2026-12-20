@@ -828,6 +828,7 @@
     line-height:1.45;
   }
   .access-banner b{display:block;margin-bottom:2px;}
+  .preview-bar{background:#fff4e5;border-bottom:1px solid #f2c98f;color:#6b3f00;text-align:center;font-size:13px;line-height:1.4;padding:8px 16px;}
   .login-card .login-sub{
     color:#5a6b76;
     font-size:13px;
@@ -1278,7 +1279,7 @@
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=28"></script>
+<script src="quizzes.js?v=29"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
@@ -1315,7 +1316,7 @@
 <div class="ai-modal-overlay" id="admin-login-modal" style="display:none;">
   <div class="ai-modal">
     <h3>Admin Login</h3>
-    <div style="margin-bottom:14px;">Enter the staff password. Pick "Test cohort" to safely try submitting things as a fake student, or pick a real season to preview that cohort's actual content exactly as a real student would see it — no roster entry required, and nothing gets written to that cohort's data.</div>
+    <div style="margin-bottom:14px;">Enter the staff password. Pick "Test cohort" to safely try submitting things as a fake student, or pick a real class to see the portal the way most of its students see it right now. Previews are view only: nothing is saved.</div>
     <form id="admin-login-form" onsubmit="submitAdminLogin(); return false;">
       <label for="admin-login-cohort" style="display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:4px;">Log in as</label>
       <select id="admin-login-cohort" style="width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-size:16px; margin-bottom:10px;">
@@ -1394,6 +1395,7 @@
     <button type="button" class="nav-menu-toggle" id="navLogoutBtn" onclick="siteLogout()" style="display:none;">Log Out</button>
     <div class="site-welcome" id="siteWelcome"></div>
   </header>
+  <div class="preview-bar" id="previewBar" style="display:none;"></div>
 
   <!-- Shared info modal, opened by showInfoModal(key)/ASSIGNMENT_INFO — lives
        here (a sibling of the .app-tab sections) rather than inside any one
@@ -4563,6 +4565,7 @@ let siteLoginGeneration = 0;
 // re-checks their roster status, so a Paused/Blocked student is stopped on their next click, not 30 days later.
 const SITE_SESSION_DAYS = 30;
 let siteLoginToken = "", siteCohortName = "", siteAccess = "full", siteQzPass = ""; // (siteQzPass: the quiz pass, see quizzes.js)
+let sitePreview = false; // Admin Login on a real class: the view most of its students get, look only (nothing is saved)
 function siteSaveLogin(){
   try{ localStorage.setItem(SITE_LOGIN_KEY, JSON.stringify({ token: siteLoginToken, email: siteEmail, until: Date.now() + SITE_SESSION_DAYS * 864e5 })); }
   catch(err){ console.error("siteSaveLogin error:", err); }
@@ -4600,7 +4603,7 @@ function siteApplySession_(d){
   siteLoginToken = d.token || ""; siteEmail = d.email || siteEmail; siteName = d.fullName || "";
   siteCohort = d.cohort || ""; siteCohortName = d.cohortName || d.cohort || ""; siteAccess = d.access || "full";
   siteQzPass = d.qzPass || "";
-  siteAdminPassword = "";
+  siteAdminPassword = ""; sitePreview = false;
   siteQzSchedule_(d.qzPassExp);
 }
 // The quiz pass lasts an hour (see quizzes.js): a fresh one 5 minutes before it runs out, behind the scenes, so a
@@ -4720,6 +4723,10 @@ async function submitAdminLogin(){
     if(data.status === "error") throw new Error(data.message);
 
     siteCohort = data.cohort; siteName = data.fullName; siteEmail = data.email; siteAdminPassword = password;
+    // A real class: the script says which view most of its students get (Full / Limited / Former) and gives a
+    // look-only quiz pass, so the quiz and NREMT Practice tiles show when that class would have them.
+    sitePreview = !!data.preview;
+    if(sitePreview){ siteAccess = data.access || 'full'; siteCohortName = data.cohortName || data.cohort; siteQzPass = data.qzPass || ''; }
     // Deliberately not saved via siteSaveLogin — every admin login should
     // start fresh, not reuse a previous test identity.
     document.getElementById('admin-login-modal').style.display = 'none';
@@ -4750,6 +4757,7 @@ function forceReturnToLogin(){
   siteClearLogin();
   siteCohort = ""; siteName = ""; siteEmail = ""; siteAdminPassword = "";
   siteLoginToken = ""; siteCohortName = ""; siteAccess = "full"; siteQzPass = ""; clearTimeout(siteQzTimer);
+  sitePreview = false; sitePreviewBar_();
   document.getElementById('site-login-email').value = '';
   document.getElementById('site-login-code').value = '';
   siteShowStage_('email');
@@ -4774,6 +4782,15 @@ function forceReturnToLogin(){
 // — it just means the nav might briefly show tabs that then reject any
 // real action taken in them. adminPassword, if supplied and correct on
 // the backend, always returns 'full' — see checkStudentAccess_ in Code.gs.
+// The line under the header during an Admin Login preview of a real class.
+function sitePreviewBar_(){
+  const bar = document.getElementById('previewBar');
+  if(!bar) return;
+  bar.style.display = sitePreview ? '' : 'none';
+  if(!sitePreview) return;
+  const as = { full: 'a current student', limited: 'a Limited student (Assignments only)', resources: 'a Former student (course content only)' }[siteAccess] || 'a student';
+  bar.innerHTML = 'Previewing <b>' + escapeHtml_(siteCohortName || siteCohort) + '</b> as ' + as + ' \u00b7 view only, nothing is saved';
+}
 async function checkSiteAccess(){
   try{
     const res = await fetch(APPS_SCRIPT_URL + "?action=checkAccess&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
@@ -4986,8 +5003,10 @@ async function enterAppShell(){
   const btn = document.getElementById('site-login-btn');
   if(btn){ btn.disabled = true; }
 
-  // Signed in with a code: the script already said what they get. (Staff preview login: ask it.)
-  const access = siteLoginToken ? siteAccess : await checkSiteAccess();
+  // Signed in with a code (or an Admin Login preview of a real class): the script already said what they get.
+  // (Test cohort login: ask it.)
+  const access = (siteLoginToken || sitePreview) ? siteAccess : await checkSiteAccess();
+  sitePreviewBar_();
 
   if(btn){ btn.disabled = false; }
   status.className = 'login-status'; status.textContent = '';
@@ -5096,8 +5115,8 @@ document.addEventListener('DOMContentLoaded', siteResumeSession_);
    ========================================================= */
 function showAppTab(tab){
   // Limited: Assignments only; Former: Course Content only — whatever was clicked (the logo, a "Go to…" button).
-  if(siteLoginToken && siteAccess === 'limited' && tab !== 'assignments') tab = 'assignments';
-  if(siteLoginToken && siteAccess === 'resources' && tab !== 'resources') tab = 'resources';
+  if((siteLoginToken || sitePreview) && siteAccess === 'limited' && tab !== 'assignments') tab = 'assignments';
+  if((siteLoginToken || sitePreview) && siteAccess === 'resources' && tab !== 'resources') tab = 'resources';
   document.querySelectorAll('.app-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
 
