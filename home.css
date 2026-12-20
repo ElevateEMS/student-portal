@@ -266,3 +266,15 @@
 }
 html{ touch-action:manipulation; } /* (no double-tap zoom) */
 #hmProgress .hm-bar i{ background:#d9a92b; } /* (the progress card's bars are gold; module + Skills bars stay orange) */
+
+/* Phones / slim (Dec 19): "Flashcards App" when the descriptions are hidden. Skills video rows keep the button beside
+   the title (long titles wrap); the green "Watched" word goes (the green check tile + Rewatch already say it). */
+.hm-tile-t .hm-tile-app{ display:none; }
+@media (max-width: 860px){ .hm-tile-t .hm-tile-app{ display:inline; margin:0; font:inherit; color:inherit; } }
+@media (max-width: 640px){
+  .sv-row{ flex-wrap:nowrap; gap:12px; }
+  .sv-row-main{ flex:1 1 auto; gap:12px; }
+  .sv-row-r{ min-width:0; }
+  .sv-row-r .sv-watched{ display:none; }
+  .sv-row-r .hm-btn{ height:34px; padding:0 12px; font-size:12.5px; }
+}
