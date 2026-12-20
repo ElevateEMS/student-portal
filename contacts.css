@@ -1,0 +1,123 @@
+/* Patient Contacts menu (Dec 2026 revamp): Documentation, Clinical Requests and My Contacts in the same look as the
+   Assignments page (its rows, .as-row / .as-rows / .as-gh, come from assignments.css). index.html: ccOpen / ccClose
+   (the two form pop-ups), pcRenderProgress, pcRenderContactsList. */
+#tab-ridealong, .cc-pop{ --hm-peach:#fdf1e7; --hm-peach-line:#f4d3b6; --hm-peach-bar:#f6dcc2; --hm-muted:#5a6b76; }
+
+/* The sub-menu: soft rectangles instead of pills. */
+.ra-subnav button{ border-radius:9px; }
+
+/* Headings + rows (the first heading on a page sits at the top). */
+#tab-ridealong .page > .as-gh:first-child, #pc-dashboard-full > .as-gh:first-child{ margin-top:0; }
+#tab-ridealong .as-gh{ margin-top:22px; }
+#tab-ridealong .as-rows + .as-gh, #tab-ridealong .cc-checks + .as-gh{ margin-top:24px; }
+.as-row.cc-static{ cursor:default; }
+.as-row.cc-static:hover{ background:none; }
+.as-row.done .as-mark{ background:#e6f4ea; color:#1e7e34; }
+.as-row.done .as-mark svg{ stroke-width:2.6; }
+.as-row .as-sub{ display:block; }
+.cc-lede{ margin:-2px 2px 10px; font-size:13px; color:var(--hm-muted); line-height:1.5; }
+.cc-acts{ flex:none; display:flex; gap:6px; }
+.cc-btn{ display:inline-flex; align-items:center; justify-content:center; height:32px; padding:0 12px; border-radius:8px; border:1px solid var(--navy);
+  background:var(--navy); color:var(--white); font:700 12.5px 'Manrope', sans-serif; cursor:pointer; text-decoration:none; white-space:nowrap; }
+.cc-btn:hover{ background:#0b3d5a; }
+.cc-btn.ghost{ background:var(--white); color:var(--navy); border-color:var(--line); }
+.cc-btn.ghost:hover{ border-color:var(--navy); background:var(--white); }
+.cc-empty{ margin:0; padding:16px; font-size:13px; color:var(--hm-muted); }
+
+/* Clinical Reminders: drawn checks instead of bullets. */
+.cc-checks{ list-style:none; margin:0; padding:6px 16px; background:var(--white); border:1px solid var(--line); border-radius:12px; }
+.cc-checks li{ display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px; line-height:1.5; color:var(--navy); }
+.cc-checks li:first-child{ border-top:0; }
+.cc-checks svg{ flex:none; width:18px; height:18px; margin-top:1px; fill:none; stroke:#1e7e34; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Clinical Requests: the two policies in one card. */
+.cc-policy{ background:var(--hm-peach); border:1px solid var(--hm-peach-line); border-radius:12px; padding:4px 16px; }
+.cc-pol{ display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--hm-peach-line); }
+.cc-pol:first-child{ border-top:0; }
+.cc-pol svg{ flex:none; width:20px; height:20px; margin-top:1px; fill:none; stroke:#c2611a; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cc-pol.warn svg{ stroke:#b42318; }
+.cc-pol p{ margin:0; font-size:13px; line-height:1.55; color:var(--navy); }
+
+/* Tiles (Requests; the two forms on My Contacts). */
+.cc-tiles{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 4px; }
+.cc-tile{ display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:15px 16px; text-align:left; background:var(--white);
+  border:1px solid var(--line); border-radius:12px; font:inherit; color:var(--navy); cursor:pointer; transition:border-color .15s, background .15s; }
+.cc-tile:hover{ border-color:var(--orange); background:#fffaf5; }
+.cc-tile:focus-visible{ outline:2px solid var(--orange); outline-offset:2px; }
+.cc-ic{ flex:none; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:10px; background:var(--hm-peach); color:#c2611a; }
+.cc-ic svg{ width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cc-ic.ok{ background:#e6f4ea; color:#1e7e34; }
+.cc-ic.ok svg{ stroke-width:2.6; }
+.cc-tt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.cc-tt b{ font-size:14.5px; font-weight:800; line-height:1.3; }
+.cc-tt span{ font-size:12.5px; color:var(--hm-muted); line-height:1.4; }
+.cc-ex{ height:28px; padding:0 10px; font-size:12px; }
+
+/* My Contacts: the progress card. */
+.cc-tip{ display:none; margin:0 0 12px; font-size:12.5px; color:var(--hm-muted); }
+.cc-prog{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:1px; background:var(--hm-peach-line); border:1px solid var(--hm-peach-line);
+  border-radius:14px; overflow:hidden; margin:0 0 14px; }
+.cc-pcell{ background:var(--hm-peach); padding:13px 18px; display:flex; flex-direction:column; gap:6px; justify-content:center; min-width:0; }
+.cc-line{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.cc-l{ font-size:12.5px; font-weight:700; color:var(--hm-muted); }
+.cc-v{ font-size:13px; color:var(--hm-muted); white-space:nowrap; }
+.cc-v b{ font-size:18px; font-weight:800; color:var(--navy); }
+.cc-bar{ position:relative; overflow:visible; }
+.cc-bar i{ background:linear-gradient(90deg, var(--gold), var(--orange)) left center / calc(10000% / var(--p, 100)) 100% no-repeat; }
+.cc-tick{ position:absolute; left:50%; top:-3px; bottom:-3px; width:2px; margin-left:-1px; border-radius:1px; background:var(--navy); opacity:.55; }
+.cc-min{ font-size:11.5px; color:var(--hm-muted); }
+.cc-trcell b{ font-size:16px; font-weight:800; color:#9a8a5e; }
+.cc-trcell b.ok{ color:#1e7e34; }
+.cc-next{ grid-column:1 / -1; background:var(--hm-peach); padding:9px 18px; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px;
+  font-size:13px; font-weight:700; color:var(--navy); }
+.cc-sync{ font-size:11.5px; font-weight:600; color:var(--hm-muted); }
+.cc-sync:empty{ display:none; }
+#pc-dashboard-full > .as-gh{ margin-top:24px; }
+#pc-done-btn{ margin-top:18px; }
+.cc-why{ margin:8px 0 0; text-align:center; font-size:12.5px; color:var(--hm-muted); }
+.cc-why:empty{ display:none; }
+
+/* Submitted summary. */
+#pc-submitted-summary{ background:var(--white); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.cc-done{ display:flex; gap:14px; align-items:flex-start; }
+.cc-done > div{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.cc-done b{ font-size:16px; font-weight:800; color:var(--navy); }
+.cc-done span{ font-size:13px; color:var(--hm-muted); line-height:1.5; }
+.cc-review:empty{ display:none; }
+.cc-review.approved{ color:#1e7e34 !important; font-weight:700; }
+.cc-review.revisions, .cc-review.rejected{ color:#b42318 !important; font-weight:700; }
+.cc-reopen{ margin:14px 0 0 54px; }
+
+/* The two form pop-ups (the cards moved in): full screen on phones, like the assignment pop-up. */
+.cc-pop{ z-index:190; } /* (under the Example and Before You Submit pop-ups, 200) */
+.cc-pop .ai-modal.cc-box{ position:relative; max-width:780px; max-height:92vh; padding:0; display:flex; flex-direction:column; overflow:hidden; }
+.cc-body{ overflow-y:auto; padding:22px 24px 24px; }
+.cc-x{ position:absolute; top:14px; right:14px; z-index:2; width:36px; height:36px; border:1px solid var(--line); border-radius:10px; background:var(--white);
+  color:var(--navy); font-size:22px; line-height:1; cursor:pointer; }
+.cc-body > .card{ border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; background:none !important; }
+.cc-body .cc-head{ padding-right:48px; margin-bottom:14px; }
+
+@media (max-width: 700px){
+  .cc-tip{ display:block; }
+  .cc-pop{ padding:0 !important; }
+  .cc-pop .ai-modal.cc-box{ max-width:none; max-height:none; height:100%; border-radius:0; }
+  .cc-body{ padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .cc-x{ top:calc(10px + env(safe-area-inset-top, 0px)); right:10px; }
+}
+@media (max-width: 600px){
+  .cc-tiles{ grid-template-columns:minmax(0, 1fr); gap:10px; }
+  .cc-tile{ padding:13px 14px; }
+}
+@media (max-width: 560px){
+  .cc-prog{ grid-template-columns:minmax(0, 1fr); }
+  .cc-pcell{ padding:11px 13px; }
+  .cc-trcell{ flex-direction:row; align-items:baseline; justify-content:space-between; }
+  .cc-next{ padding:9px 13px; }
+  .cc-acts .cc-btn{ height:30px; padding:0 10px; font-size:12px; }
+  .cc-reopen{ margin-left:0; }
+  #tab-ridealong .as-row .as-sub{ font-size:12px; }
+}
+@media (max-width: 400px){
+  .as-row.cc-static{ flex-wrap:wrap; }
+  .as-row.cc-static .cc-acts{ width:100%; padding-left:40px; }
+}

@@ -1277,6 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=8">
+<link rel="stylesheet" href="contacts.css?v=1">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -1972,14 +1973,14 @@
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="pcDue"></div>
-    <div class="ai-desc">Submit your Clinical Training Record and Patient Contact Forms on the Submissions page.</div>
+    <div class="ai-desc">Submit your Clinical Training Record and Patient Contact Forms on the My Contacts page.</div>
     <div class="ai-pw-review" id="pwReviewBox" style="display:none;"></div>
     <!-- No data-link-btn here on purpose — unlike the other data-type="link"
          cards, this stays an ongoing worklist (students keep adding contacts
          even after "Submit / I'm Done"), so the button must always go back
          to Submissions rather than being swapped for a "View Signed PDF"
          link by markAssignmentDone()/resetAssignmentCardToPending(). -->
-    <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('contacts');">Go to Submissions →</button>
+    <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('contacts');">Go to My Contacts →</button>
     <div class="ai-status-msg" data-status-msg></div>
   </div>
 
@@ -2133,7 +2134,7 @@
 <div class="ra-subnav" id="navTabs">
   <button data-page="paperwork" class="active" onclick="showPage('paperwork')"><span class="full-label">Documentation</span><span class="short-label">Docs</span></button>
   <button data-page="request" onclick="showPage('request')"><span class="full-label">Clinical Requests</span><span class="short-label">Clinicals</span></button>
-  <button data-page="contacts" onclick="showPage('contacts')"><span class="full-label">Submissions</span><span class="short-label">Submissions</span></button>
+  <button data-page="contacts" onclick="showPage('contacts')"><span class="full-label">My Contacts</span><span class="short-label">My Contacts</span></button>
 </div>
 
 <div class="ra-main" id="ra-main">
@@ -2143,55 +2144,29 @@
   <!-- ============================================================ -->
   <div class="page active" id="page-paperwork">
 
-    <div class="card" id="agreementLinkCard">
-      <div class="section-title">Clinical Agreement</div>
-      <p class="lede" style="margin-bottom:16px;">Confirms your clinical plan, uniform/shipping info, and your acknowledgement of Elevate EMS clinical policies and requirements. Due on the first day of class, along with your remaining First-Class Paperwork signatures.</p>
-      <button type="button" class="ai-btn" onclick="showRideAlongAgreementPage()">Complete Clinical Agreement</button>
+    <!-- Dec 2026 revamp (contacts.css): rows like the Assignments page. showAgreementSignedSummary swaps the two below. -->
+    <h3 class="as-gh">Clinical Agreement</h3>
+    <div class="as-rows">
+      <button type="button" class="as-row" id="agreementLinkCard" onclick="showRideAlongAgreementPage()"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="as-main"><span class="as-t">Clinical Agreement &amp; Shirt Size</span><span class="as-sub">Your clinical plan, uniform and shipping info, and clinical policies. Due the first day of class.</span></span><span class="as-st">Complete</span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div id="agreementSignedSummary" style="display:none;"><div class="as-row cc-static done"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span><span class="as-main"><span class="as-t">Clinical Agreement &amp; Shirt Size</span><span class="as-sub">Signed</span></span><span class="cc-acts"><a class="cc-btn ghost" id="agreementSignedPdfLink" href="#" target="_blank" rel="noopener">View PDF</a></span></div></div>
     </div>
 
-    <div class="notice notice-navy" id="agreementSignedSummary" style="display:none;">
-      <b>&#10003; Clinical Agreement Signed</b>
-      <div style="margin-top:6px;"><a href="#" id="agreementSignedPdfLink" target="_blank" style="color:var(--orange); font-weight:700;">View Signed PDF &#8599;</a></div>
+    <h3 class="as-gh">Clinical Paperwork</h3>
+    <p class="cc-lede">Print these and bring them to every clinical shift to collect preceptor signatures, whichever agency you ride with.</p>
+    <div class="as-rows">
+      <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Patient Contact Instructions</span><span class="as-sub">Read this before filling out your paperwork</span></span><span class="cc-acts"><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf')">Download</button></span></div>
+      <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Clinical Training Record</span><span class="as-sub">VDH Form TR-05: every contact and rotation, with preceptor signatures</span></span><span class="cc-acts"><button type="button" class="cc-btn ghost" onclick="showExample_('tr')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button></span></div>
+      <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Patient Contact Form</span><span class="as-sub">One per patient contact: a full PCR-style write-up</span></span><span class="cc-acts"><button type="button" class="cc-btn ghost" onclick="showExample_('pc')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button></span></div>
     </div>
 
-    <div class="card">
-      <div class="section-title">Clinical Paperwork</div>
-      <p class="lede" style="margin-bottom:16px;">Download and bring physical copies with you to your clinical shifts in order to collect preceptor signatures — every student needs these regardless of which agency you're riding with.</p>
-      <div class="download-list">
-        <div class="download-item">
-          <div>
-            <div class="dl-name">Patient Contact Instructions</div>
-            <div class="dl-sub">Read this before filling out your documents</div>
-          </div>
-          <button type="button" onclick="triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf')">Download</button>
-        </div>
-        <div class="download-item">
-          <div>
-            <div class="dl-name">Clinical Training Record</div>
-            <div class="dl-sub">VDH Form TR-05 — log of every contact/rotation, preceptor signatures</div>
-          </div>
-          <button type="button" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button>
-        </div>
-        <div class="download-item">
-          <div>
-            <div class="dl-name">Patient Contact Form</div>
-            <div class="dl-sub">One per patient contact — full PCR-style write-up</div>
-          </div>
-          <button type="button" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="notice notice-navy">
-      <b>Clinical Reminders</b>
-      <ul style="margin:8px 0 0 18px; padding:0;">
-        <li>Be sure to wear your class shirt to your clinical shifts — you're required to be identifiable as a student, and you're representing our program in these clinical settings</li>
-        <li>Be proactive — appropriately ask to assist with skills when opportunities arise</li>
-        <li>Maintain professionalism at all times. You represent Elevate EMS</li>
-        <li>Obtain all required preceptor signatures before leaving your shift (only needed on the Clinical Training Record)</li>
-        <li>Upload all completed clinical paperwork on the Submissions page and bring physical copies with you to Academy Week to turn in</li>
-      </ul>
-    </div>
+    <h3 class="as-gh">Clinical Reminders</h3>
+    <ul class="cc-checks">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Wear your class shirt to every clinical shift. You must be identifiable as a student, and you represent our program at these sites.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Be proactive: ask to assist with skills when the chance comes up.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Stay professional at all times. You represent Elevate EMS.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Get every required preceptor signature before you leave your shift (only needed on the Clinical Training Record).</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Upload all completed clinical paperwork on the My Contacts page, and bring the physical copies to Academy Week to turn in.</span></li>
+    </ul>
   </div>
 
   <!-- ============================================================ -->
@@ -2199,26 +2174,16 @@
   <!-- ============================================================ -->
   <div class="page" id="page-request">
 
-    <div class="notice notice-orange">
-      <b>Clinical Request Notice</b>
-      We require at least one month's notice when scheduling clinical shifts. Requests submitted with less notice may not be guaranteed a spot.
+    <!-- Dec 2026 revamp (contacts.css): the two policies in one card, the two requests as tiles. -->
+    <div class="cc-policy">
+      <div class="cc-pol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><b>One month's notice.</b> We require at least one month's notice when scheduling clinical shifts. Requests submitted with less notice may not be guaranteed a spot.</p></div>
+      <div class="cc-pol warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/></svg><p><b>Attendance and cancellations.</b> No call/no-shows are not acceptable. If you need to cancel, significant advance notice is required so that date can be given to another student. Late cancellations may result in the loss of clinical access, meaning you would need to arrange your own clinical shifts going forward. We rely on a strong relationship with our clinical sites and need to send them reliable students who show up, on time and prepared.</p></div>
     </div>
 
-    <div class="notice notice-red">
-      <b>Attendance &amp; Cancellation Policy</b>
-      No call/no-shows are not acceptable. If you need to cancel, significant advance notice is required so that date can be given to another student. Late cancellations may result in the loss of clinical access, meaning you would need to arrange your own clinical shifts going forward. We rely on a strong relationship with our clinical sites and need to send them reliable students who show up, on time and prepared.
-    </div>
-
-    <div class="card">
-      <div class="section-title">Local (Virginia) Clinical Request</div>
-      <p class="lede" style="margin-bottom:16px;">Completing your clinical shifts through our Lifecare clinical site partner in Virginia.</p>
-      <button type="button" class="ai-btn" onclick="showRideAlongLocalPage()">Start Local (Lifecare) Request</button>
-    </div>
-
-    <div class="card">
-      <div class="section-title">Out-of-State Clinical Request</div>
-      <p class="lede" style="margin-bottom:16px;">Need help arranging a clinical shift outside Virginia? Tell us your city/state and availability and we'll help connect you with a clinical site.</p>
-      <button type="button" class="ai-btn" onclick="showRideAlongOutOfStatePage()">Start Out-of-State Request</button>
+    <h3 class="as-gh">Request clinical shifts</h3>
+    <div class="cc-tiles">
+      <button type="button" class="cc-tile" onclick="showRideAlongLocalPage()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-tt"><b>Local (Virginia)</b><span>Through our Lifecare clinical site partner</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="cc-tile" onclick="showRideAlongOutOfStatePage()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="cc-tt"><b>Out-of-State</b><span>Tell us your city, state and availability and we'll help connect you with a site</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
 
   </div>
@@ -2238,40 +2203,33 @@
 
     <div id="pc-dashboard" style="display:none;">
 
-      <div class="card" id="pc-submitted-summary" style="display:none;">
-        <div class="section-title">Patient Contacts &amp; Clinical Training Record</div>
-        <div class="notice notice-navy" style="margin-top:6px;">
-          <b>&#10003; Submitted — your contacts are being reviewed by staff.</b>
-          <div id="pc-summary-counts" style="margin-top:6px;"></div>
-        </div>
-        <p style="font-size:13px; color:var(--gray-text); margin:14px 0 0;">Want to add or edit a contact and resubmit?</p>
-        <button type="button" class="ai-btn" style="margin-top:8px;" onclick="pcReopenDocumentation()">Click here to reopen your documentation</button>
+      <!-- Submitted (and not reopened): this summary instead of the page (pcUpdateDashboardView). -->
+      <div id="pc-submitted-summary" style="display:none;">
+        <div class="cc-done"><span class="cc-ic ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span><div><b>Submitted</b><span id="pc-summary-counts"></span><span class="cc-review" id="ccReview"></span></div></div>
+        <button type="button" class="cc-btn ghost cc-reopen" onclick="pcReopenDocumentation()">Reopen to add or edit</button>
       </div>
 
       <div id="pc-dashboard-full">
 
-      <div class="notice notice-orange">
-        <b>Best on a Laptop/Tablet</b>
-        Filling out digital forms isn't phone-friendly — please use an iPad/tablet with a stylus or fill out a physical copy instead and upload. Uploading copies works fine on any device.
-      </div>
+      <p class="cc-tip">Filling out the forms works best on a tablet with a stylus. Uploading a photo or PDF works on any device.</p>
 
-      <div class="card">
-        <div class="section-title" style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-          <span>Your Progress</span>
-          <span style="font-size:12px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--gray-text); text-align:right;">
-            Logged in as <b id="pc-display-name" style="color:var(--navy);"></b> — <span id="pc-display-cohort"></span>
-          </span>
-        </div>
-        <p class="lede" style="margin-top:6px;">This page is for real patient contacts only — simulated contacts are completed in person at Academy Week. Your progress is saved as you go.</p>
-        <div class="pc-progress-outer"><div class="pc-progress-inner" id="pc-progress-bar"></div></div>
-        <div class="pc-progress-text" id="pc-progress-text"></div>
-        <div style="font-size:11.5px; color:var(--gray-text); margin-top:6px;" id="pc-sync-status"></div>
+      <!-- Progress (pcRenderProgress): contacts out of 10 (a tick at the 5 minimum), the Training Record, what's left. -->
+      <section class="cc-prog" aria-label="Your progress">
+        <div class="cc-pcell"><div class="cc-line"><span class="cc-l">Patient contacts</span><span class="cc-v"><b id="ccN">0</b> of 10</span></div>
+          <div class="hm-bar cc-bar"><i id="pc-progress-bar"></i><span class="cc-tick" title="5 minimum"></span></div><div class="cc-min">5 minimum required</div></div>
+        <div class="cc-pcell cc-trcell"><span class="cc-l">Clinical Training Record</span><b id="ccTr">Not started yet</b></div>
+        <div class="cc-next"><span id="pc-progress-text"></span><span class="cc-sync" id="pc-sync-status"></span></div>
+      </section>
+
+      <!-- The two forms open in pop-ups (ccOpen; the cards below are moved into them when the page loads). -->
+      <div class="cc-tiles">
+        <div class="cc-tile" role="button" tabindex="0" onclick="ccOpen('tr')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ccOpen('tr');}"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="cc-tt"><b>Clinical Training Record</b><span id="ccTrSub">Fill out or upload</span></span><button type="button" class="cc-btn ghost cc-ex" onclick="event.stopPropagation(); showExample_('tr')">Example</button><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="cc-tile" role="button" tabindex="0" onclick="ccOpen('pc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ccOpen('pc');}"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="cc-tt"><b>Add a Patient Contact</b><span id="ccPcSub">Contact #1</span></span><button type="button" class="cc-btn ghost cc-ex" onclick="event.stopPropagation(); showExample_('pc')">Example</button><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
       </div>
 
       <div class="card" id="tr-card">
-        <div class="section-title" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="trToggleCollapse()">
-          <span class="ex-title">Clinical Training Record <button type="button" class="ex-btn" onclick="event.stopPropagation(); showExample_('tr')">Example</button></span>
-          <span id="tr-collapse-icon" style="font-size:12px; letter-spacing:0; text-transform:none; font-weight:600;">▾ Collapse</span>
+        <div class="section-title cc-head">
+          <span class="ex-title">Clinical Training Record <button type="button" class="ex-btn" onclick="showExample_('tr')">Example</button></span>
         </div>
         <!-- Deliberately OUTSIDE #tr-body, so these stay visible even while
              collapsed — tapping either one both re-expands the card (see
@@ -2331,9 +2289,8 @@
       </div>
 
       <div class="card" id="pc-add-card">
-        <div class="section-title" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="pcAddToggleCollapse()">
-          <span class="ex-title"><span id="pc-add-card-title">Add a Patient Contact</span> <button type="button" class="ex-btn" onclick="event.stopPropagation(); showExample_('pc')">Example</button></span>
-          <span id="pc-add-collapse-icon" style="font-size:12px; letter-spacing:0; text-transform:none; font-weight:600;">▾ Collapse</span>
+        <div class="section-title cc-head">
+          <span class="ex-title"><span id="pc-add-card-title">Add a Patient Contact</span> <button type="button" class="ex-btn" onclick="showExample_('pc')">Example</button></span>
         </div>
         <div id="pc-add-body">
         <form id="pc-add-form">
@@ -2371,12 +2328,11 @@
         </div>
       </div>
 
-      <div class="card" style="background:var(--cream);">
-        <div class="section-title">My Contacts</div>
-        <div id="pc-contacts-list"><p class="pc-empty-note">No contacts saved yet.</p></div>
-      </div>
+      <h3 class="as-gh">My Contacts</h3>
+      <div class="as-rows" id="pc-contacts-list"><p class="cc-empty">No contacts saved yet. Add your first one above.</p></div>
 
       <button class="submit-btn" id="pc-done-btn" onclick="pcTrySubmitDone()">Submit / I'm Done</button>
+      <p class="cc-why" id="ccWhy"></p>
       <div class="status-msg" id="pc-done-status"></div>
 
       </div>
@@ -3797,15 +3753,50 @@ let trRecord = null; // {fileBase64, fileMimeType, method, inkBase64} or null �
 let trCollapsed = false;
 let pcAddCollapsed = false;
 
-function trToggleCollapse(){
-  trCollapsed = !trCollapsed;
-  document.getElementById('tr-body').style.display = trCollapsed ? 'none' : 'block';
-  document.getElementById('tr-collapse-icon').textContent = trCollapsed ? '▸ Expand' : '▾ Collapse';
+// (Dec 2026: the two forms live in pop-ups now, always open, so these no longer fold anything.)
+function trToggleCollapse(){}
+function pcAddToggleCollapse(){}
+
+/* MY CONTACTS POP-UPS (Dec 2026 revamp, contacts.css): the Clinical Training Record and Add a Patient Contact cards are
+   moved into their own pop-ups when the page loads (ccInit_), opened from the two tiles (ccOpen) and Edit on a contact.
+   Same forms, same saving. Only the ✕ closes them (no tap-outside or Esc, so a stray tap can't lose a drawing). */
+function ccInit_(){
+  [['ccTrPop', 'tr-card'], ['ccPcPop', 'pc-add-card']].forEach(([id, cardId]) => {
+    const card = document.getElementById(cardId);
+    if(!card || document.getElementById(id)) return;
+    const pop = document.createElement('div');
+    pop.id = id; pop.className = 'ai-modal-overlay cc-pop'; pop.style.display = 'none';
+    pop.innerHTML = '<div class="ai-modal cc-box" role="dialog" aria-modal="true"><button type="button" class="as-x cc-x" onclick="ccClose()" aria-label="Close">&times;</button><div class="cc-body"></div></div>';
+    pop.querySelector('.cc-body').appendChild(card);
+    document.body.appendChild(pop);
+  });
 }
-function pcAddToggleCollapse(){
-  pcAddCollapsed = !pcAddCollapsed;
-  document.getElementById('pc-add-body').style.display = pcAddCollapsed ? 'none' : 'block';
-  document.getElementById('pc-add-collapse-icon').textContent = pcAddCollapsed ? '▸ Expand' : '▾ Collapse';
+document.addEventListener('DOMContentLoaded', ccInit_);
+function ccOpen(kind, editing){
+  ccInit_();
+  const pop = document.getElementById(kind === 'tr' ? 'ccTrPop' : 'ccPcPop');
+  if(!pop) return;
+  if(kind === 'pc' && !editing){
+    ccEndEdit_();
+    const st = document.getElementById('pc-add-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; }
+  }
+  if(kind === 'tr'){ const st = document.getElementById('tr-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; } }
+  pop.style.display = 'flex';
+  pop.querySelector('.cc-body').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+// Editing a contact and closing without saving: back to a blank "Add a Patient Contact" (their saved copy is unchanged).
+function ccEndEdit_(){
+  if(!pcEditingIndex) return;
+  pcEditingIndex = null;
+  if(pcMethod === 'form') pcInk.clear();
+  document.getElementById('pc-add-card-title').textContent = "Add a Patient Contact";
+  document.getElementById('pc-add-submit-btn').textContent = "Save This Contact";
+}
+function ccClose(){
+  document.querySelectorAll('.cc-pop').forEach(p => { p.style.display = 'none'; });
+  document.body.style.overflow = '';
+  ccEndEdit_();
 }
 
 // Pushes the student's full current progress to their Drive draft file.
@@ -3907,8 +3898,6 @@ function pcLogout(){
 function pcShowDashboard(){
   document.getElementById('pc-login-gate').style.display = 'none';
   document.getElementById('pc-dashboard').style.display = 'block';
-  document.getElementById('pc-display-name').textContent = pcName;
-  document.getElementById('pc-display-cohort').textContent = pcCohort;
   pcRenderProgress();
   pcRenderContactsList();
   document.getElementById('tr-saved-note').style.display = trRecord ? 'block' : 'none';
@@ -3925,11 +3914,16 @@ function pcUpdateDashboardView(){
   document.getElementById('pc-dashboard-full').style.display = showSummary ? 'none' : 'block';
   if(showSummary){
     document.getElementById('pc-summary-counts').textContent =
-      pcContacts.length + ' contact' + (pcContacts.length === 1 ? '' : 's') + ' on file'
-      + (trRecord ? ' · Clinical Training Record on file' : '');
+      pcContacts.length + ' contact' + (pcContacts.length === 1 ? '' : 's') + (trRecord ? ' and your Clinical Training Record are' : pcContacts.length === 1 ? ' is' : ' are') + ' with staff for review.';
+    // The paperwork review (Admin app), when there is one.
+    const rv = pcReview_, el = document.getElementById('ccReview');
+    el.className = 'cc-review' + (rv && rv.status ? ' ' + rv.status : '');
+    el.textContent = !rv || !rv.status ? '' : rv.status === 'approved' ? 'Reviewed and approved.'
+      : rv.status === 'revisions' ? 'Needs revisions' + (rv.note ? ': ' + rv.note : '. Reopen to fix and resubmit.') : 'Not accepted. Please contact us.' + (rv.note ? ' ' + rv.note : '');
   }
 }
 
+let pcReview_ = null; // (renderPwReview_ keeps it, for the summary above)
 function pcReopenDocumentation(){
   pcReopened = true;
   pcUpdateDashboardView();
@@ -3941,19 +3935,26 @@ function pcRenderProgress(){
   const pct = Math.min((n / 10) * 100, 100);
   const bar = document.getElementById('pc-progress-bar');
   bar.style.width = pct + "%";
-  bar.classList.toggle('pc-min-met', n >= 10);
+  bar.style.setProperty('--p', Math.max(pct, 1)); // (the gold → orange gradient across the whole bar)
 
   const contactsMet = n >= 5;
   const trainingMet = !!trRecord;
   const canSubmit = contactsMet && trainingMet;
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  set('ccN', n);
+  const tr = document.getElementById('ccTr');
+  if(tr){ tr.textContent = trainingMet ? 'Saved' : 'Not started yet'; tr.className = trainingMet ? 'ok' : ''; }
+  set('ccTrSub', trainingMet ? 'Saved. Update it after each shift.' : 'Fill out or upload');
+  set('ccPcSub', 'Contact #' + ((pcContacts.length ? Math.max(...pcContacts.map(c => c.index)) : 0) + 1));
 
-  let text = n + " of 10 real patient contacts completed (5 minimum required)";
-  if(contactsMet && !trainingMet){
-    text += " — Clinical Training Record still needed before you can submit";
-  }else if(!contactsMet && trainingMet){
-    text += " — Clinical Training Record saved ✓";
-  }
-  document.getElementById('pc-progress-text').textContent = text;
+  // What's left before they can submit (or that they're ready).
+  const need = [];
+  if(!contactsMet) need.push('add ' + (5 - n) + ' more contact' + (5 - n === 1 ? '' : 's'));
+  if(!trainingMet) need.push('save your Clinical Training Record');
+  const text = canSubmit ? (n < 10 ? 'Ready to submit. You can keep adding contacts, up to 10.' : 'Ready to submit.')
+    : need.join(' and ').replace(/^./, c => c.toUpperCase()) + ' to submit.';
+  set('pc-progress-text', text);
+  set('ccWhy', canSubmit ? '' : text);
 
   document.getElementById('pc-done-btn').disabled = !canSubmit;
   document.getElementById('pc-done-btn').style.opacity = canSubmit ? "1" : "0.5";
@@ -3962,20 +3963,19 @@ function pcRenderProgress(){
 function pcRenderContactsList(){
   const list = document.getElementById('pc-contacts-list');
   if(!pcContacts.length){
-    list.innerHTML = '<p class="pc-empty-note">No contacts saved yet.</p>';
+    list.innerHTML = '<p class="cc-empty">No contacts saved yet. Add your first one above.</p>';
     return;
   }
-  list.innerHTML = pcContacts.map((c) => `
-    <div class="pc-contact-card">
-      <div class="pc-contact-meta">
-        <b>Contact #${c.index}</b>
-      </div>
-      <div class="pc-contact-actions">
-        <button onclick="pcDownloadContact(${c.index})">Download</button>
-        <button onclick="pcEditContact(${c.index})">Edit</button>
-      </div>
-    </div>
-  `).join('');
+  const clip = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
+  list.innerHTML = pcContacts.map(c => `
+    <div class="as-row cc-static">
+      <span class="as-mark">${clip}</span>
+      <span class="as-main"><span class="as-t">Contact #${c.index}</span><span class="as-sub">${c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span></span>
+      <span class="cc-acts">
+        <button type="button" class="cc-btn ghost" onclick="pcDownloadContact(${c.index})">Download</button>
+        <button type="button" class="cc-btn" onclick="pcEditContact(${c.index})">Edit</button>
+      </span>
+    </div>`).join('');
 }
 
 async function pcDownloadContact(index){
@@ -4002,11 +4002,12 @@ async function pcFetchFile_(which){
 function pcEditContact(index){
   const c = pcContacts.find(x => x.index === index);
   if(!c) return;
+  ccEndEdit_();
+  ccOpen('pc', true); // (open first: the form is drawn to the pop-up's width)
   pcEditingIndex = index;
-  if(pcAddCollapsed) pcAddToggleCollapse();
   document.getElementById('pc-add-card-title').textContent = "Edit Contact #" + index;
   document.getElementById('pc-add-submit-btn').textContent = "Save Changes";
-  document.getElementById('pc-add-card').scrollIntoView({behavior:'smooth'});
+  const st = document.getElementById('pc-add-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; }
 
   if(c.method === 'Uploaded Photo'){
     pcSelectMethod('photo');
@@ -4470,8 +4471,7 @@ async function trSave(){
   pcSyncDraft();
   pcRenderProgress();
   document.getElementById('tr-saved-note').style.display = 'block';
-  setStatus(status, true, "Saved!");
-  if(!trCollapsed) trToggleCollapse(); // tuck it away automatically once saved, between contacts
+  setStatus(status, true, "Saved! Close this whenever you're done.");
 }
 
 /* ---- Submit / I'm Done — the one and only server call for this page ---- */
@@ -4763,6 +4763,7 @@ function siteLogout(){
 // choice).
 function forceReturnToLogin(){
   if(typeof asClose === 'function') asClose();
+  if(typeof ccClose === 'function') ccClose();
   siteLoginGeneration++; // invalidate any still-in-flight fetches from this session
   sendSessionEndBeacon();
   if(siteLoginToken) sitePost_({ type: "endSession", token: siteLoginToken }).catch(() => {}); // (the script forgets this device)
@@ -5795,11 +5796,12 @@ function renderPwReview_(rv){
   if(!box || !card) return;
   const label = card.querySelector('[data-status-label]');
   label.classList.remove('flag');
+  pcReview_ = rv || null; if(typeof pcUpdateDashboardView === 'function' && document.getElementById('pc-summary-counts')) pcUpdateDashboardView();
   if(!rv || !rv.status){ box.style.display = 'none'; box.innerHTML = ''; return; }
   const note = rv.note ? '<span class="pw-note">' + escapeHtml_(rv.note) + '</span>' : '';
   box.className = 'ai-pw-review ' + rv.status;
   box.innerHTML = rv.status === 'approved' ? '✓ <b>Your paperwork was reviewed and approved.</b>'
-    : rv.status === 'revisions' ? '<b>Your paperwork needs revisions.</b> Please fix the following and resubmit on the Submissions page:' + note
+    : rv.status === 'revisions' ? '<b>Your paperwork needs revisions.</b> Please fix the following and resubmit on the My Contacts page:' + note
     : '<b>Your paperwork was not accepted.</b> Please contact us.' + note;
   box.style.display = '';
   if(rv.status !== 'approved'){
