@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=15">
+<link rel="stylesheet" href="contacts.css?v=16">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -3898,18 +3898,22 @@ const pcNextIndex_ = () => pcContacts.reduce((m, c) => Math.max(m, c.index + pcC
 const pcName_ = c => pcCount_(c) > 1 ? 'Patient Contacts #' + c.index + '–' + (c.index + pcCount_(c) - 1) : 'Patient Contact #' + c.index;
 // Instructor feedback (Admin app: Needs revisions, with notes on specific items, pwReview.items { tr | "1"…: note }):
 // a contact's note (any number in a combined file's range), and whether they've saved it since the review (Updated).
+// Items marked Looks good (rv.good, Dec 21): an example to keep, shown in green, never something to fix (good: true).
 const pcFix_ = c => {
   const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.items) return null;
-  const notes = [];
-  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)]; if(n) notes.push(pcCount_(c) > 1 && i !== c.index ? '#' + i + ': ' + n : n); } // (a combined file's first number: the whole file)
-  return notes.length ? { note: notes.join('\n'), updated: (Number(c.updatedAt) || 0) > (Number(rv.at) || 0) } : null;
+  const fix = [], ok = [];
+  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)]; if(n) ((rv.good || {})[String(i)] ? ok : fix).push(pcCount_(c) > 1 && i !== c.index ? '#' + i + ': ' + n : n); } // (a combined file's first number: the whole file)
+  if(fix.length) return { note: fix.join('\n'), updated: (Number(c.updatedAt) || 0) > (Number(rv.at) || 0) };
+  return ok.length ? { note: ok.join('\n'), good: true, updated: false } : null;
 };
-const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return n ? { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) } : null; };
+const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return !n ? null : (rv.good || {}).tr ? { note: n, good: true, updated: false } : { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) }; };
 // General feedback (the review's note for all contacts): one more to fix until every contact and the Training Record were saved since.
 const pcGenOpen_ = () => { const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.note) return false; const at = Number(rv.at) || 0;
-  return !(pcContacts.length && pcContacts.every(c => (Number(c.updatedAt) || 0) > at) && trRecord && (Number(trRecord.updatedAt) || 0) > at); };
-const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated; }).length + (pcTrFix_() && !pcTrFix_().updated ? 1 : 0) + (pcGenOpen_() ? 1 : 0);
-const pcFixHtml_ = f => `<span class="cc-fixtag${f.updated ? ' ok' : ''}">${f.updated ? 'Updated' : 'Needs a fix'}</span>` + (f.updated ? '' : `<span class="cc-fixnote">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`);
+  const good = f => !!(f && f.good); // (the ones marked Looks good don't have to change)
+  return !(pcContacts.length && pcContacts.every(c => good(pcFix_(c)) || (Number(c.updatedAt) || 0) > at) && trRecord && (good(pcTrFix_()) || (Number(trRecord.updatedAt) || 0) > at)); };
+const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated && !f.good; }).length + (pcTrFix_() && !pcTrFix_().updated && !pcTrFix_().good ? 1 : 0) + (pcGenOpen_() ? 1 : 0);
+const pcFixHtml_ = f => f.good ? `<span class="cc-fixtag good">Looks good</span><span class="cc-fixnote good">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`
+  : `<span class="cc-fixtag${f.updated ? ' ok' : ''}">${f.updated ? 'Updated' : 'Needs a fix'}</span>` + (f.updated ? '' : `<span class="cc-fixnote">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`);
 function pcUploads_(){
   return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
 }
@@ -4071,7 +4075,7 @@ function pcRenderContactsList(){
   }
   const clip = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
   list.innerHTML = pcContacts.map(c => `
-    <div class="as-row cc-static${pcFix_(c) && !pcFix_(c).updated ? ' cc-needsfix' : ''}" data-ci="${c.index}">
+    <div class="as-row cc-static${pcFix_(c) && !pcFix_(c).updated && !pcFix_(c).good ? ' cc-needsfix' : ''}" data-ci="${c.index}">
       <span class="as-mark">${clip}</span>
       <span class="as-main"><span class="as-t">${pcName_(c)}</span><span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span>${pcFix_(c) ? pcFixHtml_(pcFix_(c)) : ''}</span>
       <span class="cc-acts">
@@ -6087,8 +6091,8 @@ function ccNotesPaint_(){
         : pcReopened && fixes.length ? ' <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(false)">Hide list</button>' : '') + '</p>' : '')
     + (fixes.length && !fold ? '<div class="as-rows cc-notes-list">'
       + fixes.map(x => '<button type="button" class="as-row" onclick="' + x.go + '"><span class="as-main"><span class="as-t">' + x.name + '</span>'
-        + (x.f.updated ? '' : '<span class="cc-fixnote">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</span>'
-        + '<span class="as-st' + (x.f.updated ? ' ok' : '') + '">' + (x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</button>').join('') + '</div>' : '');
+        + (x.f.updated ? '' : '<span class="cc-fixnote' + (x.f.good ? ' good' : '') + '">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</span>'
+        + '<span class="as-st' + (x.f.updated || x.f.good ? ' ok' : '') + '">' + (x.f.good ? 'Looks good' : x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</button>').join('') + '</div>' : '');
   box.hidden = false;
 }
 let ccNotesOpen = false; // (Show list, after reopening)

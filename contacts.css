@@ -274,3 +274,6 @@
 .cc-notes-n span{ text-transform:none; letter-spacing:0; font-weight:600; }
 .cc-notes-tog{ margin-left:6px; padding:0; border:0; background:none; font:700 12.5px 'Manrope',sans-serif; color:#c2611a; text-decoration:underline; cursor:pointer; text-transform:none; letter-spacing:0; }
 @media (max-width: 560px){ .cc-done{ flex-wrap:wrap; } .cc-reopen{ margin-left:54px; } }
+/* Dec 21: items marked Looks good in the review (an example to keep): green, not counted as a fix */
+.cc-fixtag.good{ background:#e6f4ea; color:#1e7e34; }
+.cc-fixnote.good{ background:#eef8f1; border-color:#bfe3cb; }
