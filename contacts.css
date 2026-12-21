@@ -350,3 +350,9 @@
   .cc-done > div > span{ grid-column:1 / -1; }
   .cc-done .cc-reopen{ grid-column:3; grid-row:1; margin:0; }
 }
+/* Dec 21: the peach colors also inside assignment pop-ups (moved out of the Assignments page) and the message pop-ups */
+.as-pop, .cc-msgpop{ --hm-peach:#fdf1e7; --hm-peach-line:#f4d3b6; --hm-peach-bar:#f6dcc2; --hm-muted:#5a6b76; }
+/* Dec 21: on Clinical Requests the card is white like the request tiles (the policy card under it is the peach one) */
+#page-request .cc-self{ background:var(--white); border-color:var(--line); }
+#page-request .cc-self:hover{ border-color:var(--navy); }
+#page-request .cc-self .cc-ic{ background:var(--hm-peach); }

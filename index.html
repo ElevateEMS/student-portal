@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=10">
-<link rel="stylesheet" href="contacts.css?v=22">
+<link rel="stylesheet" href="contacts.css?v=24">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -2194,7 +2194,7 @@
 
     <!-- Dec 2026 revamp (contacts.css): the two policies in one card, the two requests as tiles. Above them (Dec 21): arranging
          their own clinicals is encouraged (ccSelfOpen_: the pop-up with ideas). -->
-    <button type="button" class="cc-self" onclick="ccSelfOpen_()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-self-t"><b>Arranging your own clinicals is encouraged.</b><span>Tap for ideas on where to ask</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="cc-self" onclick="ccSelfOpen_(true)"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-self-t"><b>Arranging your own clinicals is encouraged.</b><span>Tap for ideas on where to ask</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="cc-policy">
       <div class="cc-pol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><b>One month's notice.</b> We require at least one month's notice when scheduling clinical shifts. Requests submitted with less notice may not be guaranteed a spot.</p></div>
       <div class="cc-pol warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/></svg><p><b>Attendance and cancellations.</b> No call/no-shows are not acceptable. If you need to cancel, significant advance notice is required so that date can be given to another student. Late cancellations may result in the loss of clinical access, meaning you would need to arrange your own clinical shifts going forward. We rely on a strong relationship with our clinical sites and need to send them reliable students who show up, on time and prepared.</p></div>
@@ -6163,7 +6163,7 @@ function pcPreGo_(){
   setTimeout(() => { const g = [...document.querySelectorAll('#asList .as-group')].find(x => /clinicals/i.test((x.querySelector('.as-gh') || {}).textContent || '')); if(g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
 }
 /* ARRANGING THEIR OWN CLINICALS (Dec 21): the card on Clinical Requests and in the Schedule Clinicals assignment → this pop-up. */
-function ccSelfOpen_(){
+function ccSelfOpen_(onRequests){ // (onRequests: opened on Clinical Requests, where the forms already are: just Close)
   let ov = document.getElementById('ccSelfPop');
   if(!ov){
     ov = document.createElement('div'); ov.id = 'ccSelfPop'; ov.className = 'ai-modal-overlay cc-msgpop';
@@ -6172,9 +6172,11 @@ function ccSelfOpen_(){
       + '<p>Students are encouraged to arrange their own clinicals if able. You’ll get more experience with your shifts, at locations you prefer.</p>'
       + '<p>You can reach out to local rescue squads and fire departments and ask about ride-along opportunities, or to clinics, doctor’s offices, emergency rooms, or any medical setting that would let you shadow and learn while assessing patients and taking a set of vitals.</p>'
       + '<p>If you’re unable to, that’s not a problem. Just fill out a Clinical Request form!</p>'
-      + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="ccSelfClose_()">Close</button><button type="button" class="cc-btn" onclick="ccSelfReq_()">Fill Out a Clinical Request</button></div></div>';
+      + '<div class="cc-msgbtns" id="ccSelfBtns"></div></div>';
     document.body.appendChild(ov);
   }
+  document.getElementById('ccSelfBtns').innerHTML = '<button type="button" class="cc-btn' + (onRequests ? '' : ' ghost') + '" onclick="ccSelfClose_()">Close</button>'
+    + (onRequests ? '' : '<button type="button" class="cc-btn" onclick="ccSelfReq_()">Fill Out a Clinical Request</button>');
   ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
 }
 function ccSelfClose_(){ const ov = document.getElementById('ccSelfPop'); if(ov) ov.style.display = 'none'; if(!document.getElementById('asPop') || document.getElementById('asPop').style.display === 'none') document.body.style.overflow = ''; }
