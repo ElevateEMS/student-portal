@@ -213,3 +213,20 @@
   .cc-ptile .cc-ic{ grid-row:span 3; width:34px; height:34px; }
   .cc-pbtns{ margin-top:6px; }
 }
+
+/* Clinical Prep (Dec 20): the checklist items get their icon (gold; a green check once done) instead of check boxes;
+   the paperwork tiles' Example / Download sit top right, on the icon's row. */
+.cc-cic{ flex:none; display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:rgba(246,213,91,.14); color:var(--gold); }
+.cc-cic svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cc-ci.done .cc-cic{ background:#2e9d4f; color:var(--white); }
+.cc-ci.done .cc-cic svg{ stroke-width:2.8; }
+.cc-ptile, .cc-ptile:is(div){ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-areas:"ic btns" "t t" "s s"; align-items:center; row-gap:6px; column-gap:10px; }
+.cc-ptile .cc-ic{ grid-area:ic; }
+.cc-ptile .cc-pbtns{ grid-area:btns; justify-self:end; margin:0; flex-wrap:nowrap; }
+.cc-ptile b{ grid-area:t; }
+.cc-ptile .cc-psub{ grid-area:s; }
+.cc-ptile .cc-pbtns .cc-btn{ height:30px; padding:0 10px; font-size:12px; }
+@media (max-width: 640px){
+  .cc-ptile{ grid-template-columns:auto minmax(0, 1fr); padding:12px 13px; }
+  .cc-ptile .cc-ic{ grid-row:auto; width:34px; height:34px; }
+}

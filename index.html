@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=6">
+<link rel="stylesheet" href="contacts.css?v=7">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -1805,8 +1805,8 @@
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
     <div class="ai-due" id="raDue"></div>
-    <div class="ai-desc">Complete your Clinical Agreement and provide your shirt size and mailing address on the Documentation page.</div>
-    <button type="button" class="ai-btn" data-link-btn onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Documentation →</button>
+    <div class="ai-desc">Complete your Clinical Agreement and provide your shirt size and mailing address.</div>
+    <button type="button" class="ai-btn" data-link-btn onclick="showAppTab('ridealong'); showPage('paperwork'); showRideAlongAgreementPage();">Complete Clinical Agreement →</button>
     <div class="ai-status-msg" data-status-msg></div>
   </div>
 
@@ -1963,8 +1963,8 @@
         <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('request');">Go to Clinical Request Forms</button>
       </div>
     </div>
-    <p class="ai-ra-foot">All paperwork and documentation needed for your shifts are found on the Documentation page in the Patient Contacts section of the website, in addition to the physical copies mailed to you with your student shirt. Be sure that all pre-clinical requirements are met prior to beginning your clinical shifts, including the Clinical Readiness Attestation found above.</p>
-    <button type="button" class="ai-btn ai-btn-quiet" onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Documentation</button>
+    <p class="ai-ra-foot">All paperwork and documentation needed for your shifts are found on the Clinical Prep page in the Patient Contacts section of the website, in addition to the physical copies mailed to you with your student shirt. Be sure that all pre-clinical requirements are met prior to beginning your clinical shifts, including the Clinical Readiness Attestation found above.</p>
+    <button type="button" class="ai-btn ai-btn-quiet" onclick="showAppTab('ridealong'); showPage('paperwork');">Go to Clinical Prep</button>
   </div>
 
   <div class="assignment-item" data-assignment="Ride Along Paperwork & Patient Contacts" data-type="link">
@@ -2132,7 +2132,7 @@
 
 
 <div class="ra-subnav" id="navTabs">
-  <button data-page="paperwork" class="active" onclick="showPage('paperwork')"><span class="full-label">Documentation</span><span class="short-label">Docs</span></button>
+  <button data-page="paperwork" class="active" onclick="showPage('paperwork')"><span class="full-label">Clinical Prep</span><span class="short-label">Prep</span></button>
   <button data-page="request" onclick="showPage('request')"><span class="full-label">Clinical Requests</span><span class="short-label">Clinicals</span></button>
   <button data-page="contacts" onclick="showPage('contacts')"><span class="full-label">My Contacts</span><span class="short-label">My Contacts</span></button>
 </div>
@@ -2144,6 +2144,8 @@
   <!-- ============================================================ -->
   <div class="page active" id="page-paperwork">
 
+    <!-- (Dec 20: the Clinical Agreement lives in Assignments now. Kept hidden here: showAgreementSignedSummary still updates it.) -->
+    <div hidden>
     <!-- Dec 2026 revamp (contacts.css): rows like the Assignments page. showAgreementSignedSummary swaps the two below. -->
     <h3 class="as-gh">Clinical Agreement</h3>
     <div class="as-rows">
@@ -2151,11 +2153,7 @@
       <div id="agreementSignedSummary" style="display:none;"><div class="as-row cc-static done"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span><span class="as-main"><span class="as-t">Clinical Agreement &amp; Shirt Size</span><span class="as-sub">Signed</span></span><span class="cc-acts"><a class="cc-btn ghost" id="agreementSignedPdfLink" href="#" target="_blank" rel="noopener">View PDF</a></span></div></div>
     </div>
 
-    <!-- The pre-clinical checklist (ccPreClin): a navy card so it stands apart from the rows. -->
-    <section class="cc-navy" aria-label="Before your first clinical shift">
-      <div class="cc-navy-h"><b>Before your first clinical shift</b><span class="cc-pre-sum" id="ccPreSum"></span></div>
-      <div id="ccPre"></div>
-    </section>
+    </div>
 
     <h3 class="as-gh">Clinical Paperwork</h3>
     <p class="cc-lede">Print these and bring them to every clinical shift to collect preceptor signatures, whichever agency you ride with.</p>
@@ -2164,6 +2162,12 @@
         <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Clinical Training Record</b><span class="cc-psub">VDH Form TR-05: every contact and rotation, with preceptor signatures</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('tr')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button></div></div>
         <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Patient Contact Form</b><span class="cc-psub">One per patient contact: a full PCR-style write-up</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('pc')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button></div></div>
     </div>
+
+    <!-- The pre-clinical checklist (ccPreClin): a navy card so it stands apart from the rows. -->
+    <section class="cc-navy" aria-label="Before your first clinical shift">
+      <div class="cc-navy-h"><b>Before your first clinical shift</b><span class="cc-pre-sum" id="ccPreSum"></span></div>
+      <div id="ccPre"></div>
+    </section>
 
     <h3 class="as-gh">Clinical Reminders</h3>
     <ul class="cc-checks cc-edge">
@@ -2557,7 +2561,7 @@
 </div>
 
 <div class="ra-main" id="rideAlongAgreementPage" style="display:none;">
-  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideRideAlongAgreementPage(); return false;">&larr; Back to Documentation</a>
+  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideRideAlongAgreementPage(); showAppTab('assignments'); return false;">&larr; Back to Assignments</a>
 
     <div id="agreementFormSection">
       <div class="notice notice-navy">
@@ -5763,12 +5767,12 @@ function asBuild_(){
     if(!card){ row.remove(); return; }
     row._card = card;
     row.addEventListener('click', () => {
-      // Clinical Paperwork & Patient Contacts → My Contacts; Clinical Agreement → its form (signed: Documentation).
+      // Clinical Paperwork & Patient Contacts → My Contacts; Clinical Agreement → its form (signed: its pop-up, View Signed PDF).
       if(k === 'Ride Along Paperwork & Patient Contacts'){ showAppTab('ridealong'); showPage('contacts'); return; }
       if(k === 'Ride Along Agreement'){
         const signed = (card.querySelector('[data-status-label]') || {}).classList.contains('done');
-        if(!signed && assignLocked_()){ asOpen(card); return; } // (closed: its card says so)
-        showAppTab('ridealong'); showPage('paperwork'); if(!signed) showRideAlongAgreementPage(); return;
+        if(signed || assignLocked_()){ asOpen(card); return; } // (signed: View Signed PDF is in its pop-up; closed: it says so)
+        showAppTab('ridealong'); showPage('paperwork'); showRideAlongAgreementPage(); return;
       }
       asOpen(card);
     });
@@ -5808,7 +5812,7 @@ function asPaint(){
     if(shown){ n++; if(ok) done++; }
   });
   document.querySelectorAll('#asList .as-group').forEach(g => { g.hidden = !g.querySelector('[data-as]:not([hidden])'); });
-  if(typeof ccPreClin === 'function') ccPreClin(); // (Documentation's pre-clinical list follows the same cards)
+  if(typeof ccPreClin === 'function') ccPreClin(); // (Clinical Prep's pre-clinical list follows the same cards)
   const a = document.getElementById('agbAs'), t = document.getElementById('agbAsT'), bar = document.getElementById('agbAsBar');
   if(a) a.textContent = done;
   if(t) t.textContent = n;
@@ -5822,7 +5826,7 @@ function asOpen(card){
     pop.id = 'asPop'; pop.className = 'ai-modal-overlay as-pop'; pop.style.display = 'none';
     pop.innerHTML = '<div class="ai-modal as-box" role="dialog" aria-modal="true"><button type="button" class="as-x" onclick="asClose()" aria-label="Close">&times;</button><div class="as-popbody" id="asPopBody"></div></div>';
     pop.addEventListener('click', e => { if(e.target === pop) asClose(); });
-    // Buttons that go to another page (Documentation, Clinical Requests, the CPR day, the Academy Week attestation,
+    // Buttons that go to another page (Clinical Prep, Clinical Requests, the CPR day, the Academy Week attestation,
     // Review Sessions): the pop-up closes first, so the page they land on isn't behind it.
     pop.addEventListener('click', e => {
       const b = e.target.closest('button, a');
@@ -5872,7 +5876,7 @@ function asOpenChecklist(){
 }
 document.addEventListener('DOMContentLoaded', asBuild_);
 
-/* BEFORE YOUR FIRST CLINICAL SHIFT (Documentation page, Dec 2026; contacts.css). The pre-clinical requirements with live
+/* BEFORE YOUR FIRST CLINICAL SHIFT (Clinical Prep page, Dec 2026; contacts.css). The pre-clinical requirements with live
    status where the portal knows it: Modules 1-2 (quizzes incl. Pharmacology + both exams), the Chapter 10 skills videos
    (Medical Assessment, How to Obtain Vital Signs), and the assignment cards (Vital Signs, Clinical Readiness Quiz, Review
    Session Assessment, CPR). A card that's hidden for this class (no portal quizzes, review assessment not required) hides
@@ -5902,7 +5906,7 @@ function ccPreClin(){
   }
   const vids = typeof svTracked === 'function' && svTracked() && typeof svState === 'function'
     ? (PC_PRE_VIDEOS.every(id => svState(id).done) ? { done: true, text: 'Watched' } : { done: false, text: PC_PRE_VIDEOS.filter(id => svState(id).done).length + ' of 2 watched' }) : null;
-  const cardRow = (k, cardKey, doneWord) => { const el = pcPreCard_(cardKey); if(!el || el.style.display === 'none') return undefined; const d = pcPreDone_(el); return { done: d, text: d ? doneWord : 'Not yet' }; };
+  const cardRow = (k, cardKey, doneWord) => { const el = pcPreCard_(cardKey); if(!el || el.style.display === 'none') return undefined; const d = pcPreDone_(el); return { done: d, text: d ? doneWord : 'Not done yet' }; };
   const rows = [
     { k: 'mod', i: 'book', t: 'Complete Modules 1–2', s: 'Every quiz and both module exams', st: mod },
     { k: 'vid', i: 'play', t: 'Watch the Patient Assessment and Vital Signs videos', s: 'Medical Assessment and How to Obtain Vital Signs (Chapter 10)', st: vids },
@@ -5914,8 +5918,8 @@ function ccPreClin(){
   ].filter(r => r.st !== undefined);
   const icon = { book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>' };
   const svg = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icon[n] || (typeof AS_ICON !== 'undefined' ? AS_ICON[n] : '')) + '</svg>';
-  // A check box (green with a check once done) for what the portal can see; the instructions get a document icon.
-  box.innerHTML = rows.map(r => `<button type="button" class="cc-ci${r.st && r.st.done ? ' done' : ''}" onclick="ccPreGo_('${r.k}')"><span class="cc-box${r.st ? '' : ' plain'}">${r.st ? (r.st.done ? svg('done') : '') : svg(r.i)}</span><span class="cc-ct"><b>${r.t}</b>${r.s ? `<span>${r.s}</span>` : ''}</span>${r.st ? `<span class="cc-cs">${r.st.text}</span>` : ''}<svg class="cc-cgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+  // Each item's icon (gold), a green check once the portal sees it's done (like the Assignments rows).
+  box.innerHTML = rows.map(r => `<button type="button" class="cc-ci${r.st && r.st.done ? ' done' : ''}" onclick="ccPreGo_('${r.k}')"><span class="cc-cic">${svg(r.st && r.st.done ? 'done' : r.i)}</span><span class="cc-ct"><b>${r.t}</b>${r.s ? `<span>${r.s}</span>` : ''}</span>${r.st ? `<span class="cc-cs">${r.st.text}</span>` : ''}<svg class="cc-cgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
   const counted = rows.filter(r => r.st), done = counted.filter(r => r.st.done).length, sum = document.getElementById('ccPreSum');
   if(sum){ sum.textContent = !counted.length ? '' : done === counted.length ? 'All set' : done + ' of ' + counted.length + ' done'; sum.className = 'cc-pre-sum' + (counted.length && done === counted.length ? ' ok' : ''); }
 }
