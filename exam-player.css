@@ -464,3 +464,9 @@ body.pr-open { overflow: hidden; }
 @media (max-width: 600px) { /* (phones: ← and the one button as a centered group; End session is in the Questions sheet) */
   .xp-foot.xp-foot-study { display: flex; }
 }
+
+/* Answer choices (Dec 21): the portal's label style (bold, margins) no longer reaches them, and the ✓ / ✗ column is
+   as wide as the radio button, so the choices don't shift or shrink when the answer shows. */
+.xp-root label.xp-choice { margin: 0; font-weight: 400; color: inherit; }
+.xp-mark { width: 26px; }
+@media (max-height: 900px) and (min-width: 901px) { .xp-mark { width: 24px; } }
