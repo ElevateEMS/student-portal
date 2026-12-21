@@ -253,3 +253,18 @@
   .cc-tiles .cc-tt .cc-exlink{ grid-column:2; grid-row:1; justify-self:start; margin:0; }
   .cc-tiles .cc-tt > span:not(.cc-exlink){ grid-column:1 / -1; }
 }
+
+/* Notes from your instructor (Dec 2026; index.html ccNotesPaint_): top of My Contacts, from the Admin app's Review contacts. */
+.cc-notes{ margin:0 0 16px; padding:14px 16px; background:var(--white); border:1px solid var(--line); border-left:0; box-shadow:inset 4px 0 0 var(--orange); border-radius:12px; }
+.cc-notes[hidden]{ display:none; }
+.cc-notes.approved{ box-shadow:inset 4px 0 0 #1e7e34; }
+.cc-notes.rejected{ box-shadow:inset 4px 0 0 #b42318; }
+.cc-notes-h{ display:flex; align-items:center; gap:10px; color:var(--navy); font-size:14.5px; }
+.cc-notes-h .cc-ic{ width:34px; height:34px; border-radius:9px; }
+.cc-notes-h svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cc-notes.approved .cc-notes-h .cc-ic{ background:#e6f4ea; color:#1e7e34; }
+.cc-notes-all{ margin:10px 0 0; color:var(--navy); font-size:14px; line-height:1.55; }
+.cc-notes-n{ margin:12px 0 6px; font-size:12.5px; font-weight:800; color:var(--hm-muted); text-transform:uppercase; letter-spacing:.03em; }
+.cc-notes-list .as-row{ cursor:pointer; }
+.cc-notes-list .as-st{ color:#b42318; }
+.cc-notes-list .as-st.ok{ color:#1e7e34; }

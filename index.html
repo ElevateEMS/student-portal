@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=13">
+<link rel="stylesheet" href="contacts.css?v=14">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -2219,6 +2219,9 @@
     </div>
 
     <div id="pc-dashboard" style="display:none;">
+
+      <!-- Notes from the instructor's review (Admin app: Review contacts): ccNotesPaint_, contacts.css .cc-notes. -->
+      <div class="cc-notes" id="ccNotes" hidden></div>
 
       <!-- Submitted (and not reopened): this summary instead of the page (pcUpdateDashboardView). -->
       <div id="pc-submitted-summary" style="display:none;">
@@ -3899,7 +3902,7 @@ const pcName_ = c => pcCount_(c) > 1 ? 'Patient Contacts #' + c.index + '–' + 
 const pcFix_ = c => {
   const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.items) return null;
   const notes = [];
-  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)]; if(n) notes.push(pcCount_(c) > 1 ? '#' + i + ': ' + n : n); }
+  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)]; if(n) notes.push(pcCount_(c) > 1 && i !== c.index ? '#' + i + ': ' + n : n); } // (a combined file's first number: the whole file)
   return notes.length ? { note: notes.join('\n'), updated: (Number(c.updatedAt) || 0) > (Number(rv.at) || 0) } : null;
 };
 const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return n ? { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) } : null; };
@@ -4013,7 +4016,7 @@ function pcUpdateDashboardView(){
     el.className = 'cc-review' + (rv && rv.status ? ' ' + rv.status : '');
     const fixN = pcFixCount_();
     el.textContent = !rv || !rv.status ? '' : rv.status === 'approved' ? 'Reviewed and approved.'
-      : rv.status === 'revisions' ? 'Needs revisions' + (rv.note ? ': ' + rv.note : '.') + (fixN ? ' ' + fixN + ' item' + (fixN === 1 ? '' : 's') + ' need' + (fixN === 1 ? 's' : '') + ' fixing.' : '') : 'Not accepted. Please contact us.' + (rv.note ? ' ' + rv.note : '');
+      : rv.status === 'revisions' ? 'Needs revisions' + (fixN ? ': ' + fixN + ' item' + (fixN === 1 ? '' : 's') + ' to fix' : '') + '. See the notes above.' : 'Not accepted. See the note above, and please contact us.'; // (the notes themselves: ccNotes)
     const re = document.querySelector('#pc-submitted-summary .cc-reopen'); if(re) re.textContent = rv && rv.status === 'revisions' ? 'Reopen to fix' : 'Reopen to add or edit';
   }
 }
@@ -4057,6 +4060,7 @@ function pcRenderProgress(){
 }
 
 function pcRenderContactsList(){
+  ccNotesPaint_();
   const list = document.getElementById('pc-contacts-list');
   if(!pcContacts.length){
     list.innerHTML = '<p class="cc-empty">No contacts saved yet. Add your first one above.</p>';
@@ -6057,6 +6061,33 @@ function goToReviewSignup_(){
   resOpenReview(); // (the Review Sessions pop-up)
 }
 
+// NOTES FROM YOUR INSTRUCTOR (Dec 2026; contacts.css .cc-notes), at the top of My Contacts: the review's note for all
+// contacts (or an approval note), then each item with its own note (Needs a fix / Updated); tapping one opens it.
+// pcReview_.from = "Instructor Brown" (Admin app: Review contacts).
+function ccNotesPaint_(){
+  const box = document.getElementById('ccNotes');
+  if(!box) return;
+  const rv = pcReview_;
+  const fixes = rv && rv.status === 'revisions' ? [
+    ...(pcTrFix_() ? [{ name: 'Clinical Training Record', f: pcTrFix_(), go: "ccNotesGo('tr')" }] : []),
+    ...pcContacts.filter(c => pcFix_(c)).map(c => ({ name: pcName_(c), f: pcFix_(c), go: 'ccNotesGo(' + c.index + ')' }))] : [];
+  if(!rv || !rv.status || (!rv.note && !fixes.length)){ box.hidden = true; box.innerHTML = ''; return; }
+  const left = fixes.filter(x => !x.f.updated).length;
+  box.className = 'cc-notes ' + rv.status;
+  box.innerHTML = '<div class="cc-notes-h"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>'
+    + (rv.status === 'approved' ? 'Note' : 'Notes') + ' from ' + escapeHtml_(rv.from || 'your instructor') + '</b></div>'
+    + (rv.note ? '<p class="cc-notes-all">' + escapeHtml_(rv.note).replace(/\n/g, '<br>') + '</p>' : '')
+    + (fixes.length ? '<p class="cc-notes-n">' + (left ? left + ' item' + (left === 1 ? ' needs' : 's need') + ' fixing' : 'Everything is updated. Submit again when you’re ready.') + '</p><div class="as-rows cc-notes-list">'
+      + fixes.map(x => '<button type="button" class="as-row" onclick="' + x.go + '"><span class="as-main"><span class="as-t">' + x.name + '</span>'
+        + (x.f.updated ? '' : '<span class="cc-fixnote">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</span>'
+        + '<span class="as-st' + (x.f.updated ? ' ok' : '') + '">' + (x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</button>').join('') + '</div>' : '');
+  box.hidden = false;
+}
+function ccNotesGo(k){
+  if(pcLocked && !pcReopened) pcReopenDocumentation();
+  if(k === 'tr') ccOpen('tr'); else pcEditContact(k);
+}
+
 // PAPERWORK REVIEW (set by Bella/Nick in the Admin app after they submit their contact sheets + Clinical Training
 // Record): shown on the Patient Contacts card. pwReview: { status: 'approved'|'revisions'|'rejected', note } or null.
 // Needs revisions / rejected keeps the card open and flags its badge so they can't miss it.
@@ -6067,11 +6098,12 @@ function renderPwReview_(rv){
   const label = card.querySelector('[data-status-label]');
   label.classList.remove('flag');
   pcReview_ = rv || null;
+  ccNotesPaint_();
   if(typeof pcUpdateDashboardView === 'function' && document.getElementById('pc-summary-counts')){ pcUpdateDashboardView(); pcRenderContactsList(); pcRenderProgress(); } // (feedback on each item)
   if(!rv || !rv.status){ box.style.display = 'none'; box.innerHTML = ''; return; }
   const note = rv.note ? '<span class="pw-note">' + escapeHtml_(rv.note) + '</span>' : '';
   box.className = 'ai-pw-review ' + rv.status;
-  box.innerHTML = rv.status === 'approved' ? '✓ <b>Your paperwork was reviewed and approved.</b>'
+  box.innerHTML = rv.status === 'approved' ? '✓ <b>Your paperwork was reviewed and approved.</b>' + (rv.note ? '<span class="pw-note"><b>Note from ' + escapeHtml_(rv.from || 'your instructor') + ':</b> ' + escapeHtml_(rv.note) + '</span>' : '')
     : rv.status === 'revisions' ? '<b>Your paperwork needs revisions.</b> Please fix the following and resubmit on the My Contacts page:' + note
     : '<b>Your paperwork was not accepted.</b> Please contact us.' + note;
   box.style.display = '';
