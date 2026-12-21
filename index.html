@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=14">
+<link rel="stylesheet" href="contacts.css?v=15">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -2225,8 +2225,7 @@
 
       <!-- Submitted (and not reopened): this summary instead of the page (pcUpdateDashboardView). -->
       <div id="pc-submitted-summary" style="display:none;">
-        <div class="cc-done"><span class="cc-ic ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span><div><b>Submitted</b><span id="pc-summary-counts"></span><span class="cc-review" id="ccReview"></span></div></div>
-        <button type="button" class="cc-btn ghost cc-reopen" onclick="pcReopenDocumentation()">Reopen to add or edit</button>
+        <div class="cc-done"><span class="cc-ic ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span><div><b>Submitted</b><span id="pc-summary-counts"></span><span class="cc-review" id="ccReview"></span></div><button type="button" class="cc-btn ghost cc-reopen" onclick="pcReopenDocumentation()">Reopen to add or edit</button></div>
       </div>
 
       <div id="pc-dashboard-full">
@@ -3906,7 +3905,10 @@ const pcFix_ = c => {
   return notes.length ? { note: notes.join('\n'), updated: (Number(c.updatedAt) || 0) > (Number(rv.at) || 0) } : null;
 };
 const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return n ? { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) } : null; };
-const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated; }).length + (pcTrFix_() && !pcTrFix_().updated ? 1 : 0);
+// General feedback (the review's note for all contacts): one more to fix until every contact and the Training Record were saved since.
+const pcGenOpen_ = () => { const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.note) return false; const at = Number(rv.at) || 0;
+  return !(pcContacts.length && pcContacts.every(c => (Number(c.updatedAt) || 0) > at) && trRecord && (Number(trRecord.updatedAt) || 0) > at); };
+const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated; }).length + (pcTrFix_() && !pcTrFix_().updated ? 1 : 0) + (pcGenOpen_() ? 1 : 0);
 const pcFixHtml_ = f => `<span class="cc-fixtag${f.updated ? ' ok' : ''}">${f.updated ? 'Updated' : 'Needs a fix'}</span>` + (f.updated ? '' : `<span class="cc-fixnote">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`);
 function pcUploads_(){
   return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
@@ -4023,8 +4025,9 @@ function pcUpdateDashboardView(){
 
 let pcReview_ = null; // (renderPwReview_ keeps it, for the summary above)
 function pcReopenDocumentation(){
-  pcReopened = true;
+  pcReopened = true; ccNotesOpen = false;
   pcUpdateDashboardView();
+  ccNotesPaint_(); // (the notes list folds: each note is on its item now)
 }
 
 function pcRenderProgress(){
@@ -6072,17 +6075,24 @@ function ccNotesPaint_(){
     ...(pcTrFix_() ? [{ name: 'Clinical Training Record', f: pcTrFix_(), go: "ccNotesGo('tr')" }] : []),
     ...pcContacts.filter(c => pcFix_(c)).map(c => ({ name: pcName_(c), f: pcFix_(c), go: 'ccNotesGo(' + c.index + ')' }))] : [];
   if(!rv || !rv.status || (!rv.note && !fixes.length)){ box.hidden = true; box.innerHTML = ''; return; }
-  const left = fixes.filter(x => !x.f.updated).length;
+  const left = pcFixCount_(), gen = rv.status === 'revisions' && rv.note;
+  // Reopened to fix: the item notes are on each item below, so the list folds away (Show list opens it again).
+  const fold = pcReopened && fixes.length && !ccNotesOpen;
   box.className = 'cc-notes ' + rv.status;
   box.innerHTML = '<div class="cc-notes-h"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>'
     + (rv.status === 'approved' ? 'Note' : 'Notes') + ' from ' + escapeHtml_(rv.from || 'your instructor') + '</b></div>'
-    + (rv.note ? '<p class="cc-notes-all">' + escapeHtml_(rv.note).replace(/\n/g, '<br>') + '</p>' : '')
-    + (fixes.length ? '<p class="cc-notes-n">' + (left ? left + ' item' + (left === 1 ? ' needs' : 's need') + ' fixing' : 'Everything is updated. Submit again when you’re ready.') + '</p><div class="as-rows cc-notes-list">'
+    + (rv.note ? '<p class="cc-notes-all">' + (gen ? '<b>General feedback:</b> ' : '') + escapeHtml_(rv.note).replace(/\n/g, '<br>') + '</p>' : '')
+    + (rv.status === 'revisions' ? '<p class="cc-notes-n">' + (left ? left + ' item' + (left === 1 ? ' needs' : 's need') + ' fixing' : 'Everything is updated. Submit again when you’re ready.')
+      + (fold ? '<span>: each note is on its item below</span> <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(true)">Show list</button>'
+        : pcReopened && fixes.length ? ' <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(false)">Hide list</button>' : '') + '</p>' : '')
+    + (fixes.length && !fold ? '<div class="as-rows cc-notes-list">'
       + fixes.map(x => '<button type="button" class="as-row" onclick="' + x.go + '"><span class="as-main"><span class="as-t">' + x.name + '</span>'
         + (x.f.updated ? '' : '<span class="cc-fixnote">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</span>'
         + '<span class="as-st' + (x.f.updated ? ' ok' : '') + '">' + (x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</button>').join('') + '</div>' : '');
   box.hidden = false;
 }
+let ccNotesOpen = false; // (Show list, after reopening)
+function ccNotesToggle(on){ ccNotesOpen = on; ccNotesPaint_(); }
 function ccNotesGo(k){
   if(pcLocked && !pcReopened) pcReopenDocumentation();
   if(k === 'tr') ccOpen('tr'); else pcEditContact(k);

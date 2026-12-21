@@ -86,7 +86,7 @@
 .cc-review:empty{ display:none; }
 .cc-review.approved{ color:#1e7e34 !important; font-weight:700; }
 .cc-review.revisions, .cc-review.rejected{ color:#b42318 !important; font-weight:700; }
-.cc-reopen{ margin:14px 0 0 54px; }
+.cc-reopen{ margin:0 0 0 auto; flex:none; } /* (top right, on the Submitted line: Dec 21) */
 
 /* The two form pop-ups (the cards moved in): full screen on phones, like the assignment pop-up. */
 .cc-pop{ z-index:190; } /* (under the Example and Before You Submit pop-ups, 200) */
@@ -114,7 +114,7 @@
   .cc-trcell{ flex-direction:row; align-items:baseline; justify-content:space-between; }
   .cc-next{ padding:9px 13px; }
   .cc-acts .cc-btn{ height:30px; padding:0 10px; font-size:12px; }
-  .cc-reopen{ margin-left:0; }
+  .cc-reopen{ margin-left:auto; }
   #tab-ridealong .as-row .as-sub{ font-size:12px; }
 }
 @media (max-width: 400px){
@@ -268,3 +268,9 @@
 .cc-notes-list .as-row{ cursor:pointer; }
 .cc-notes-list .as-st{ color:#b42318; }
 .cc-notes-list .as-st.ok{ color:#1e7e34; }
+
+/* Dec 21: General feedback label; after Reopen to fix the item list folds (Show list / Hide list). */
+.cc-notes-all b{ font-weight:800; }
+.cc-notes-n span{ text-transform:none; letter-spacing:0; font-weight:600; }
+.cc-notes-tog{ margin-left:6px; padding:0; border:0; background:none; font:700 12.5px 'Manrope',sans-serif; color:#c2611a; text-decoration:underline; cursor:pointer; text-transform:none; letter-spacing:0; }
+@media (max-width: 560px){ .cc-done{ flex-wrap:wrap; } .cc-reopen{ margin-left:54px; } }
