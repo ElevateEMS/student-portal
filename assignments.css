@@ -145,3 +145,7 @@
 /* Dec 21: phones get the short version of long no-date notes ("Before 1st shift"), so titles keep their room */
 .as-sts{ display:none; }
 @media (max-width: 560px){ .as-stl{ display:none; } .as-sts{ display:inline; } }
+/* Dec 21: the Skills videos box goes to the library (like on Home) */
+.agb-go{ cursor:pointer; transition:background .15s; }
+.agb-go:hover{ background:#fbe6d4; }
+.agb-go:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
