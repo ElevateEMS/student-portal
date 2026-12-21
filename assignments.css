@@ -149,3 +149,8 @@
 .agb-go{ cursor:pointer; transition:background .15s; }
 .agb-go:hover{ background:#fbe6d4; }
 .agb-go:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
+
+/* Dec 21: the Syllabus Quiz row stands out until it's passed; the other first-day items wait for it */
+.as-row.as-hl{ background:#fff7ef; box-shadow:inset 4px 0 0 var(--orange); }
+.as-row.as-wait{ opacity:.55; }
+.qz-syl-lock{ margin-top:10px; padding:12px 14px; background:#fdf1e7; border:1px solid #f4d3b6; border-radius:10px; color:var(--navy); }

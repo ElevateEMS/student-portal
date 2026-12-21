@@ -153,6 +153,7 @@ function qzPaint(){
   qzPaintPracticeTile_(off);
   document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = off ? 'none' : ''; });
   if(off){
+    qzPaintSyl_(); // (no quizzes: no Syllabus Quiz gate)
     document.querySelectorAll('[data-qz],[data-qz-exam],[data-qzc],[data-qzm],[data-hm-sum],[data-qze]').forEach(el => { el.innerHTML = ''; });
     document.querySelectorAll('.hm-row').forEach(r => r.classList.remove('done', 'is-next'));
     if(typeof hmAutoOpen === 'function') hmAutoOpen(1);
@@ -164,6 +165,7 @@ function qzPaint(){
   qzPaintHome_();
   qzPaintGrades_();
   qzPaintRide_();
+  qzPaintSyl_();
   if(typeof svPaint === 'function') svPaint();
 }
 
@@ -417,6 +419,100 @@ function qzPaintRide_(){
   btn.disabled = !qzCanTake();
   btn.textContent = q.best != null ? 'Retake Quiz' : 'Start Quiz';
   card.querySelector('[data-qz-ride-note]').style.display = qzCanTake() ? 'none' : '';
+}
+
+
+/* ---------- Syllabus Quiz (Dec 21; 2027+ classes, key "syl") ----------
+   First in Getting Started. 100% to pass, 2 attempts (starting one uses it); after both it's locked until staff reopen it
+   (Admin: Gradebook / First Class Assignments → Reopen). Until it's passed: body.syl-gate (Home's modules, Study
+   Resources, Flashcards and NREMT Practice closed; the other Getting Started items say to do this first). The quiz has a
+   Syllabus button (the class's syllabus over the quiz, as often as they like); its review shows what they missed and the
+   syllabus section, never the right answer. */
+const SYL_EMAILS = 'gbrown@elevateemsacademy.com,nbrown@elevateemsacademy.com';
+const sylQ_ = () => (QZ && !QZ.off && !QZ.failed && QZ.quizzes && QZ.quizzes.syl) || null;
+const sylPassed_ = q => !!q && (q.passed || (q.best != null && q.best >= (q.passMark || 100)));
+function qzPaintSyl_(){
+  const card = document.querySelector('[data-qz-card="syl"]'), q = sylQ_();
+  document.body.classList.toggle('syl-gate', !!q && !sylPassed_(q) && !sitePreview);
+  if(!card) return;
+  card.style.display = q ? '' : 'none';
+  if(!q) return;
+  const passed = sylPassed_(q), locked = !passed && !!q.locked, left = q.left == null ? 2 : q.left, allowed = q.allowed || 2, used = q.used || 0;
+  const label = card.querySelector('[data-status-label]');
+  label.textContent = passed ? 'Passed' : locked ? 'Locked' : 'Not Passed';
+  label.className = 'ai-status ' + (passed ? 'done' : locked ? 'flag' : 'pending');
+  const wasDone = card.classList.contains('ai-done');
+  card.classList.toggle('ai-done', passed);
+  if(passed && !wasDone) setAssignmentCollapsed_(card, true); else if(!passed) setAssignmentCollapsed_(card, false);
+  const fcp = (document.getElementById('fcpDue') || {}).textContent || '';
+  card.querySelector('[data-qz-syl-due]').textContent = passed ? '' : (fcp && !/not set/i.test(fcp) ? fcp.replace(/\.$/, '') : 'Due Day 1') + ' · Do this first';
+  card.querySelector('[data-qz-syl-line]').innerHTML = passed ? `Grade: <b>${qzPct(q.best)}</b> · ${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}`
+    : used ? `Last score: <b>${q.best != null ? qzPct(q.best) : '–'}</b> · ${used} of ${allowed} attempts used` : '';
+  const btn = card.querySelector('[data-qz-syl-btn]');
+  btn.style.display = passed || locked ? 'none' : '';
+  btn.disabled = !qzCanTake();
+  btn.textContent = used ? 'Try Again (' + left + ' left)' : 'Start Quiz';
+  const lock = card.querySelector('[data-qz-syl-lock]');
+  lock.style.display = locked ? '' : 'none';
+  lock.innerHTML = locked ? sylLockHtml_() : '';
+}
+const sylLockHtml_ = () => '<b>Syllabus Quiz locked.</b> You’ve used both attempts without passing. Please review the syllabus, then email us to unlock your quiz. In your email, briefly explain what kept you from passing.'
+  + '<div class="cc-msgbtns" style="justify-content:flex-start; margin-top:10px;"><button type="button" class="cc-btn ghost" onclick="sylShowDoc_()">Review the Syllabus</button><button type="button" class="cc-btn" onclick="sylEmail_()">Email Us</button></div>';
+function sylEmail_(){
+  const subj = 'Syllabus Quiz unlock request: ' + (siteName || '') + (siteCohortName ? ' (' + siteCohortName + ')' : '');
+  location.href = 'mailto:' + SYL_EMAILS + '?subject=' + encodeURIComponent(subj);
+}
+// The class's syllabus, over anything (the quiz too).
+function sylShowDoc_(){
+  const v = document.getElementById('resDocViewer');
+  if(v && v.parentNode !== document.body) document.body.appendChild(v);
+  if(v) v.style.zIndex = '10001';
+  viewCohortDocument('syllabus', 'Course Syllabus');
+}
+// A small message pop-up (the start one, do-this-first, locked).
+function sylPop_(html){
+  let ov = document.getElementById('sylPop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'sylPop'; ov.className = 'ai-modal-overlay cc-msgpop';
+    ov.addEventListener('click', e => { if(e.target === ov) sylPopClose_(); });
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = '<div class="ai-modal cc-msgbox" role="dialog" aria-modal="true">' + html + '</div>';
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+}
+function sylPopClose_(){ const ov = document.getElementById('sylPop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }
+// Start: the rules first, every attempt.
+function sylAsk_(){
+  const q = sylQ_(); if(!q) return;
+  if(sylPassed_(q)) return;
+  if(q.locked){ sylPop_('<h3>Syllabus Quiz</h3><p>' + sylLockHtml_() + '</p><div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Close</button></div>'); return; }
+  const n = (q.used || 0) + 1, allowed = q.allowed || 2;
+  sylPop_('<h3>Syllabus Quiz</h3><p>You must score <b>100%</b> to pass, and you have <b>' + allowed + ' attempts</b> to do so. This quiz, along with your other first-day requirements, must be completed on <b>Day 1</b> in order to proceed into the course.</p>'
+    + '<p>Use the <b>Syllabus</b> button in the quiz to look things up as often as you like.</p><p class="qz-sub">Attempt ' + n + ' of ' + allowed + '. Starting the quiz uses an attempt.</p>'
+    + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Not yet</button><button type="button" class="cc-btn" onclick="sylPopClose_(); qzStartSyl_()">Start</button></div>');
+}
+function qzStartSyl_(){
+  const q = sylQ_();
+  if(!q || typeof ExamPlayer === 'undefined') return;
+  if(qzPreviewStop_()) return;
+  let attempt = null;
+  qzLock_(true);
+  ExamPlayer.open({
+    title: q.title, kind: 'quiz', limitMin: 0, count: q.count, passMark: q.passMark || 100, intro: q.intro || '', syllabus: sylShowDoc_,
+    load: async () => { const r = await qzPost_({ type: 'quizStart', quiz: 'syl' }); attempt = r.attempt; return r.questions; },
+    onSubmit: (answers, meta) => qzPost_({ type: 'quizSubmit', attempt, answers, seconds: meta.seconds, timeUp: meta.timeUp }),
+    onClose: () => { qzLock_(false); qzLoad(); },
+  });
+}
+// Another first-day item (or Course Content) before the quiz is passed.
+function sylNeedFirst_(){
+  const q = sylQ_();
+  sylPop_('<h3>Complete the Syllabus Quiz first</h3><p>The Syllabus Quiz is the first thing to complete in the portal. Your course and your other first-day items open once you pass it.</p>'
+    + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Close</button><button type="button" class="cc-btn" onclick="sylPopClose_(); sylGo_()">' + (q && q.locked ? 'See what to do' : 'Take the Syllabus Quiz') + '</button></div>');
+}
+function sylGo_(){
+  showAppTab('assignments');
+  setTimeout(() => { const c = document.querySelector('[data-qz-card="syl"]'); if(c && typeof asOpen === 'function') asOpen(c); }, 200);
 }
 
 /* ---------- Taking a quiz / exam ---------- */

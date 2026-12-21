@@ -371,3 +371,16 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
   .hm-due-t{ font-size:13px; }
   .hm-due-go{ padding:7px 12px; }
 }
+
+/* ---------- Syllabus Quiz not passed yet (Dec 21; body.syl-gate, quizzes.js qzPaintSyl_): the course is closed ---------- */
+.syl-lockcard{ display:none; width:calc(100% - 48px); max-width:992px; margin:20px auto 0; align-items:center; gap:14px; padding:14px 16px;
+  background:var(--hm-peach); border:1px solid var(--hm-peach-line); border-left:0; box-shadow:inset 4px 0 0 var(--orange); border-radius:12px; }
+body.syl-gate .syl-lockcard{ display:flex; }
+.syl-lockic{ flex:none; width:38px; height:38px; border-radius:10px; background:var(--white); display:flex; align-items:center; justify-content:center; }
+.syl-lockic svg{ width:20px; height:20px; fill:none; stroke:var(--hm-burnt); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.syl-lockt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; color:var(--navy); }
+.syl-lockt b{ font-size:14.5px; font-weight:800; }
+.syl-lockt span{ font-size:13px; color:var(--hm-muted); }
+body.syl-gate #chapterList, body.syl-gate .section-label:has(+ #chapterList){ display:none; }
+body.syl-gate .hm-tiles .hm-tile{ opacity:.45; pointer-events:none; }
+@media (max-width: 560px){ .syl-lockcard{ flex-wrap:wrap; } .syl-lockcard .cc-btn{ margin-left:52px; } }

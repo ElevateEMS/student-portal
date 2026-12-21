@@ -136,6 +136,7 @@ const ExamPlayer = (() => {
     // [key, icon, label, phone label]. Phones: one row of icons; Questions (ph-only) opens the number grid instead of the side list.
     const flagged = st.flags.has(q.id);
     const tools = [['calc', ICON.calc, 'CALCULATOR', 'Calculator'], ['notes', ICON.notes, 'MY NOTES', 'Notes']];
+    if (c.syllabus) tools.unshift(['syl', ICON.doc, 'SYLLABUS', 'Syllabus']); // (the Syllabus Quiz: their class's syllabus, as often as they like)
     if (!c.mode) tools.push(['flag', ICON.flag, flagged ? 'UNFLAG QUESTION' : 'FLAG QUESTION', flagged ? 'Unflag' : 'Flag']);
     if (!sim()) tools.push(['qs', ICON.grid, 'QUESTIONS', 'Questions']);
     tools.push(['menu', ICON.up, 'HIDE THIS MENU', 'Hide']);
@@ -204,11 +205,11 @@ const ExamPlayer = (() => {
     let body;
     if (q.type === 'drag' || q.type === 'dropdown') {
       const mine = Array.isArray(v) ? v : [];
-      const stem = q.stem.replace(/\{\{(\d+)\}\}/g, (m, n) => { const b = Number(n), good = right && mine[b] === right[b];
+      const stem = q.stem.replace(/\{\{(\d+)\}\}/g, (m, n) => { const b = Number(n), good = right ? mine[b] === right[b] : ok; // (no right answer sent, the Syllabus Quiz: right or wrong as a whole)
         return `<span class="xp-blank full ${good ? 'is-right' : 'is-wrong'}">${mine[b] != null ? fill(mine[b]) : '&nbsp;'}</span>`; });
       body = `<div class="xp-stem">${stem}</div>${!ok && right ? `<p class="xp-right-line"><b>Right answer:</b> ${right.map((j, b) => (right.length > 1 ? (b + 1) + ': ' : '') + fill(j)).join(' · ')}</p>` : ''}`;
     } else {
-      const rs = Array.isArray(right) ? right : [right], mine = Array.isArray(v) ? v : v == null ? [] : [v];
+      const mine = Array.isArray(v) ? v : v == null ? [] : [v], rs = right == null ? (ok ? mine : []) : Array.isArray(right) ? right : [right]; // (no right answer sent: only their own picks, ✓ when it was right)
       body = `<div class="xp-stem">${q.stem}</div>${q.type === 'multi' ? '<p class="xp-hint">Select all that apply.</p>' : ''}
         <div class="xp-choices marked">${q.order.map((ci, k) => { const isR = rs.includes(ci), picked = mine.includes(ci);
           return `<div class="xp-choice ${isR ? 'is-right' : picked ? 'is-wrong' : ''}"><span class="xp-mark">${isR ? '✓' : picked ? '✗' : ''}</span><span class="xp-letter">${L(k)})</span><span>${q.choices[ci]}</span>${picked ? '<span class="xp-yours">Your answer</span>' : ''}</div>`; }).join('')}</div>`;
@@ -387,6 +388,7 @@ const ExamPlayer = (() => {
     else if (x === 'up' || x === 'down') { const l = root.querySelector('.xp-nav-list'); if (l) l.scrollBy({ top: x === 'up' ? -200 : 200, behavior: 'smooth' }); return; }
     else if (x === 'flag') st.flags.has(q.id) ? st.flags.delete(q.id) : st.flags.add(q.id);
     else if (x === 'menu') st.hide = !st.hide;
+    else if (x === 'syl') { if (st.cfg.syllabus) st.cfg.syllabus(); return; }
     else if (x === 'calc' || x === 'notes') st.tools[x] = !st.tools[x];
     else if (x === 'pop') { if (b.dataset.w) st.tools[b.dataset.w] = false; else st.pop = null; }
     else if (x === 'key') { calcKey(b.dataset.k); return; }
@@ -450,6 +452,7 @@ const ExamPlayer = (() => {
     if (e.key === 'ArrowLeft' && st.i > 0) { st.i--; draw(); e.preventDefault(); e.stopPropagation(); }
   }
   const ICON = {
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
     calc: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h0M14 11h2M8 15h2M12 15h0M14 15h2M8 18h2M14 18h2"/></svg>',
     notes: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>',
     flag: '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>',

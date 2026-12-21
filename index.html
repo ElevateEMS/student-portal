@@ -1274,14 +1274,14 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=10">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=27">
+<link rel="stylesheet" href="home.css?v=28">
 <link rel="stylesheet" href="resources.css?v=16">
-<link rel="stylesheet" href="assignments.css?v=11">
+<link rel="stylesheet" href="assignments.css?v=12">
 <link rel="stylesheet" href="contacts.css?v=26">
 <link rel="stylesheet" href="discussion.css?v=8">
-<script src="exam-player.js?v=3"></script>
+<script src="exam-player.js?v=4"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=37"></script>
+<script src="quizzes.js?v=38"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
@@ -1483,6 +1483,12 @@
   <div class="hm-stat"><div class="hm-stat-l">Module exams</div><div class="hm-stat-v"><b id="hmEx">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span>5</div><div class="hm-bar gold"><i id="hmExBar"></i></div></div>
   <div class="hm-stat hm-stat-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="svJumpToLib()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();svJumpToLib();}"><div class="hm-stat-l">Skills videos</div><div class="hm-stat-v"><b id="hmSv">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmSvT">19</span></div><div class="hm-bar navy"><i id="hmSvBar"></i></div></div>
 </section>
+<!-- Syllabus Quiz not passed yet (body.syl-gate, quizzes.js qzPaintSyl_): the course is closed until it is. -->
+<div class="syl-lockcard" id="sylHomeLock">
+  <span class="syl-lockic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+  <span class="syl-lockt"><b>Pass the Syllabus Quiz to open your course.</b><span>Your lectures, study guides, PowerPoints and practice tools open once you pass it.</span></span>
+  <button type="button" class="cc-btn" onclick="sylGo_()">Take the Syllabus Quiz</button>
+</div>
 <div class="hm-tiles">
   <button type="button" class="hm-tile" id="studyToolsCard" onclick="toggleStudyTools()" aria-expanded="false">
     <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>
@@ -1767,6 +1773,20 @@
     </div>
   </div>
 
+
+  <!-- SYLLABUS QUIZ (Dec 21; 2027+ classes: quizzes.js qzPaintSyl_). The first thing they do: 20 questions, 100% to pass,
+       2 attempts, then locked until staff reopen it. Until it's passed, Course Content and the other first-day items stay closed. -->
+  <div class="assignment-item ai-first" data-type="quiz" data-qz-card="syl" style="display:none;">
+    <div class="ai-head">
+      <div class="ai-title">Syllabus Quiz</div>
+      <span class="ai-status pending" data-status-label>Not Passed</span>
+    </div>
+    <div class="ai-due" data-qz-syl-due>Due Day 1 · Do this first</div>
+    <div class="ai-desc">The first thing to complete in the portal. 20 questions about the course syllabus: you must score <b>100%</b> to pass, and you have <b>2 attempts</b>. Your course, and your other first-day items, open once you pass.</div>
+    <div class="ai-desc" data-qz-syl-line style="margin-top:-6px;"></div>
+    <button type="button" class="ai-btn" data-qz-syl-btn onclick="sylAsk_()">Start Quiz</button>
+    <div class="ai-desc qz-syl-lock" data-qz-syl-lock style="display:none;"></div>
+  </div>
 
   <div class="assignment-item" data-assignment="First Class Paperwork Signatures" data-type="upload-fcp" id="fcpCard">
     <div class="ai-head">
@@ -5891,7 +5911,7 @@ function setAssignmentCollapsed_(itemEl, collapsed){
    the grades bar's Assignments count (done = the card's label is green; Needs Revisions doesn't count).
    --------------------------------------------------------- */
 const AS_GROUPS = [
-  ['Getting Started', ['First Class Paperwork Signatures', 'Ride Along Agreement', 'Orientation Roster', 'Fingerprinting', 'CPR Card']],
+  ['Getting Started', ['qz:syl', 'First Class Paperwork Signatures', 'Ride Along Agreement', 'Orientation Roster', 'Fingerprinting', 'CPR Card']],
   ['Clinicals', ['Ride Alongs Scheduled', 'qz:ride', 'Review Session Assessment', 'Ride Along Readiness', 'Vital Signs Practice', 'Ride Along Paperwork & Patient Contacts']],
   ['Academy Week', ['Test Prep Practice Quiz', 'Academy Week Compliance']],
 ];
@@ -5926,11 +5946,13 @@ function asBuild_(){
   anchor.after(list);
   list.querySelectorAll('[data-as]').forEach(row => {
     const k = row.dataset.as;
-    const card = k === 'qz:ride' ? document.querySelector('[data-qz-card="ride"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
+    const card = k === 'qz:ride' || k === 'qz:syl' ? document.querySelector('[data-qz-card="' + k.slice(3) + '"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
     if(!card){ row.remove(); return; }
     row._card = card;
     row.addEventListener('click', () => {
       // Clinical Paperwork & Patient Contacts → My Contacts; Clinical Agreement → its form (signed: its pop-up, View Signed PDF).
+      if(k !== 'qz:syl' && AS_GROUPS[0][1].includes(k) && document.body.classList.contains('syl-gate')){ sylNeedFirst_(); return; } // (the Syllabus Quiz first)
+      if(k === 'qz:syl' && card.style.display !== 'none' && typeof sylQ_ === 'function' && sylQ_() && !sylPassed_(sylQ_())){ asOpen(card); return; }
       if(k === 'Ride Along Paperwork & Patient Contacts'){ showAppTab('ridealong'); showPage('contacts'); return; }
       if(k === 'Ride Along Agreement'){
         const signed = (card.querySelector('[data-status-label]') || {}).classList.contains('done');
@@ -5967,6 +5989,8 @@ function asPaint(){
     const flag = !!label && label.classList.contains('flag'), ok = !flag && !!label && label.classList.contains('done');
     row.hidden = !shown;
     row.classList.toggle('done', ok); row.classList.toggle('flag', flag);
+    row.classList.toggle('as-hl', row.dataset.as === 'qz:syl' && !ok); // (the Syllabus Quiz stands out until it's passed)
+    row.classList.toggle('as-wait', row.dataset.as !== 'qz:syl' && AS_GROUPS[0][1].includes(row.dataset.as) && document.body.classList.contains('syl-gate'));
     row.querySelector('.as-mark').innerHTML = asSvg_(flag ? 'flag' : ok ? 'done' : AS_KIND[row.dataset.as] || 'doc');
     row.querySelector('.as-t').textContent = asTitle_(card);
     // Right side: done / Needs Revisions = the status word; otherwise when it's due (Patient Contacts: how many of the 5 first).
