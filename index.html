@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=20">
+<link rel="stylesheet" href="contacts.css?v=21">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -1952,6 +1952,7 @@
     <div class="ai-ra-done" id="raScheduleDone" style="display:none;"></div>
     <div class="ai-ra-form" id="raScheduleForm">
       <div class="ai-desc"><b style="color:var(--navy);">You have two options for clinical shifts.</b> Complete this once your clinical shifts are actually scheduled.</div>
+      <button type="button" class="cc-self" onclick="ccSelfOpen_()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-self-t"><b>Arranging your own clinicals is encouraged.</b><span>Tap for ideas on where to ask</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="ai-ra-opt">
         <div class="ai-ra-opt-h">1. Self-Schedule</div>
         <p>Call your local rescue squad and ask about setting up clinical shifts. Some departments also have a form for this on their website.</p>
@@ -2191,7 +2192,9 @@
   <!-- ============================================================ -->
   <div class="page" id="page-request">
 
-    <!-- Dec 2026 revamp (contacts.css): the two policies in one card, the two requests as tiles. -->
+    <!-- Dec 2026 revamp (contacts.css): the two policies in one card, the two requests as tiles. Above them (Dec 21): arranging
+         their own clinicals is encouraged (ccSelfOpen_: the pop-up with ideas). -->
+    <button type="button" class="cc-self" onclick="ccSelfOpen_()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-self-t"><b>Arranging your own clinicals is encouraged.</b><span>Tap for ideas on where to ask</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="cc-policy">
       <div class="cc-pol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><b>One month's notice.</b> We require at least one month's notice when scheduling clinical shifts. Requests submitted with less notice may not be guaranteed a spot.</p></div>
       <div class="cc-pol warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/></svg><p><b>Attendance and cancellations.</b> No call/no-shows are not acceptable. If you need to cancel, significant advance notice is required so that date can be given to another student. Late cancellations may result in the loss of clinical access, meaning you would need to arrange your own clinical shifts going forward. We rely on a strong relationship with our clinical sites and need to send them reliable students who show up, on time and prepared.</p></div>
@@ -3828,6 +3831,7 @@ function ccExNotice_(kind){
   document.body.appendChild(o);
 }
 function ccOpen(kind, editing){
+  if(!editing && !siteAdminPassword && !(kind === 'tr' && trRecord)){ const miss = pcPreMissing_(); if(miss.length){ pcPreBlock_(miss); return; } } // (pre-clinical requirements first)
   if(!editing && !ccExSeen_(kind)){ ccExNotice_(kind); return; }
   ccInit_();
   const pop = document.getElementById(kind === 'tr' ? 'ccTrPop' : 'ccPcPop');
@@ -6097,17 +6101,65 @@ function ccPreGo_(k){
   if(k === 'vid' || k === 'oth'){ showAppTab('resources'); setTimeout(() => { if(typeof svJumpToLib === 'function') svJumpToLib(); }, 60); return; }
   if(k === 'pci') triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf');
 }
+// Modules 1-2: every quiz in Chapters 1-15 (and Pharmacology) and the two module exams → { done, text }, or null (no portal quizzes).
+function pcModStatus_(){
+  if(typeof QZ === 'undefined' || !QZ || QZ.off || QZ.failed) return null;
+  const keys = Object.keys(QZ.quizzes || {}).filter(k => (/^\d+$/.test(k) && Number(k) <= 15) || k === 'pharm');
+  const ex = ['1', '2'].filter(m => (QZ.exams || {})[m]);
+  const all = keys.length + ex.length, done = keys.filter(k => QZ.quizzes[k].best != null).length + ex.filter(m => QZ.exams[m].score != null && !QZ.exams[m].inProgress).length;
+  return all ? { done: done === all, text: done === all ? 'Done' : done + ' of ' + all + ' done' } : null;
+}
+/* PRE-CLINICAL REQUIREMENTS before starting the forms (Dec 21): Add a Patient Contact / the Clinical Training Record stay closed
+   until Modules 1-2, the Clinical Readiness Quiz, the Review Session: Assessment and the Clinical Readiness Attestation are done
+   (only the ones their class has; the same live status as the checklist). Editing a saved contact, or a Training Record they've
+   already started, isn't blocked; neither is a staff login. */
+function pcPreMissing_(){
+  const out = [], m = pcModStatus_();
+  if(m && !m.done) out.push('Complete Modules 1–2 (every quiz and both module exams)');
+  [['qz:ride', 'Pass the Clinical Readiness Quiz'], ['Review Session Assessment', 'Review Session: Assessment'], ['Ride Along Readiness', 'Clinical Readiness Attestation']].forEach(([k, t]) => {
+    const el = pcPreCard_(k); if(el && el.style.display !== 'none' && !pcPreDone_(el)) out.push(t); });
+  return out;
+}
+function pcPreBlock_(missing){
+  let ov = document.getElementById('pcPrePop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'pcPrePop'; ov.className = 'ai-modal-overlay cc-msgpop';
+    ov.addEventListener('click', e => { if(e.target === ov) pcPreClose_(); });
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = '<div class="ai-modal cc-msgbox" role="dialog" aria-modal="true" aria-labelledby="pcPreH"><h3 id="pcPreH">Finish your pre-clinical requirements first</h3>'
+    + '<p>You haven’t completed the pre-clinical requirements to begin your contacts. Please review the checklist and complete the missing items before continuing.</p>'
+    + '<ul class="cc-miss">' + missing.map(t => '<li>' + escapeHtml_(t) + '</li>').join('') + '</ul>'
+    + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="pcPreClose_()">Close</button><button type="button" class="cc-btn" onclick="pcPreGo_()">Go to Assignments</button></div></div>';
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+}
+function pcPreClose_(){ const ov = document.getElementById('pcPrePop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }
+function pcPreGo_(){
+  pcPreClose_(); showAppTab('assignments');
+  setTimeout(() => { const g = [...document.querySelectorAll('#asList .as-group')].find(x => /clinicals/i.test((x.querySelector('.as-gh') || {}).textContent || '')); if(g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
+}
+/* ARRANGING THEIR OWN CLINICALS (Dec 21): the card on Clinical Requests and in the Schedule Clinicals assignment → this pop-up. */
+function ccSelfOpen_(){
+  let ov = document.getElementById('ccSelfPop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'ccSelfPop'; ov.className = 'ai-modal-overlay cc-msgpop';
+    ov.addEventListener('click', e => { if(e.target === ov) ccSelfClose_(); });
+    ov.innerHTML = '<div class="ai-modal cc-msgbox" role="dialog" aria-modal="true" aria-labelledby="ccSelfH"><h3 id="ccSelfH">Arranging your own clinicals</h3>'
+      + '<p>Students are encouraged to arrange their own clinicals if able. You’ll get more experience with your shifts, at locations you prefer.</p>'
+      + '<p>You can reach out to local rescue squads and fire departments and ask about ride-along opportunities, or to clinics, doctor’s offices, emergency rooms, or any medical setting that would let you shadow and learn while assessing patients and taking a set of vitals.</p>'
+      + '<p>If you’re unable to, that’s not a problem. Just fill out a Clinical Request form!</p>'
+      + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="ccSelfClose_()">Close</button><button type="button" class="cc-btn" onclick="ccSelfReq_()">Fill Out a Clinical Request</button></div></div>';
+    document.body.appendChild(ov);
+  }
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+}
+function ccSelfClose_(){ const ov = document.getElementById('ccSelfPop'); if(ov) ov.style.display = 'none'; if(!document.getElementById('asPop') || document.getElementById('asPop').style.display === 'none') document.body.style.overflow = ''; }
+function ccSelfReq_(){ ccSelfClose_(); if(typeof asClose === 'function') asClose(); showAppTab('ridealong'); showPage('request'); }
 function ccPreClin(){
   const box = document.getElementById('ccPre'); if(!box) return;
   const qzOn = typeof QZ !== 'undefined' && QZ && !QZ.off && !QZ.failed;
   // Modules 1-2: every quiz in Chapters 1-15 (and Pharmacology) and the two module exams.
-  let mod = null;
-  if(qzOn){
-    const keys = Object.keys(QZ.quizzes || {}).filter(k => (/^\d+$/.test(k) && Number(k) <= 15) || k === 'pharm');
-    const ex = ['1', '2'].filter(m => (QZ.exams || {})[m]);
-    const all = keys.length + ex.length, done = keys.filter(k => QZ.quizzes[k].best != null).length + ex.filter(m => QZ.exams[m].score != null && !QZ.exams[m].inProgress).length;
-    if(all) mod = { done: done === all, text: done === all ? 'Done' : done + ' of ' + all + ' done' };
-  }
+  const mod = qzOn ? pcModStatus_() : null;
   const vids = typeof svTracked === 'function' && svTracked() && typeof svState === 'function'
     ? (PC_PRE_VIDEOS.every(id => svState(id).done) ? { done: true, text: 'Watched' } : { done: false, text: PC_PRE_VIDEOS.filter(id => svState(id).done).length + ' of 2 watched' }) : null;
   const cardRow = (k, cardKey, doneWord) => { const el = pcPreCard_(cardKey); if(!el || el.style.display === 'none') return undefined; const d = pcPreDone_(el); return { done: d, text: d ? doneWord : 'Not done yet' }; };

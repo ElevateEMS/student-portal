@@ -305,3 +305,23 @@
 .cc-select.cc-select-wide{ max-width:420px; }
 .ink-type{ position:absolute; z-index:3; box-sizing:border-box; margin:0; padding:0 3px !important; border:1.5px dashed #c2611a !important; border-radius:4px !important;
   background:rgba(255,255,255,.85) !important; font-family:Helvetica, Arial, sans-serif !important; color:#000 !important; line-height:1; outline:none !important; }
+
+/* Dec 21: "Arranging your own clinicals is encouraged." card (Clinical Requests + Schedule Clinicals) and the two message pop-ups
+   (that one, and "Finish your pre-clinical requirements first") */
+.cc-self{ display:flex; align-items:center; gap:12px; width:100%; margin:0 0 16px; padding:12px 14px; text-align:left; background:var(--hm-peach); border:1px solid var(--hm-peach-line);
+  border-radius:12px; cursor:pointer; font:inherit; color:var(--navy); }
+.cc-self:hover{ border-color:#e9b98f; }
+.cc-self .cc-ic{ width:36px; height:36px; background:var(--white); }
+.cc-self .cc-ic svg{ width:19px; height:19px; fill:none; stroke:#c2611a; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cc-self-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.cc-self-t b{ font-size:14px; font-weight:800; }
+.cc-self-t span{ font-size:12.5px; color:var(--hm-muted); }
+.ai-ra-form .cc-self{ margin:10px 0 14px; }
+.cc-msgpop{ z-index:210; }
+.cc-msgbox{ max-width:520px; padding:24px 26px; }
+.cc-msgbox h3{ margin:0 0 10px; font-size:18px; font-weight:800; color:var(--navy); }
+.cc-msgbox p{ margin:0 0 10px; font-size:14px; line-height:1.6; color:var(--navy); }
+.cc-miss{ list-style:none; margin:4px 0 14px; padding:0; display:grid; gap:6px; }
+.cc-miss li{ position:relative; padding:8px 12px 8px 30px; background:#fdf1e7; border:1px solid #f4d3b6; border-radius:9px; font-size:13.5px; font-weight:600; color:var(--navy); }
+.cc-miss li::before{ content:''; position:absolute; left:12px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:var(--orange); }
+.cc-msgbtns{ display:flex; justify-content:flex-end; gap:8px; margin-top:6px; flex-wrap:wrap; }
