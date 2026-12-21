@@ -1274,7 +1274,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=8">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=26">
+<link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
 <link rel="stylesheet" href="contacts.css?v=13">
@@ -1469,6 +1469,13 @@
   <span class="hm-a2hs-t">Add the portal to your home screen for one-tap access</span>
   <button type="button" class="hm-a2hs-how" onclick="showInfoModal('addToHomeScreen')">How</button>
   <button type="button" class="hm-a2hs-x" onclick="hmA2hsHide()" aria-label="Don't show this again">×</button>
+</div>
+<!-- Due soon (Dec 2026; home.css .hm-due): assignments not done that are due within a week or past due. hmDuePaint_ fills it. -->
+<div class="hm-due" id="hmDue" hidden>
+  <span class="hm-due-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+  <span class="hm-due-t" id="hmDueT"></span>
+  <button type="button" class="hm-due-go" id="hmDueGo" onclick="hmDueOpen()">Open</button>
+  <button type="button" class="hm-due-x" onclick="hmDueHide()" aria-label="Hide for today">&times;</button>
 </div>
 <section class="hm-progress" id="hmProgress" style="display:none;" aria-label="Your progress">
   <div class="hm-stat" id="hmLockBox"><div class="hm-stat-l" id="hmLockL">All coursework due</div><div class="hm-stat-v" id="hmLock">–</div></div>
@@ -5758,7 +5765,7 @@ function setAssignmentCollapsed_(itemEl, collapsed){
    --------------------------------------------------------- */
 const AS_GROUPS = [
   ['Getting Started', ['First Class Paperwork Signatures', 'Ride Along Agreement', 'Orientation Roster', 'Fingerprinting', 'CPR Card']],
-  ['Clinicals', ['Vital Signs Practice', 'qz:ride', 'Review Session Assessment', 'Ride Along Readiness', 'Ride Alongs Scheduled', 'Ride Along Paperwork & Patient Contacts']],
+  ['Clinicals', ['Ride Alongs Scheduled', 'qz:ride', 'Review Session Assessment', 'Ride Along Readiness', 'Vital Signs Practice', 'Ride Along Paperwork & Patient Contacts']],
   ['Academy Week', ['Test Prep Practice Quiz', 'Academy Week Compliance']],
 ];
 // Each row's icon (what kind of thing it is) in a peach square; done = a green square with a check, Needs Revisions = orange.
@@ -5846,7 +5853,82 @@ function asPaint(){
   if(a) a.textContent = done;
   if(t) t.textContent = n;
   if(bar){ const p = n ? Math.round(done / n * 100) : 0; bar.style.width = p + '%'; bar.style.setProperty('--p', Math.max(p, 1)); }
+  hmDuePaint_();
 }
+// DUE SOON (Home, Dec 2026; home.css .hm-due): every assignment row that isn't done (or Needs Revisions, which has its own
+// orange "!"), isn't closed, and has a date in its due line within AS_SOON_DAYS days or already past. One item: its name + Open;
+// several: a count + View → a pop-up list. Each item does what its Assignments row does. ✕ hides it until tomorrow.
+const AS_SOON_DAYS = 7;
+let hmDueItems = [];
+function asDueDate_(card){
+  const el = card.querySelector('.ai-due'), t = el ? el.textContent.trim() : '';
+  if(!t || el.classList.contains('unset') || /^closed/i.test(t)) return null;
+  const all = [...t.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,\s*(\d{4}))?/g)];
+  if(!all.length) return null;
+  const m = all[all.length - 1], mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]), now = new Date();
+  const d = new Date(m[3] ? +m[3] : now.getFullYear(), mon, +m[2], 23, 59, 59);
+  if(!m[3] && d - now < -180 * 864e5) d.setFullYear(d.getFullYear() + 1); // (no year: the nearest one)
+  return d;
+}
+function hmDueDay_(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+// "Past due" / "Due today" / "Due tomorrow" / "Due 1/14"
+function hmDueWord_(it){
+  if(it.past) return 'Past due';
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), n = Math.round((day(it.d) - day(new Date())) / 864e5);
+  return n <= 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + (it.d.getMonth() + 1) + '/' + it.d.getDate();
+}
+function hmDuePaint_(){
+  const box = document.getElementById('hmDue');
+  if(!box) return;
+  const now = Date.now();
+  hmDueItems = [...document.querySelectorAll('#asList [data-as]')].filter(row => !row.hidden && !row.classList.contains('done') && !row.classList.contains('flag') && !row._card.classList.contains('ai-closed'))
+    .map(row => ({ row, d: asDueDate_(row._card), t: asTitle_(row._card) }))
+    .filter(it => it.d && it.d - now <= AS_SOON_DAYS * 864e5)
+    .map(it => Object.assign(it, { past: it.d < now }))
+    .sort((a, b) => a.d - b.d);
+  let off = false;
+  try{ off = localStorage.getItem('hmDueX:' + siteEmail) === hmDueDay_(); }catch(e){}
+  if(!hmDueItems.length || off){ box.hidden = true; return; }
+  const past = hmDueItems.filter(it => it.past).length, one = hmDueItems.length === 1 ? hmDueItems[0] : null;
+  box.classList.toggle('past', past > 0);
+  document.getElementById('hmDueT').innerHTML = one
+    ? '<b>' + escapeHtml_(one.t) + '</b> <span class="hm-due-w">' + (one.past ? 'is past due' : 'is ' + hmDueWord_(one).toLowerCase()) + '</span>'
+    : '<b>' + hmDueItems.length + ' assignments</b> <span class="hm-due-w">' + (past === hmDueItems.length ? 'are past due' : past ? 'need attention · ' + past + ' past due' : 'due this week') + '</span>';
+  document.getElementById('hmDueGo').textContent = one ? 'Open' : 'View';
+  box.hidden = false;
+}
+function hmDueHide(){
+  try{ localStorage.setItem('hmDueX:' + siteEmail, hmDueDay_()); }catch(e){}
+  document.getElementById('hmDue').hidden = true;
+}
+function hmDueOpen(){
+  if(hmDueItems.length === 1){ hmDueItems[0].row.click(); return; }
+  let pop = document.getElementById('hmDuePop');
+  if(!pop){
+    pop = document.createElement('div');
+    pop.id = 'hmDuePop'; pop.className = 'ai-modal-overlay as-pop hm-duepop'; pop.style.display = 'none';
+    pop.innerHTML = '<div class="ai-modal as-box" role="dialog" aria-modal="true" aria-labelledby="hmDuePopH"><button type="button" class="as-x" onclick="hmDueClose()" aria-label="Close">&times;</button>'
+      + '<div class="hm-duepop-body"><h3 id="hmDuePopH">Due soon</h3><div class="as-rows" id="hmDueList"></div></div></div>';
+    pop.addEventListener('click', e => { if(e.target === pop) hmDueClose(); });
+    document.body.appendChild(pop);
+  }
+  const list = document.getElementById('hmDueList');
+  list.innerHTML = '';
+  hmDueItems.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'as-row' + (it.past ? ' hm-due-past' : '');
+    b.innerHTML = '<span class="as-mark">' + asSvg_(AS_KIND[it.row.dataset.as] || 'doc') + '</span><span class="as-main"><span class="as-t">' + escapeHtml_(it.t) + '</span></span><span class="as-st">' + hmDueWord_(it) + '</span>' + AS_GO;
+    b.addEventListener('click', () => { hmDueClose(); it.row.click(); });
+    list.appendChild(b);
+  });
+  pop.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function hmDueClose(){
+  const pop = document.getElementById('hmDuePop');
+  if(pop && pop.style.display !== 'none'){ pop.style.display = 'none'; document.body.style.overflow = ''; }
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') hmDueClose(); });
 function asOpen(card){
   asClose();
   let pop = document.getElementById('asPop');
