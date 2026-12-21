@@ -293,3 +293,6 @@
 @media (max-width: 640px){ .cc-skel .sk-tiles{ grid-template-columns:1fr; } }
 .cc-loaderr{ padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--white); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .cc-loaderr .status-msg{ margin:0; }
+/* Dec 21: the count line as a sentence ("3 forms need fixing. Please also review the general feedback above.") */
+.cc-notes-n{ font-size:13.5px; font-weight:700; color:var(--navy); text-transform:none; letter-spacing:0; line-height:1.5; }
+.cc-notes-n span{ font-weight:500; color:var(--hm-muted); }

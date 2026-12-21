@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=17">
+<link rel="stylesheet" href="contacts.css?v=18">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -3906,11 +3906,7 @@ const pcFix_ = c => {
   return ok.length ? { note: ok.join('\n'), good: true, updated: false } : null;
 };
 const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return !n ? null : (rv.good || {}).tr ? { note: n, good: true, updated: false } : { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) }; };
-// General feedback (the review's note for all contacts): one more to fix until every contact and the Training Record were saved since.
-const pcGenOpen_ = () => { const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.note) return false; const at = Number(rv.at) || 0;
-  const good = f => !!(f && f.good); // (the ones marked Looks good don't have to change)
-  return !(pcContacts.length && pcContacts.every(c => good(pcFix_(c)) || (Number(c.updatedAt) || 0) > at) && trRecord && (good(pcTrFix_()) || (Number(trRecord.updatedAt) || 0) > at)); };
-const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated && !f.good; }).length + (pcTrFix_() && !pcTrFix_().updated && !pcTrFix_().good ? 1 : 0) + (pcGenOpen_() ? 1 : 0);
+const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated && !f.good; }).length + (pcTrFix_() && !pcTrFix_().updated && !pcTrFix_().good ? 1 : 0); // (forms only: general feedback is its own line, Dec 21)
 const pcFixHtml_ = f => f.good ? `<span class="cc-fixtag good">Looks good</span><span class="cc-fixnote good">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`
   : `<span class="cc-fixtag${f.updated ? ' ok' : ''}">${f.updated ? 'Updated' : 'Needs a fix'}</span>` + (f.updated ? '' : `<span class="cc-fixnote">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`);
 function pcUploads_(){
@@ -4027,7 +4023,7 @@ function pcUpdateDashboardView(){
     el.className = 'cc-review' + (rv && rv.status ? ' ' + rv.status : '');
     const fixN = pcFixCount_();
     el.textContent = !rv || !rv.status ? '' : rv.status === 'approved' ? 'Reviewed and approved.'
-      : rv.status === 'revisions' ? 'Needs revisions' + (fixN ? ': ' + fixN + ' item' + (fixN === 1 ? '' : 's') + ' to fix' : '') + '. See the notes above.' : 'Not accepted. See the note above, and please contact us.'; // (the notes themselves: ccNotes)
+      : rv.status === 'revisions' ? 'Needs revisions' + (fixN ? ': ' + fixN + ' form' + (fixN === 1 ? '' : 's') + ' to fix' : '') + '. See the notes above.' : 'Not accepted. See the note above, and please contact us.'; // (the notes themselves: ccNotes)
     const re = document.querySelector('#pc-submitted-summary .cc-reopen'); if(re) re.textContent = rv && rv.status === 'revisions' ? 'Reopen to fix' : 'Reopen to add or edit';
   }
 }
@@ -6091,8 +6087,9 @@ function ccNotesPaint_(){
   box.innerHTML = '<div class="cc-notes-h"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>'
     + (rv.status === 'approved' ? 'Note' : 'Notes') + ' from ' + escapeHtml_(rv.from || 'your instructor') + '</b></div>'
     + (rv.note ? '<p class="cc-notes-all">' + (gen ? '<b>General feedback:</b> ' : '') + escapeHtml_(rv.note).replace(/\n/g, '<br>') + '</p>' : '')
-    + (rv.status === 'revisions' ? '<p class="cc-notes-n">' + (left ? left + ' item' + (left === 1 ? ' needs' : 's need') + ' fixing' : 'Everything is updated. Submit again when you’re ready.')
-      + (fold ? '<span>: each note is on its item below</span> <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(true)">Show list</button>'
+    + (rv.status === 'revisions' ? '<p class="cc-notes-n">' + (left ? left + ' form' + (left === 1 ? ' needs' : 's need') + ' fixing.' + (gen ? ' Please also review the general feedback above.' : '')
+        : gen ? 'Your forms are updated. Please review the general feedback above, then submit again.' : 'Everything is updated. Submit again when you’re ready.')
+      + (fold ? '<span> Each note is on its form below.</span> <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(true)">Show list</button>'
         : pcReopened && fixes.length ? ' <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(false)">Hide list</button>' : '') + '</p>' : '')
     + (fixes.length && !fold ? '<div class="as-rows cc-notes-list">'
       + fixes.map(x => '<button type="button" class="as-row" onclick="' + x.go + '"><span class="as-main"><span class="as-t">' + x.name + '</span>'
