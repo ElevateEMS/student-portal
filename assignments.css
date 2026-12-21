@@ -133,3 +133,11 @@
   .as-popbody{ padding:calc(18px + env(safe-area-inset-top, 0px)) 16px calc(22px + env(safe-area-inset-bottom, 0px)); }
   .as-x{ top:calc(12px + env(safe-area-inset-top, 0px)); right:12px; }
 }
+
+/* Dec 20: in the pop-up the instructions are just open (no Instructions button); a closed assignment's note; the roster
+   card's drawn lock. */
+.as-popbody .ai-instr-btn{ display:none !important; }
+.as-popbody .ai-instr-body, .as-popbody .ai-instr-body[hidden]{ display:block !important; margin:4px 0 14px; padding:12px 14px; background:#fdf1e7; border:1px solid #f4d3b6; border-radius:10px; font-size:13.5px; line-height:1.55; color:var(--navy); }
+.ai-closed-note{ margin:0 0 12px; padding:9px 12px; border-radius:8px; background:#fdecea; color:#b42318; font-size:13px; font-weight:700; }
+.assignment-item.ai-closed .ai-file-field, .assignment-item.ai-closed .ai-btn{ opacity:.5; }
+.ai-lock{ width:15px; height:15px; margin-right:6px; vertical-align:-2px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }

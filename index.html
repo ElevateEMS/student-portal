@@ -1276,12 +1276,12 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
-<link rel="stylesheet" href="assignments.css?v=8">
+<link rel="stylesheet" href="assignments.css?v=9">
 <link rel="stylesheet" href="contacts.css?v=6">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=35"></script>
+<script src="quizzes.js?v=36"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=5"></script>
 </head>
@@ -1913,7 +1913,7 @@
       <div class="ai-title">Clinical Readiness Attestation</div>
       <span class="ai-status pending" data-status-label>Not Completed</span>
     </div>
-    <div class="ai-due"></div>
+    <div class="ai-due">Required before your first clinical shift.</div>
     <div class="ai-desc">Confirm you've completed everything required before beginning your patient contacts.</div>
     <div class="ai-checkbox-row" style="align-items:flex-start;">
       <input type="checkbox" id="attest-ridealongreadiness" data-attest-checkbox style="margin-top:2px;">
@@ -5767,6 +5767,7 @@ function asBuild_(){
       if(k === 'Ride Along Paperwork & Patient Contacts'){ showAppTab('ridealong'); showPage('contacts'); return; }
       if(k === 'Ride Along Agreement'){
         const signed = (card.querySelector('[data-status-label]') || {}).classList.contains('done');
+        if(!signed && assignLocked_()){ asOpen(card); return; } // (closed: its card says so)
         showAppTab('ridealong'); showPage('paperwork'); if(!signed) showRideAlongAgreementPage(); return;
       }
       asOpen(card);
@@ -5787,7 +5788,8 @@ function asDue_(card){
   if(!t || el.classList.contains('unset')) return '';
   if(/^closed/i.test(t)) return 'Closed';
   const all = [...t.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/g)];
-  if(!all.length) return t.length <= 48 ? t.replace(/\.$/, '') : ''; // (a short line with no date, e.g. "Required before your first clinical shift")
+  const short = t.replace(/\s*\([^)]*\)\s*\.?$/, '').replace(/\.$/, ''); // (the part in parentheses comes off: Vital Signs)
+  if(!all.length) return short.length <= 48 ? short : ''; // (a short line with no date, e.g. "Required before your first clinical shift")
   const m = all[all.length - 1], mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]) + 1;
   return (/^extended/i.test(t) ? 'Extended to ' : 'Due ') + mon + '/' + m[2];
 }
@@ -5802,7 +5804,7 @@ function asPaint(){
     row.querySelector('.as-t').textContent = asTitle_(card);
     // Right side: done / Needs Revisions = the status word; otherwise when it's due (Patient Contacts: how many of the 5 first).
     const pcN = row.dataset.as === 'Ride Along Paperwork & Patient Contacts' && typeof pcTotal_ === 'function' ? pcTotal_() : 5;
-    row.querySelector('.as-st').textContent = ok || flag ? (label ? label.textContent.trim() : '') : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
+    row.querySelector('.as-st').textContent = ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
     if(shown){ n++; if(ok) done++; }
   });
   document.querySelectorAll('#asList .as-group').forEach(g => { g.hidden = !g.querySelector('[data-as]:not([hidden])'); });
@@ -6397,7 +6399,7 @@ function renderRosterCard_(info){
     body.innerHTML = '<div class="ai-roster-box absent">You were marked absent for orientation' + (info.dateText ? ' on <b>' + esc(info.dateText) + '</b>' : '')
       + '. Please email us to schedule a make-up orientation. Your roster will be ready to sign once you\u2019ve attended.</div>';
   }else if(info.state === 'locked'){
-    body.innerHTML = '<div class="ai-roster-box lock">🔒 Signing opens <b>' + esc(info.opensText || 'when orientation starts') + '</b>, when orientation starts.</div>'
+    body.innerHTML = '<div class="ai-roster-box lock"><svg class="ai-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' + (info.opensText ? 'Signing opens <b>' + esc(info.opensText) + '</b>, when orientation starts.' : 'Signing opens when orientation starts.') + '</div>'
       + '<button type="button" class="ai-btn" disabled>Sign the Roster</button>';
   }else{
     body.innerHTML = (info.pastDue ? '<div class="ai-roster-box late">This was due <b>' + esc(info.dueText || '') + '</b>. Please sign now: it\u2019s still required for the state records.</div>' : '')
@@ -6429,7 +6431,8 @@ async function loadAssignmentDeadlines(){
     // Same deadline as the Academy Week Readiness & Compliance Attestation
     // (8:00 AM the day before Academy Week) — not a separate computed value.
     setDeadlineText('pcDue', d.academyWeekReadiness);
-    setDeadlineText('scheduleRaDue', d.academyWeekReadiness);
+    setDeadlineText('scheduleRaDue', d.scheduleClinicals || d.academyWeekReadiness); // (30 days before Academy Week)
+    assignLockAt = Number(d.lockAt) || 0; applyAssignLock_(); // (assignments close at the final coursework deadline)
     setDeadlineText('testPrepDue', d.academyWeekReadiness);
 
     // Tuition card: this student's own status (Student Hub hubTuition_: paid boxes E / F, amount, due dates), or just the
@@ -6443,6 +6446,27 @@ async function loadAssignmentDeadlines(){
   }
 }
 
+// ASSIGNMENTS CLOSE (Dec 2026) at the final coursework deadline (the server's lockAt: 8 AM the day before Academy Week,
+// or a custom schedule's last date). The CPR Card and patient contacts stay open through Academy Week; the Clinical
+// Readiness Quiz closes on the quiz server; the Review Session Assessment has nothing to submit. The server says no too.
+let assignLockAt = 0;
+const ASSIGN_LOCK_EXEMPT = ['CPR Card', 'Ride Along Paperwork & Patient Contacts', 'Review Session Assessment'];
+const assignLocked_ = () => !!assignLockAt && Date.now() > assignLockAt && !siteAdminPassword;
+function applyAssignLock_(){
+  const on = assignLocked_();
+  document.querySelectorAll('.assignment-item[data-assignment]').forEach(card => {
+    if(ASSIGN_LOCK_EXEMPT.includes(card.dataset.assignment)) return;
+    card.classList.toggle('ai-closed', on);
+    let note = card.querySelector('.ai-closed-note');
+    if(on && !note){
+      note = document.createElement('div'); note.className = 'ai-closed-note';
+      note.textContent = 'Closed: the coursework deadline has passed. Contact Elevate EMS staff if you need help.';
+      const due = card.querySelector('.ai-due'); (due || card.querySelector('.ai-head')).after(note);
+    }
+    if(!on && note) note.remove();
+    card.querySelectorAll('input, button:not(.ai-instr-btn), select, textarea').forEach(el => { if(on) el.dataset.lockDis = el.disabled ? '' : '1'; if(on) el.disabled = true; else if(el.dataset.lockDis === '1'){ el.disabled = false; delete el.dataset.lockDis; } });
+  });
+}
 function setDeadlineText(elId, text){
   const el = document.getElementById(elId);
   if(!el) return;

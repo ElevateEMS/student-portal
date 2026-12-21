@@ -409,7 +409,7 @@ function qzPaintRide_(){
   const wasDone = card.classList.contains('ai-done');
   card.classList.toggle('ai-done', passed);
   if(passed && !wasDone) setAssignmentCollapsed_(card, true); else if(!passed) setAssignmentCollapsed_(card, false);
-  card.querySelector('.ai-due').textContent = passed || !q.dueText ? '' : q.closed ? 'Closed: ask your instructor if you still need to take it' : (q.extended ? 'Extended to ' : 'Due ') + q.dueText;
+  card.querySelector('.ai-due').textContent = passed ? '' : q.closed ? 'Closed: ask your instructor if you still need to take it' : 'Required before your first clinical shift.'; // (it closes with the rest of the coursework)
   card.querySelector('[data-qz-ride-line]').innerHTML = q.best != null
     ? `Grade: <b>${qzPct(q.best)}</b> · ${q.tries ? `${q.tries} ${q.tries === 1 ? 'attempt' : 'attempts'}` : 'set by your instructor'} · ${q.passMark}% to pass` : `${q.passMark}% to pass. You can retake it as many times as you need.`;
   const btn = card.querySelector('[data-qz-ride-btn]');
