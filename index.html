@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=7">
+<link rel="stylesheet" href="contacts.css?v=8">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -2156,10 +2156,10 @@
     </div>
 
     <h3 class="as-gh">Clinical Paperwork</h3>
-    <p class="cc-lede">Print these and bring them to every clinical shift to collect preceptor signatures, whichever agency you ride with.</p>
+    <p class="cc-lede">Print these and bring them to your clinical shifts for preceptor signatures, or fill them out digitally on the <a href="#" onclick="showPage('contacts'); return false;">My Contacts</a> page. Either way, you submit them on My Contacts.</p>
     <div class="cc-ptiles">
         <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Patient Contact Instructions</b><span class="cc-psub">Read this before filling out your paperwork</span><div class="cc-pbtns"><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf')">Download</button></div></div>
-        <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Clinical Training Record</b><span class="cc-psub">VDH Form TR-05: every contact and rotation, with preceptor signatures</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('tr')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button></div></div>
+        <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Clinical Training Record</b><span class="cc-psub">VDH Form TR-05: a summary of every patient contact, with preceptor signatures</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('tr')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button></div></div>
         <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Patient Contact Form</b><span class="cc-psub">One per patient contact: a full PCR-style write-up</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('pc')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button></div></div>
     </div>
 
@@ -2225,7 +2225,7 @@
 
       <!-- Progress (pcRenderProgress): one slim bar: contacts out of 10 (a tick at the 5 minimum) and the Training Record. -->
       <section class="cc-slim" aria-label="Your progress">
-        <span class="cc-sl">Contacts <b id="ccN">0</b>/10</span>
+        <span class="cc-sl">Contacts <b id="ccN">0</b><span class="cc-slash">/</span>10</span>
         <div class="hm-bar cc-bar" title="5 contacts minimum"><i id="pc-progress-bar"></i><span class="cc-tick"></span></div>
         <span class="cc-trs" id="ccTr">Training Record not started</span>
       </section>
@@ -3878,13 +3878,24 @@ function ccClose(){
 // changed. Sending every photo on every save went over Google's 50 MB limit around the 8th contact.
 // c.pending / trPending: changed here, not confirmed saved in their Drive folder yet.
 let trPending = false;
-const pcMeta_ = c => c ? Object.assign({ index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64, inkBase64b: c.inkBase64b }, c.count > 1 ? { count: c.count } : {}) : null; // (inkBase64b: the Training Record's back page; count: several contacts in one file)
+const pcMeta_ = c => c ? Object.assign({ index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64, inkBase64b: c.inkBase64b }, c.count > 1 ? { count: c.count } : {}, c.updatedAt ? { updatedAt: c.updatedAt } : {}) : null; // (inkBase64b: the Training Record's back page; count: several contacts in one file)
 const pcFull_ = c => Object.assign({ index: c.index, fileBase64: c.fileBase64, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 }, c.count > 1 ? { count: c.count } : {});
 // How many contacts they have (a file with several counts as that many), the number after the last one, and a contact's name.
 const pcCount_ = c => Math.max(1, Number(c && c.count) || 1);
 const pcTotal_ = () => pcContacts.reduce((n, c) => n + pcCount_(c), 0);
 const pcNextIndex_ = () => pcContacts.reduce((m, c) => Math.max(m, c.index + pcCount_(c) - 1), 0) + 1;
 const pcName_ = c => pcCount_(c) > 1 ? 'Contacts #' + c.index + '–' + (c.index + pcCount_(c) - 1) : 'Contact #' + c.index;
+// Instructor feedback (Admin app: Needs revisions, with notes on specific items, pwReview.items { tr | "1"…: note }):
+// a contact's note (any number in a combined file's range), and whether they've saved it since the review (Updated).
+const pcFix_ = c => {
+  const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.items) return null;
+  const notes = [];
+  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)]; if(n) notes.push(pcCount_(c) > 1 ? '#' + i + ': ' + n : n); }
+  return notes.length ? { note: notes.join('\n'), updated: (Number(c.updatedAt) || 0) > (Number(rv.at) || 0) } : null;
+};
+const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return n ? { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) } : null; };
+const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated; }).length + (pcTrFix_() && !pcTrFix_().updated ? 1 : 0);
+const pcFixHtml_ = f => `<span class="cc-fixtag${f.updated ? ' ok' : ''}">${f.updated ? 'Updated' : 'Needs a fix'}</span>` + (f.updated ? '' : `<span class="cc-fixnote">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`);
 function pcUploads_(){
   return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
 }
@@ -3990,8 +4001,10 @@ function pcUpdateDashboardView(){
     // The paperwork review (Admin app), when there is one.
     const rv = pcReview_, el = document.getElementById('ccReview');
     el.className = 'cc-review' + (rv && rv.status ? ' ' + rv.status : '');
+    const fixN = pcFixCount_();
     el.textContent = !rv || !rv.status ? '' : rv.status === 'approved' ? 'Reviewed and approved.'
-      : rv.status === 'revisions' ? 'Needs revisions' + (rv.note ? ': ' + rv.note : '. Reopen to fix and resubmit.') : 'Not accepted. Please contact us.' + (rv.note ? ' ' + rv.note : '');
+      : rv.status === 'revisions' ? 'Needs revisions' + (rv.note ? ': ' + rv.note : '.') + (fixN ? ' ' + fixN + ' item' + (fixN === 1 ? '' : 's') + ' need' + (fixN === 1 ? 's' : '') + ' fixing.' : '') : 'Not accepted. Please contact us.' + (rv.note ? ' ' + rv.note : '');
+    const re = document.querySelector('#pc-submitted-summary .cc-reopen'); if(re) re.textContent = rv && rv.status === 'revisions' ? 'Reopen to fix' : 'Reopen to add or edit';
   }
 }
 
@@ -4018,7 +4031,7 @@ function pcRenderProgress(){
   if(tr){ tr.textContent = trainingMet ? 'Training Record saved ✓' : 'Training Record not started'; tr.className = 'cc-trs' + (trainingMet ? ' ok' : ''); }
   // The tile: a small "✓ Saved" once it's on file, and that it saves on its own (a form 3 seconds after each stroke; an upload when both pages are in).
   const trSub = document.getElementById('ccTrSub');
-  if(trSub) trSub.innerHTML = (trainingMet ? '<span class="cc-ok">✓ Saved</span> · ' : 'Fill out or upload · ') + 'saves automatically as you go';
+  if(trSub) trSub.innerHTML = (trainingMet ? '<span class="cc-ok">✓ Saved</span> · ' : 'Fill out or upload · ') + 'saves automatically as you go' + (pcTrFix_() ? '<br>' + pcFixHtml_(pcTrFix_()) : '');
   set('ccPcSub', 'Contact #' + pcNextIndex_());
 
   // What's left before they can submit (or that they're ready).
@@ -4041,12 +4054,12 @@ function pcRenderContactsList(){
   }
   const clip = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
   list.innerHTML = pcContacts.map(c => `
-    <div class="as-row cc-static">
+    <div class="as-row cc-static${pcFix_(c) && !pcFix_(c).updated ? ' cc-needsfix' : ''}">
       <span class="as-mark">${clip}</span>
-      <span class="as-main"><span class="as-t">${pcName_(c)}</span><span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span></span>
+      <span class="as-main"><span class="as-t">${pcName_(c)}</span><span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span>${pcFix_(c) ? pcFixHtml_(pcFix_(c)) : ''}</span>
       <span class="cc-acts">
         <button type="button" class="cc-btn ghost" onclick="pcDownloadContact(${c.index})">Download</button>
-        <button type="button" class="cc-btn" onclick="pcEditContact(${c.index})">Edit</button>
+        <button type="button" class="cc-btn" onclick="pcEditContact(${c.index})">${c.method === 'Uploaded Photo' ? 'Re-upload' : 'Edit'}</button>
       </span>
     </div>`).join('');
 }
@@ -4349,7 +4362,7 @@ function trScheduleAutosave_(){
 }
 async function trAutosaveNow_(){
   if(trMethod !== 'form' || !trHasInk_()) return; // nothing drawn (yet) to save
-  trRecord = await trFormRecord_();
+  trRecord = await trFormRecord_(); trRecord.updatedAt = Date.now();
   trPending = true;
   await pcSyncDraft();
   pcRenderProgress();
@@ -4364,7 +4377,7 @@ async function trAutosaveNow_(){
 async function trUploadChosen_(){
   const out = await trUploadRecord_();
   if(!out.record) return; // (still waiting on the other page; Save says what's missing)
-  trRecord = out.record;
+  trRecord = out.record; trRecord.updatedAt = Date.now();
   trPending = true;
   await pcSyncDraft();
   pcRenderProgress();
@@ -4483,13 +4496,13 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
     const existing = pcContacts.find(c => c.index === pcEditingIndex);
     if(existing){
       existing.fileBase64 = fileBase64; existing.fileMimeType = fileMimeType; existing.method = methodLabel;
-      existing.inkBase64 = inkBase64; existing.pending = true;
+      existing.inkBase64 = inkBase64; existing.pending = true; existing.updatedAt = Date.now();
       if(count > 1) existing.count = count; else delete existing.count;
     }
     savedIndex = pcEditingIndex;
   }else{
     const nextIndex = pcNextIndex_();
-    pcContacts.push(Object.assign({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true }, count > 1 ? { count } : {}));
+    pcContacts.push(Object.assign({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true, updatedAt: Date.now() }, count > 1 ? { count } : {}));
     savedIndex = nextIndex;
   }
   // Pass the just-changed index so the backend force-overwrites that one
@@ -4564,6 +4577,7 @@ async function trSave(){
     if(!out.record){ setStatus(status, false, out.error); return; }
     trRecord = out.record;
   }
+  trRecord.updatedAt = Date.now(); // (after a review: shows Updated)
   trPending = true;
   pcSyncDraft();
   pcRenderProgress();
@@ -5955,7 +5969,8 @@ function renderPwReview_(rv){
   if(!box || !card) return;
   const label = card.querySelector('[data-status-label]');
   label.classList.remove('flag');
-  pcReview_ = rv || null; if(typeof pcUpdateDashboardView === 'function' && document.getElementById('pc-summary-counts')) pcUpdateDashboardView();
+  pcReview_ = rv || null;
+  if(typeof pcUpdateDashboardView === 'function' && document.getElementById('pc-summary-counts')){ pcUpdateDashboardView(); pcRenderContactsList(); pcRenderProgress(); } // (feedback on each item)
   if(!rv || !rv.status){ box.style.display = 'none'; box.innerHTML = ''; return; }
   const note = rv.note ? '<span class="pw-note">' + escapeHtml_(rv.note) + '</span>' : '';
   box.className = 'ai-pw-review ' + rv.status;
