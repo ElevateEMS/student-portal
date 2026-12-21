@@ -3956,6 +3956,12 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
   const status = document.getElementById('pc-login-status');
 
   pcCohort = cohort; pcName = name; pcEmail = email; pcAdminPassword = adminPassword || "";
+  // A clean slate first (Dec 21): no earlier student's contacts, review, or writing on the forms while theirs loads.
+  pcContacts = []; trRecord = null; pcLocked = false; pcReopened = false; pcReview_ = null;
+  try{ pcInk.clear(); trInk.clear(); trInk2.clear(); }catch(e){}
+  try{ if(pcMethod) pcSelectMethod(''); if(trMethod) trSelectMethod(''); }catch(e){}
+  { const d = document.getElementById('pc-dashboard'), g = document.getElementById('pc-login-gate'), n = document.getElementById('ccNotes');
+    if(d) d.style.display = 'none'; if(g) g.style.display = ''; if(n){ n.hidden = true; n.innerHTML = ''; } }
   { const sk = document.getElementById('pc-skel'), er = document.getElementById('pc-load-err'); if(sk) sk.hidden = false; if(er) er.hidden = true; } // (loading again: the placeholder, not an old error)
 
   try{
@@ -5020,7 +5026,19 @@ function forceReturnToLogin(){
   // cohort's document instead of fetching the new one.
   resDocCache = {};
   closeCohortDocumentViewer();
+  // Then a fresh page (Dec 21): nothing the last student had loaded (contacts, their writing on the forms, notes, statuses)
+  // can still be on any page for the next person. A moment first, so the sign-out reaches the script.
+  document.getElementById('app-shell').innerHTML = '';
+  setTimeout(() => { // (a message set just after, like "your exam was moved to another device", shows again after the reload)
+    try{ const st = document.getElementById('site-login-status'); if(st && st.textContent.trim()) sessionStorage.setItem('siteOutMsg', JSON.stringify({ t: st.textContent, c: st.className })); }catch(e){}
+    location.reload();
+  }, 400);
 }
+(function(){ // (that message, after the reload)
+  try{ const m = JSON.parse(sessionStorage.getItem('siteOutMsg') || 'null'); if(!m) return; sessionStorage.removeItem('siteOutMsg');
+    const show = () => { const st = document.getElementById('site-login-status'); if(st){ st.textContent = m.t; st.className = m.c; } };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show(); }catch(e){}
+})();
 
 // Checks this student's access level for the cohort they just logged into
 // — 'full', 'resources' (Former cohort — Course Content only), or 'denied'
@@ -5878,7 +5896,7 @@ const AS_ICON = {
   attest: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
   doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   done: '<path d="M5.5 12.5l4.2 4.2L18.5 8"/>',
-  flag: '<path d="M12 6.5v7.5M12 17.6v.4"/>',
+  flag: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.4v.3"/>', // (a warning triangle, Dec 21)
 };
 const AS_KIND = { 'First Class Paperwork Signatures': 'upload', 'Fingerprinting': 'upload', 'CPR Card': 'upload', 'Vital Signs Practice': 'upload',
   'Orientation Roster': 'sign', 'Ride Along Agreement': 'sign', 'qz:ride': 'steth', 'Review Session Assessment': 'cal', 'Ride Alongs Scheduled': 'cal',
