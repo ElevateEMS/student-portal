@@ -277,3 +277,19 @@
 /* Dec 21: items marked Looks good in the review (an example to keep): green, not counted as a fix */
 .cc-fixtag.good{ background:#e6f4ea; color:#1e7e34; }
 .cc-fixnote.good{ background:#eef8f1; border-color:#bfe3cb; }
+
+/* My Contacts loading (Dec 21): the page's own shapes while their contacts load (slim bar, two tiles, rows), shimmering */
+.cc-skel{ display:grid; gap:16px; }
+.cc-skel[hidden], .cc-loaderr[hidden]{ display:none; }
+.cc-skel i{ display:block; border-radius:12px; background:linear-gradient(90deg, #f3ece4 25%, #faf6f1 50%, #f3ece4 75%); background-size:200% 100%; animation:ccSk 1.3s ease-in-out infinite; }
+.cc-skel .sk-bar{ height:46px; }
+.cc-skel .sk-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.cc-skel .sk-tiles i{ height:92px; }
+.cc-skel .sk-h{ width:130px; height:14px; border-radius:6px; margin-top:6px; }
+.cc-skel .sk-rows{ display:grid; gap:2px; border-radius:12px; overflow:hidden; }
+.cc-skel .sk-rows i{ height:72px; border-radius:0; }
+@keyframes ccSk{ from{ background-position:100% 0; } to{ background-position:-100% 0; } }
+@media (prefers-reduced-motion: reduce){ .cc-skel i{ animation:none; } }
+@media (max-width: 640px){ .cc-skel .sk-tiles{ grid-template-columns:1fr; } }
+.cc-loaderr{ padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--white); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.cc-loaderr .status-msg{ margin:0; }

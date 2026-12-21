@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=16">
+<link rel="stylesheet" href="contacts.css?v=17">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -2210,12 +2210,11 @@
   <!-- ============================================================ -->
   <div class="page" id="page-contacts">
 
-    <div id="pc-login-gate">
-      <div class="card">
-        <div class="section-title">Patient Contacts &amp; Clinical Training Record</div>
-        <p class="lede">Checking for any saved progress…</p>
-        <div class="status-msg" id="pc-login-status"></div>
-      </div>
+    <!-- While their saved contacts load (pcCheckSavedProgress): the page's own shapes, pale and shimmering (contacts.css
+         .cc-skel), so nothing jumps when it fills in. A failed load: the message and Try again in the same spot. -->
+    <div id="pc-login-gate" aria-busy="true" aria-label="Loading your contacts">
+      <div class="cc-skel" id="pc-skel"><i class="sk-bar"></i><div class="sk-tiles"><i></i><i></i></div><i class="sk-h"></i><div class="sk-rows"><i></i><i></i><i></i></div></div>
+      <div class="cc-loaderr" id="pc-load-err" hidden><p class="status-msg" id="pc-login-status"></p><button type="button" class="cc-btn" onclick="pcRetryLoad_()">Try again</button></div>
     </div>
 
     <div id="pc-dashboard" style="display:none;">
@@ -3954,6 +3953,7 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
   const status = document.getElementById('pc-login-status');
 
   pcCohort = cohort; pcName = name; pcEmail = email; pcAdminPassword = adminPassword || "";
+  { const sk = document.getElementById('pc-skel'), er = document.getElementById('pc-load-err'); if(sk) sk.hidden = false; if(er) er.hidden = true; } // (loading again: the placeholder, not an old error)
 
   try{
     const res = await fetch(APPS_SCRIPT_URL + "?action=loadDraft&cohort=" + encodeURIComponent(cohort) + "&fullName=" + encodeURIComponent(name) + "&email=" + encodeURIComponent(email) + "&adminPassword=" + encodeURIComponent(pcAdminPassword));
@@ -3982,8 +3982,13 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
     }
   }catch(err){
     console.error(err);
-    setStatus(status, false, "Something went wrong checking for saved progress. Please refresh and try again.");
+    setStatus(status, false, "Couldn’t load your contacts. Check your connection and try again.");
+    document.getElementById('pc-skel').hidden = true; document.getElementById('pc-load-err').hidden = false;
   }
+}
+function pcRetryLoad_(){
+  document.getElementById('pc-skel').hidden = false; document.getElementById('pc-load-err').hidden = true;
+  pcCheckSavedProgress(pcCohort, pcName, pcEmail, pcAdminPassword);
 }
 
 function pcConfirmFreshStart(){
