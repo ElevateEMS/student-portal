@@ -4047,7 +4047,7 @@ function pcUpdateDashboardView(){
 
 let pcReview_ = null; // (renderPwReview_ keeps it, for the summary above)
 function pcReopenDocumentation(){
-  pcReopened = true; ccNotesOpen = false;
+  pcReopened = true;
   pcUpdateDashboardView();
   ccNotesPaint_(); // (the notes list folds: each note is on its item now)
 }
@@ -6263,25 +6263,17 @@ function ccNotesPaint_(){
     ...(pcTrFix_() ? [{ name: 'Clinical Training Record', f: pcTrFix_(), go: "ccNotesGo('tr')" }] : []),
     ...pcContacts.filter(c => pcFix_(c)).map(c => ({ name: pcName_(c), f: pcFix_(c), go: 'ccNotesGo(' + c.index + ')' }))] : [];
   if(!rv || !rv.status || (!rv.note && !fixes.length)){ box.hidden = true; box.innerHTML = ''; return; }
-  const left = pcFixCount_(), gen = rv.status === 'revisions' && rv.note;
-  // Reopened to fix: the item notes are on each item below, so the list folds away (Show list opens it again).
-  const fold = pcReopened && fixes.length && !ccNotesOpen;
+  // (Dec 21: just the general feedback and a count here; each form's own note stays on that form below.)
+  const left = pcFixCount_(), gen = rv.status === 'revisions' && rv.note, shut = pcLocked && !pcReopened;
   box.className = 'cc-notes ' + rv.status;
   box.innerHTML = '<div class="cc-notes-h"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>'
     + (rv.status === 'approved' ? 'Note' : 'Notes') + ' from ' + escapeHtml_(rv.from || 'your instructor') + '</b></div>'
     + (rv.note ? '<p class="cc-notes-all">' + (gen ? '<b>General feedback:</b> ' : '') + escapeHtml_(rv.note).replace(/\n/g, '<br>') + '</p>' : '')
-    + (rv.status === 'revisions' ? '<p class="cc-notes-n">' + (left ? left + ' form' + (left === 1 ? ' needs' : 's need') + ' fixing.' + (gen ? ' Please also review the general feedback above.' : '')
+    + (rv.status === 'revisions' ? '<p class="cc-notes-n">' + (left ? left + ' form' + (left === 1 ? ' needs' : 's need') + ' fixing.' + (shut ? '' : '<span> Each note is on its form below.</span>')
         : gen ? 'Your forms are updated. Please review the general feedback above, then submit again.' : 'Everything is updated. Submit again when you’re ready.')
-      + (fold ? '<span> Each note is on its form below.</span> <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(true)">Show list</button>'
-        : pcReopened && fixes.length ? ' <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(false)">Hide list</button>' : '') + '</p>' : '')
-    + (fixes.length && !fold ? '<div class="as-rows cc-notes-list">'
-      + fixes.map(x => '<button type="button" class="as-row cc-nrow" onclick="' + x.go + '"><span class="cc-nhead"><span class="as-t">' + x.name + '</span>'
-        + '<span class="as-st' + (x.f.updated || x.f.good ? ' ok' : '') + '">' + (x.f.good ? 'Looks good' : x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</span>'
-        + (x.f.updated || !x.f.note ? '' : '<span class="cc-fixnote' + (x.f.good ? ' good' : '') + '">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</button>').join('') + '</div>' : '');
+      + (left && shut ? ' <button type="button" class="cc-notes-tog" onclick="pcReopenDocumentation()">See the notes</button>' : '') + '</p>' : '');
   box.hidden = false;
 }
-let ccNotesOpen = false; // (Show list, after reopening)
-function ccNotesToggle(on){ ccNotesOpen = on; ccNotesPaint_(); }
 function ccNotesGo(k){
   if(pcLocked && !pcReopened) pcReopenDocumentation();
   if(k === 'tr') ccOpen('tr'); else pcEditContact(k);
