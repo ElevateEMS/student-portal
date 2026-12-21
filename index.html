@@ -1276,8 +1276,8 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
-<link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=21">
+<link rel="stylesheet" href="assignments.css?v=10">
+<link rel="stylesheet" href="contacts.css?v=22">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -1796,7 +1796,7 @@
 
     <div class="ai-fcp-slot">
       <div class="ai-fcp-slot-head">
-        <label class="ai-fcp-slot-label" for="fcp-file-parental">Parental Permission Form (TR-07) <span style="font-weight:600; font-size:12px; color:#5a6b76;">— if under 18</span></label>
+        <label class="ai-fcp-slot-label" for="fcp-file-parental">Parental Permission Form (TR-07) <span style="font-weight:600; font-size:12px; color:#5a6b76;">— only if you’re under 18 years old</span></label>
         <button type="button" class="ai-fcp-download-link" onclick="downloadFcpForm('forms/3_VAOEMS_Parent_Permissions_Form.pdf', 'VAOEMS Parent Permissions Form.pdf')">Download blank form</button>
       </div>
       <div class="ai-file-field"><input type="file" id="fcp-file-parental" accept=".pdf,.jpg,.jpeg,.png" data-fcp-input data-fcp-label="Parental Permission Form (TR-07)"></div>
@@ -2141,7 +2141,7 @@
 
 <div class="ra-subnav" id="navTabs">
   <button data-page="paperwork" class="active" onclick="showPage('paperwork')"><span class="full-label">Clinical Prep</span><span class="short-label">Prep</span></button>
-  <button data-page="request" onclick="showPage('request')"><span class="full-label">Clinical Requests</span><span class="short-label">Clinicals</span></button>
+  <button data-page="request" onclick="showPage('request')"><span class="full-label">Clinical Requests</span><span class="short-label">Clinical Requests</span></button>
   <button data-page="contacts" onclick="showPage('contacts')"><span class="full-label">My Contacts</span><span class="short-label">My Contacts</span></button>
 </div>
 
@@ -4090,12 +4090,15 @@ function pcRenderContactsList(){
   }
   const clip = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
   list.innerHTML = pcContacts.map(c => `
-    <div class="as-row cc-static${pcFix_(c) && !pcFix_(c).updated && !pcFix_(c).good ? ' cc-needsfix' : ''}" data-ci="${c.index}">
+    <div class="as-row cc-static cc-crow${pcFix_(c) && !pcFix_(c).updated && !pcFix_(c).good ? ' cc-needsfix' : ''}" data-ci="${c.index}">
       <span class="as-mark">${clip}</span>
-      <span class="as-main"><span class="as-t">${pcName_(c)}</span><span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span>${pcFix_(c) ? pcFixHtml_(pcFix_(c)) : ''}</span>
-      <span class="cc-acts">
-        <button type="button" class="cc-btn ghost" onclick="pcDownloadContact(${c.index})">Download</button>
-        <button type="button" class="cc-btn" onclick="pcEditContact(${c.index})">${c.method === 'Uploaded Photo' ? 'Re-upload' : 'Edit'}</button>
+      <span class="cc-cbody">
+        <span class="cc-chead"><span class="as-t">${pcName_(c)}</span>
+          <span class="cc-acts">
+            <button type="button" class="cc-btn ghost" onclick="pcDownloadContact(${c.index})">Download</button>
+            <button type="button" class="cc-btn" onclick="pcEditContact(${c.index})">${c.method === 'Uploaded Photo' ? 'Re-upload' : 'Edit'}</button>
+          </span></span>
+        <span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span>${pcFix_(c) ? pcFixHtml_(pcFix_(c)) : ''}
       </span>
     </div>`).join('');
 }
@@ -5941,7 +5944,10 @@ function asPaint(){
     row.querySelector('.as-t').textContent = asTitle_(card);
     // Right side: done / Needs Revisions = the status word; otherwise when it's due (Patient Contacts: how many of the 5 first).
     const pcN = row.dataset.as === 'Ride Along Paperwork & Patient Contacts' && typeof pcTotal_ === 'function' ? pcTotal_() : 5;
-    row.querySelector('.as-st').textContent = ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
+    const stText = ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
+    // Phones (Dec 21): the long no-date notes get a short version, so the titles keep their room.
+    const stShort = /before your first clinical shift/i.test(stText) ? 'Before 1st shift' : /before patient contacts/i.test(stText) ? 'Before contacts' : '';
+    row.querySelector('.as-st').innerHTML = stShort ? '<span class="as-stl">' + escapeHtml_(stText) + '</span><span class="as-sts">' + stShort + '</span>' : escapeHtml_(stText);
     if(shown){ n++; if(ok) done++; }
   });
   document.querySelectorAll('#asList .as-group').forEach(g => { g.hidden = !g.querySelector('[data-as]:not([hidden])'); });
@@ -6225,9 +6231,9 @@ function ccNotesPaint_(){
       + (fold ? '<span> Each note is on its form below.</span> <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(true)">Show list</button>'
         : pcReopened && fixes.length ? ' <button type="button" class="cc-notes-tog" onclick="ccNotesToggle(false)">Hide list</button>' : '') + '</p>' : '')
     + (fixes.length && !fold ? '<div class="as-rows cc-notes-list">'
-      + fixes.map(x => '<button type="button" class="as-row" onclick="' + x.go + '"><span class="as-main"><span class="as-t">' + x.name + '</span>'
-        + (x.f.updated ? '' : '<span class="cc-fixnote' + (x.f.good ? ' good' : '') + '">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</span>'
-        + '<span class="as-st' + (x.f.updated || x.f.good ? ' ok' : '') + '">' + (x.f.good ? 'Looks good' : x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</button>').join('') + '</div>' : '');
+      + fixes.map(x => '<button type="button" class="as-row cc-nrow" onclick="' + x.go + '"><span class="cc-nhead"><span class="as-t">' + x.name + '</span>'
+        + '<span class="as-st' + (x.f.updated || x.f.good ? ' ok' : '') + '">' + (x.f.good ? 'Looks good' : x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</span>'
+        + (x.f.updated ? '' : '<span class="cc-fixnote' + (x.f.good ? ' good' : '') + '">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</button>').join('') + '</div>' : '');
   box.hidden = false;
 }
 let ccNotesOpen = false; // (Show list, after reopening)
