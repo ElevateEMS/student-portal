@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=9">
+<link rel="stylesheet" href="contacts.css?v=10">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -2224,12 +2224,13 @@
       <p class="cc-tip">Filling out the forms works best on a tablet with a stylus. Uploading a photo or PDF works on any device.</p>
 
       <!-- Progress (pcRenderProgress): one slim bar: contacts out of 10 (a tick at the 5 minimum) and the Training Record. -->
+      <p class="cc-syncline"><span class="cc-sync" id="pc-sync-status"></span></p>
       <section class="cc-slim" aria-label="Your progress">
         <span class="cc-sl">Contacts <b id="ccN">0</b><span class="cc-slash">/</span>10</span>
         <div class="hm-bar cc-bar" title="5 contacts minimum"><i id="pc-progress-bar"></i><span class="cc-tick"></span></div>
         <span class="cc-trs" id="ccTr">Training Record not started</span>
       </section>
-      <p class="cc-syncline"><span class="cc-sync" id="pc-sync-status"></span></p>
+
 
       <!-- The two forms open in pop-ups (ccOpen; the cards below are moved into them when the page loads). -->
       <div class="cc-tiles">
@@ -3900,6 +3901,7 @@ function pcUploads_(){
   return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
 }
 async function pcSyncDraft(forceContactIndex){
+  { const el = document.getElementById('pc-sync-status'); if(el){ el.textContent = 'Saving…'; el.className = 'cc-sync'; } }
   try{
     const uploads = pcUploads_(), sentIdx = uploads.contacts.map(c => c.index), sentTr = !!uploads.trainingRecord;
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -3919,10 +3921,10 @@ async function pcSyncDraft(forceContactIndex){
     if(data.status === "error") throw new Error(data.message);
     pcContacts.forEach(c => { if(sentIdx.includes(c.index)) c.pending = false; });
     if(sentTr) trPending = false;
-    document.getElementById('pc-sync-status').textContent = "Synced ✓";
+    const ok = document.getElementById('pc-sync-status'); ok.textContent = "Synced ✓"; ok.className = 'cc-sync';
   }catch(err){
     console.error("pcSyncDraft error:", err);
-    document.getElementById('pc-sync-status').textContent = "⚠ Couldn't sync — this device still has your work, try again shortly.";
+    const bad = document.getElementById('pc-sync-status'); bad.textContent = "⚠ Couldn't sync, try again shortly (this device still has your work)"; bad.className = 'cc-sync err';
   }
 }
 
@@ -4054,7 +4056,7 @@ function pcRenderContactsList(){
   }
   const clip = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
   list.innerHTML = pcContacts.map(c => `
-    <div class="as-row cc-static${pcFix_(c) && !pcFix_(c).updated ? ' cc-needsfix' : ''}">
+    <div class="as-row cc-static${pcFix_(c) && !pcFix_(c).updated ? ' cc-needsfix' : ''}" data-ci="${c.index}">
       <span class="as-mark">${clip}</span>
       <span class="as-main"><span class="as-t">${pcName_(c)}</span><span class="as-sub">${pcCount_(c) > 1 ? pcCount_(c) + ' contacts in one file' : c.method === 'Uploaded Photo' ? 'Uploaded copy' : 'Filled out on the form'}</span>${pcFix_(c) ? pcFixHtml_(pcFix_(c)) : ''}</span>
       <span class="cc-acts">
@@ -4520,7 +4522,19 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
   pcEditingIndex = null;
   document.getElementById('pc-add-card-title').textContent = "Add a Patient Contact";
   document.getElementById('pc-add-submit-btn').textContent = "Save This Contact";
+  // Saved: the pop-up closes, the row glows for a moment and a note says which one (so it doesn't look like it cleared).
+  const saved = pcContacts.find(c => c.index === savedIndex);
+  ccClose();
+  ccToast_((saved ? pcName_(saved) : 'Contact') + ' saved');
+  const row = document.querySelector('#pc-contacts-list [data-ci="' + savedIndex + '"]');
+  if(row){ row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('cc-flash'); setTimeout(() => row.classList.remove('cc-flash'), 2200); }
 });
+function ccToast_(text){
+  let t = document.getElementById('ccToast');
+  if(!t){ t = document.createElement('div'); t.id = 'ccToast'; t.className = 'cc-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = text; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
 
 /* ---- Save the Clinical Training Record — also fully local ---- */
 function extFromMime_(mime){
