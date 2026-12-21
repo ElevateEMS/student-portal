@@ -205,3 +205,12 @@
   #resMeetCard.is-off .hm-tile-ic svg{ stroke:#9aa5ad; }
 }
 #discPanel .rs-bl{ margin-left:.28em; } /* (the button is a flex box, so the word's leading space would drop) */
+
+/* Phones (Dec 21): Review Sessions' two sections fold, a small chevron at the right of each heading (rsFold_) */
+@media (max-width: 700px){
+  .rs-review .rs-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; margin:0; padding:2px 0 10px; }
+  .rs-review .rs-h::after{ content:''; flex:none; width:8px; height:8px; margin-right:4px; border-right:2px solid var(--navy); border-bottom:2px solid var(--navy); transform:rotate(45deg) translateY(-2px); transition:transform .15s; }
+  .rs-review .rs-sec.rs-shut .rs-h{ padding-bottom:6px; }
+  .rs-review .rs-sec.rs-shut .rs-h::after{ transform:rotate(-45deg); }
+  .rs-review .rs-sec.rs-shut > :not(.rs-h){ display:none !important; }
+}

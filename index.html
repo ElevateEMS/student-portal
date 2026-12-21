@@ -1275,7 +1275,7 @@
 <link rel="stylesheet" href="exam-player.css?v=10">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=27">
-<link rel="stylesheet" href="resources.css?v=15">
+<link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=11">
 <link rel="stylesheet" href="contacts.css?v=26">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -1679,7 +1679,7 @@
   <div class="ai-modal-overlay rs-pop" id="reviewPop" style="display:none;" onclick="if(event.target === this) resCloseReview()">
     <div class="ai-modal rs-review"><div class="rs-review-head"><h3>Review Sessions</h3><button type="button" class="rs-x" onclick="resCloseReview()" aria-label="Close">×</button></div>
     <div id="reviewSignupBox" class="rs-sec">
-      <div class="rs-h">Sign up</div>
+      <div class="rs-h" role="button" tabindex="0" onclick="rsFold_(this)">Sign up</div>
 
       <div class="ai-desc" style="font-size:13px; margin-bottom:16px; line-height:1.5;">
         Please complete this at least 24 hours in advance if you plan to attend a review session via Google Meet.
@@ -1700,7 +1700,7 @@
     </div>
 
     <div class="rs-sec">
-      <div class="rs-h">Questions or topics for the session</div>
+      <div class="rs-h" role="button" tabindex="0" onclick="rsFold_(this)">Questions or topics for the session</div>
 
       <!-- Each question is for one session (picked here), and they can send as many as they like. -->
       <label for="reviewSessionQuestionDate" style="font-weight:700; font-size:13.5px; color:var(--navy); display:block; margin-bottom:6px;">Which session is this for?</label>
@@ -1745,7 +1745,7 @@
     <div class="agb-cell agb-as"><div class="agb-l">Assignments</div><div class="agb-v"><b id="agbAs">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbAsT">0</span></div><div class="hm-bar"><i id="agbAsBar"></i></div></div>
     <div class="agb-cell agb-qz"><div class="agb-l">Quizzes</div><div class="agb-v"><b id="agbQz">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbQzT">39</span></div><div class="hm-bar"><i id="agbQzBar"></i></div></div>
     <div class="agb-cell agb-qz"><div class="agb-l"><span class="agb-lw">Module exams</span><span class="agb-ls">Exams</span></div><div class="agb-v"><b id="agbEx">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span>5</div><div class="hm-bar"><i id="agbExBar"></i></div></div>
-    <div class="agb-cell agb-qz agb-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="agbSkillsGo_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();agbSkillsGo_();}"><div class="agb-l"><span class="agb-lw">Skills videos</span><span class="agb-ls">Videos</span></div><div class="agb-v"><b id="agbSv">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbSvT">19</span></div><div class="hm-bar"><i id="agbSvBar"></i></div></div>
+    <div class="agb-cell agb-qz agb-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="agbSkillsGo_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();agbSkillsGo_();}"><div class="agb-l"><span class="agb-lw">Skills videos</span><span class="agb-ls">Skills videos</span></div><div class="agb-v"><b id="agbSv">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="agbSvT">19</span></div><div class="hm-bar"><i id="agbSvBar"></i></div></div>
   </section>
 
   <div class="reminders-pdf-card" id="remindersPdfCard">
@@ -6964,7 +6964,11 @@ function resOpenTuition(){
   const policy = t ? ASSIGNMENT_INFO.tuitionLatePolicy.body.replace(/<p>You can disregard[\s\S]*?<\/p>/, '') : ASSIGNMENT_INFO.tuitionLatePolicy.body;
   resOpenPop_('Tuition Payment Portal', top + policy, 'Make a payment', 'https://tally.so/r/RGZ8A9');
 }
-function resOpenReview(){ document.getElementById('reviewPop').style.display = 'flex'; }
+// Phones (Dec 21): the Review Sessions pop-up's two sections fold (rs-shut; only applied ≤700 by resources.css). Opens with
+// Sign up open and Questions folded.
+function rsFold_(h){ const sec = h.closest('.rs-sec'); if(sec) sec.classList.toggle('rs-shut'); }
+function resOpenReview(){ document.querySelectorAll('#reviewPop .rs-sec').forEach((sec, i) => sec.classList.toggle('rs-shut', i > 0));
+  document.getElementById('reviewPop').style.display = 'flex'; }
 function resCloseReview(){ document.getElementById('reviewPop').style.display = 'none'; }
 // The Review Sessions panel: the upcoming dates ("Sat, Jan 9 · Signed up ✓"); any of them opens the pop-up.
 function resReviewSub_(available, selected){
