@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=12">
+<link rel="stylesheet" href="contacts.css?v=13">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -2234,8 +2234,8 @@
 
       <!-- The two forms open in pop-ups (ccOpen; the cards below are moved into them when the page loads). -->
       <div class="cc-tiles">
-        <div class="cc-tile" role="button" tabindex="0" onclick="ccOpen('tr')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ccOpen('tr');}"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="cc-tt"><b>Clinical Training Record</b><span id="ccTrSub">Fill out or upload</span><button type="button" class="cc-exlink" onclick="event.stopPropagation(); showExample_('tr')">View example</button></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
-        <div class="cc-tile" role="button" tabindex="0" onclick="ccOpen('pc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ccOpen('pc');}"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="cc-tt"><b>Add a Patient Contact</b><span id="ccPcSub">Contact #1</span><button type="button" class="cc-exlink" onclick="event.stopPropagation(); showExample_('pc')">View example</button></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="cc-tile" role="button" tabindex="0" onclick="ccOpen('tr')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ccOpen('tr');}"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="cc-tt"><b>Clinical Training Record</b><span id="ccTrSub">Fill out or upload</span><button type="button" class="cc-exlink" aria-label="View example" onclick="event.stopPropagation(); showExample_('tr')">Example</button></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="cc-tile" role="button" tabindex="0" onclick="ccOpen('pc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ccOpen('pc');}"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="cc-tt"><b>Add a Patient Contact</b><span id="ccPcSub">Contact #1</span><button type="button" class="cc-exlink" aria-label="View example" onclick="event.stopPropagation(); showExample_('pc')">Example</button></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
       </div>
 
       <div class="card" id="tr-card">

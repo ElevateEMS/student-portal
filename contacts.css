@@ -158,7 +158,7 @@
   .cc-slim .cc-sl{ justify-self:start; }
   .cc-slim .cc-trs{ justify-self:end; }
 }
-.cc-exlink{ align-self:flex-start; margin:3px 0 0; padding:0; border:0; background:none; font:700 12px 'Manrope', sans-serif; color:#c2611a; text-decoration:underline; cursor:pointer; }
+.cc-exlink{ align-self:flex-start; white-space:nowrap; margin:3px 0 0; padding:0; border:0; background:none; font:700 12px 'Manrope', sans-serif; color:#c2611a; text-decoration:underline; cursor:pointer; }
 .cc-exlink:hover{ color:var(--orange); }
 @media (min-width: 680px){ .cc-tiles .cc-tt b{ white-space:nowrap; } }
 .cc-exnote{ z-index:205; }
@@ -246,7 +246,7 @@
   background:var(--navy); color:var(--white); font:700 13.5px 'Manrope', sans-serif; box-shadow:0 8px 24px rgba(2,39,61,.25); transition:opacity .2s, transform .2s; }
 .cc-toast.on{ opacity:1; transform:translate(-50%, 0); }
 
-/* Dec 20: "View example" beside the tile title on wider screens (under the subtitle on phones). */
+/* Dec 20: "Example" (one line, never wraps) beside the tile title on wider screens (under the subtitle on phones). */
 @media (min-width: 601px){
   .cc-tiles .cc-tt{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:10px; align-items:baseline; }
   .cc-tiles .cc-tt b{ grid-column:1; grid-row:1; }
