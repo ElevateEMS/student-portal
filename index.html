@@ -3829,6 +3829,7 @@ function ccOpen(kind, editing){
     const st = document.getElementById('pc-add-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; }
   }
   if(kind === 'tr'){ const st = document.getElementById('tr-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; } }
+  pcSetTool(kind === 'tr' ? 'tr' : 'pc', 'pen'); // (always starts on the pen, not the eraser from last time)
   pop.style.display = 'flex';
   pop.querySelector('.cc-body').scrollTop = 0;
   document.body.style.overflow = 'hidden';
