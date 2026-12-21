@@ -245,3 +245,11 @@
 .cc-toast{ position:fixed; left:50%; top:84px; z-index:300; transform:translate(-50%, -12px); opacity:0; pointer-events:none; padding:10px 16px; border-radius:10px;
   background:var(--navy); color:var(--white); font:700 13.5px 'Manrope', sans-serif; box-shadow:0 8px 24px rgba(2,39,61,.25); transition:opacity .2s, transform .2s; }
 .cc-toast.on{ opacity:1; transform:translate(-50%, 0); }
+
+/* Dec 20: "View example" beside the tile title on wider screens (under the subtitle on phones). */
+@media (min-width: 601px){
+  .cc-tiles .cc-tt{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:10px; align-items:baseline; }
+  .cc-tiles .cc-tt b{ grid-column:1; grid-row:1; }
+  .cc-tiles .cc-tt .cc-exlink{ grid-column:2; grid-row:1; justify-self:start; margin:0; }
+  .cc-tiles .cc-tt > span:not(.cc-exlink){ grid-column:1 / -1; }
+}

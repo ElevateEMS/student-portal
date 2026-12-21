@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=11">
+<link rel="stylesheet" href="contacts.css?v=12">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -3886,7 +3886,7 @@ const pcFull_ = c => Object.assign({ index: c.index, fileBase64: c.fileBase64, f
 const pcCount_ = c => Math.max(1, Number(c && c.count) || 1);
 const pcTotal_ = () => pcContacts.reduce((n, c) => n + pcCount_(c), 0);
 const pcNextIndex_ = () => pcContacts.reduce((m, c) => Math.max(m, c.index + pcCount_(c) - 1), 0) + 1;
-const pcName_ = c => pcCount_(c) > 1 ? 'Contacts #' + c.index + '–' + (c.index + pcCount_(c) - 1) : 'Contact #' + c.index;
+const pcName_ = c => pcCount_(c) > 1 ? 'Patient Contacts #' + c.index + '–' + (c.index + pcCount_(c) - 1) : 'Patient Contact #' + c.index;
 // Instructor feedback (Admin app: Needs revisions, with notes on specific items, pwReview.items { tr | "1"…: note }):
 // a contact's note (any number in a combined file's range), and whether they've saved it since the review (Updated).
 const pcFix_ = c => {
