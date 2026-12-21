@@ -4028,8 +4028,12 @@ function pcShowDashboard(){
 // "Submitted — under review" summary. Collapsed is the default once
 // pcLocked (i.e. they've submitted at least once) until they explicitly
 // reopen it — see pcReopenDocumentation().
+// The "Submitted" summary instead of the page: after they submit, until they reopen. Not while a Needs revisions review is waiting
+// on them (they haven't submitted since it): then the page is simply open to fix (Dec 21).
+const pcRevOpen_ = () => !!(pcReview_ && pcReview_.status === 'revisions' && pcLockedAt <= (Number(pcReview_.at) || 0));
+const pcShut_ = () => pcLocked && !pcReopened && !pcRevOpen_();
 function pcUpdateDashboardView(){
-  const showSummary = pcLocked && !pcReopened;
+  const showSummary = pcShut_();
   document.getElementById('pc-submitted-summary').style.display = showSummary ? 'block' : 'none';
   document.getElementById('pc-dashboard-full').style.display = showSummary ? 'none' : 'block';
   if(showSummary){
@@ -6264,7 +6268,7 @@ function ccNotesPaint_(){
     ...pcContacts.filter(c => pcFix_(c)).map(c => ({ name: pcName_(c), f: pcFix_(c), go: 'ccNotesGo(' + c.index + ')' }))] : [];
   if(!rv || !rv.status || (!rv.note && !fixes.length)){ box.hidden = true; box.innerHTML = ''; return; }
   // (Dec 21: just the general feedback and a count here; each form's own note stays on that form below.)
-  const left = pcFixCount_(), gen = rv.status === 'revisions' && rv.note, shut = pcLocked && !pcReopened;
+  const left = pcFixCount_(), gen = rv.status === 'revisions' && rv.note, shut = pcShut_();
   box.className = 'cc-notes ' + rv.status;
   box.innerHTML = '<div class="cc-notes-h"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>'
     + (rv.status === 'approved' ? 'Note' : 'Notes') + ' from ' + escapeHtml_(rv.from || 'your instructor') + '</b></div>'
@@ -6275,7 +6279,7 @@ function ccNotesPaint_(){
   box.hidden = false;
 }
 function ccNotesGo(k){
-  if(pcLocked && !pcReopened) pcReopenDocumentation();
+  if(pcShut_()) pcReopenDocumentation();
   if(k === 'tr') ccOpen('tr'); else pcEditContact(k);
 }
 
