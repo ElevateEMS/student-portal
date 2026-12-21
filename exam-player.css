@@ -450,3 +450,17 @@ body.pr-open { overflow: hidden; }
   .xp-confirm .xp-intro-btns { flex-wrap: nowrap; gap: 10px; }
   .xp-confirm .xp-btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
 }
+
+/* Study Mode + review (Dec 21): ✓ Correct / ✗ Not quite as a plain line in green / red (no tinted bar: the right answer
+   already has its green bar). The footer: ← PREVIOUS left, END SESSION in the middle, the one button (NEXT → / CHECK
+   ANSWER / FINISH) right, so nothing moves when the answer shows. */
+.xp-fb, .xp-rev-q .xp-fb { background: none !important; padding: 0; margin-top: 18px; }
+.xp-fb.ok b { color: #1f7a45; }
+.xp-fb.no b { color: #a5362a; }
+.xp-foot.xp-foot-study { display: grid; grid-template-columns: 1fr auto 1fr; }
+.xp-foot.xp-foot-study .f-prev { justify-self: start; }
+.xp-foot.xp-foot-study .xp-foot-r { justify-self: end; }
+.xp-foot.xp-foot-study .f-main { min-width: 170px; }
+@media (max-width: 600px) { /* (phones: ← and the one button as a centered group; End session is in the Questions sheet) */
+  .xp-foot.xp-foot-study { display: flex; }
+}

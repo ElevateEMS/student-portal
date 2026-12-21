@@ -14,7 +14,8 @@
    too, except true / false and ones like "All of the above".
 
    Practice (the Student Portal's Study Mode and NREMT Simulation) adds:
-     mode: 'study'  → CHECK ANSWER on each question: check(id, value) → { ok, right (a value, same shape as an answer), ref };
+     mode: 'study'  → each answer checked: check(id, value) → { ok, right (a value, same shape as an answer), ref }; a one-answer
+                      question as soon as it's picked, select-all / drag / dropdown with CHECK ANSWER (Dec 21);
                       the right answer is only handed over after the student commits to theirs.
      mode: 'sim'    → no going back, no list, no flags; each NEXT sends the answer: onAnswer(id, value) → { stop } (the
                       grader decides when it knows enough); keepOrder: true keeps the grader's question order.
@@ -95,6 +96,8 @@ const ExamPlayer = (() => {
   }
   const countdown = () => st.cfg.limitMin > 0;
   const study = () => st.cfg.mode === 'study', sim = () => st.cfg.mode === 'sim';
+  // Study Mode: a one-answer question shows its answer as soon as it's picked; these wait for CHECK ANSWER (more than one pick).
+  const needsCheck = q => q.type === 'multi' || q.type === 'drag' || q.type === 'dropdown';
   const locked = q => study() && !!st.checked[q.id];
 
   /* ---------- Screens ---------- */
@@ -141,9 +144,9 @@ const ExamPlayer = (() => {
     const last = st.i >= n - 1;
     const foot = sim() ? `<button class="xp-btn" data-x="submit">END TEST</button><button class="xp-btn primary" data-x="simnext" ${answered(q) && !st.busy ? '' : 'disabled'}>NEXT →</button>`
       : study() ? `${prev}
-        <button class="xp-btn dt-only" data-x="submit">END SESSION</button>
-        <span class="xp-foot-r">${ck ? '' : `<button class="xp-btn primary f-main" data-x="check" ${answered(q) && !st.busy ? '' : 'disabled'}>CHECK ANSWER</button>`}
-          <button class="xp-btn ${ck ? 'primary f-main' : 'f-next'}" data-x="${last ? 'submit' : 'next'}" ${ck ? '' : `aria-label="${last ? 'Finish' : 'Skip'}"`}>${last ? 'FINISH' : ck ? 'NEXT →' : lbl('SKIP →', '→')}</button></span>`
+        <button class="xp-btn dt-only xp-end" data-x="submit">END SESSION</button>
+        <span class="xp-foot-r">${!ck && needsCheck(q) && answered(q) ? `<button class="xp-btn primary f-main" data-x="check" ${st.busy ? 'disabled' : ''}>CHECK ANSWER</button>`
+          : `<button class="xp-btn primary f-main" data-x="${last ? 'submit' : 'next'}" ${st.busy ? 'disabled' : ''}>${last ? 'FINISH' : 'NEXT →'}</button>`}</span>`
       : `${prev}
         <button class="xp-btn f-main" data-x="submit">SUBMIT</button>
         <button class="xp-btn primary f-next" data-x="next" ${!last ? '' : 'disabled'} aria-label="Next question">${lbl('NEXT →', '→')}</button>`;
@@ -161,7 +164,7 @@ const ExamPlayer = (() => {
         <main class="xp-main">${ck ? markedView(q, st.ans[q.id], ck) : questionView(q)}</main>
         ${docked().length ? `<aside class="xp-dock">${docked().map(toolView).join('')}</aside>` : ''}
       </div>
-      <footer class="xp-foot">${foot}</footer>
+      <footer class="xp-foot ${study() ? 'xp-foot-study' : ''}">${foot}</footer>
       ${['calc', 'notes'].filter(k => st.tools[k] && st.at[k]).map(toolView).join('')}${st.pop === 'confirm' ? confirmView() : st.pop === 'qs' ? qsView() : st.pop === 'pvx' ? pvxView() : ''}
     </div>`;
   }
@@ -284,7 +287,7 @@ const ExamPlayer = (() => {
         return `<div class="xp-bar-row"><span class="xp-bar-l">${esc(b.label)}</span><span class="xp-bar"><i class="${p >= 80 ? 'hi' : p >= 65 ? 'mid' : 'lo'}" style="width:${p}%"></i></span><span class="xp-bar-n">${b.right}/${b.total}</span></div>`; }).join('')}</div>` : ''}
       ${rev && rev.length ? `<div class="xp-revs"><div class="xp-rev-head"><h2>${revHead}</h2><span class="xp-seg"><button data-x="rev" data-t="missed" class="${tab === 'missed' ? 'on' : ''}">Missed (${missed.length})</button><button data-x="rev" data-t="all" class="${tab === 'all' ? 'on' : ''}">All (${rev.length})</button></span></div>
         ${list.length ? list.map(x => { const q = byId[x.id]; return q ? `<div class="xp-rev-q"><p class="xp-rev-n">Question ${rev.indexOf(x) + 1}${x.cat ? ' · ' + esc(x.cat) : ''}</p>${markedView(q, st.ans[x.id], x, true)}</div>` : ''; }).join('') : '<p class="xp-muted">Nothing missed. Nice work!</p>'}</div>` : ''}
-      <div class="xp-intro-btns"><span></span><button class="xp-btn primary" data-x="quit">${c.mode ? 'Back to practice' : 'Close'}</button></div></div></div>`;
+      <div class="xp-intro-btns"><span></span><button class="xp-btn primary" data-x="quit">Close</button></div></div></div>`;
   }
 
   /* ---------- Doing things ---------- */
@@ -422,11 +425,12 @@ const ExamPlayer = (() => {
     const t = e.target, q = st && st.qs[st.i];
     if (!t.dataset || !st) return;
     if (t.dataset.x === 'agree') { st.agree = t.checked; draw(); return; }
-    if ((t.dataset.x === 'pick' || t.dataset.x === 'gap') && locked(q)) return;
+    if ((t.dataset.x === 'pick' || t.dataset.x === 'gap') && (locked(q) || (study() && st.busy))) return; // (Study Mode: not while it's checking)
     if (t.dataset.x === 'pick') {
       const c = Number(t.dataset.c);
       if (q.type === 'multi') { const v = new Set(st.ans[q.id] || []); t.checked ? v.add(c) : v.delete(c); st.ans[q.id] = [...v].sort((a, b) => a - b); }
       else st.ans[q.id] = c;
+      if (study() && !needsCheck(q)) { check(); return; } // (the answer right away, like TestPrep)
       draw(); return;
     }
     if (t.dataset.x === 'gap') {
