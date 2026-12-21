@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=18">
+<link rel="stylesheet" href="contacts.css?v=19">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -4045,7 +4045,10 @@ function pcRenderProgress(){
 
   const contactsMet = n >= 5;
   const trainingMet = !!trRecord;
-  const canSubmit = contactsMet && trainingMet;
+  // Needs revisions: every form marked Needs a fix saved again (or re-uploaded) since the review before they can submit (Dec 21).
+  const fixLeft = [...(pcTrFix_() && !pcTrFix_().updated && !pcTrFix_().good ? [{ name: 'Clinical Training Record', go: "ccNotesGo('tr')" }] : []),
+    ...pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated && !f.good; }).map(c => ({ name: pcName_(c), go: 'ccNotesGo(' + c.index + ')' }))];
+  const canSubmit = contactsMet && trainingMet && !fixLeft.length;
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
   set('ccN', n);
   const tr = document.getElementById('ccTr');
@@ -4061,7 +4064,11 @@ function pcRenderProgress(){
   if(!trainingMet) need.push('save your Clinical Training Record');
   const text = canSubmit ? (n < 10 ? 'Ready to submit. You can keep adding contacts, up to 10.' : 'Ready to submit.')
     : need.join(' and ').replace(/^./, c => c.toUpperCase()) + ' to submit.';
-  set('ccWhy', canSubmit ? '' : text);
+  if(fixLeft.length && contactsMet && trainingMet){ // (the forms by name, each opens it)
+    const names = fixLeft.map((x, i) => (i === 0 && x.name === 'Clinical Training Record' ? 'your ' : '') + '<button type="button" class="cc-whylink" onclick="' + x.go + '">' + x.name + '</button>');
+    const why = document.getElementById('ccWhy');
+    if(why) why.innerHTML = 'Update ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + ' before you submit again.';
+  } else set('ccWhy', canSubmit ? '' : text);
 
   document.getElementById('pc-done-btn').disabled = !canSubmit;
   document.getElementById('pc-done-btn').style.opacity = canSubmit ? "1" : "0.5";
