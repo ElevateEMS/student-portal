@@ -5010,6 +5010,7 @@ function forceReturnToLogin(){
   sendSessionEndBeacon();
   if(siteLoginToken) sitePost_({ type: "endSession", token: siteLoginToken }).catch(() => {}); // (the script forgets this device)
   siteClearLogin();
+  asCacheClear_(); // (the saved Assignments statuses: not for the next person)
   siteCohort = ""; siteName = ""; siteEmail = ""; siteAdminPassword = "";
   siteLoginToken = ""; siteCohortName = ""; siteAccess = "full"; siteQzPass = ""; clearTimeout(siteQzTimer);
   sitePreview = false; sitePreviewBar_();
@@ -6625,11 +6626,18 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
 // Loads what this student has already submitted/attested to, so completed
 // items show as done instead of re-prompting them. Matched server-side by
 // email now, not name — see getAssignmentStatus_ in Code.gs.
-async function loadAssignmentStatus(){
+/* What the Assignments page last got (statuses, due dates, the Orientation Roster card), saved on this device per student and
+   class (Dec 21): shown right away at sign-in, then the fresh copy replaces it quietly. Cleared on sign-out (forceReturnToLogin). */
+const asCacheKey_ = kind => 'asCache:' + kind + ':' + String(siteEmail).toLowerCase() + ':' + siteCohort;
+function asCacheGet_(kind){ try{ if(!siteEmail || !siteCohort) return null; const v = JSON.parse(localStorage.getItem(asCacheKey_(kind)) || 'null'); return v && v.at > Date.now() - 30 * 864e5 ? v.data : null; }catch(e){ return null; } }
+function asCacheSet_(kind, data){ try{ if(siteEmail && siteCohort) localStorage.setItem(asCacheKey_(kind), JSON.stringify({ at: Date.now(), data })); }catch(e){} }
+function asCacheClear_(){ try{ Object.keys(localStorage).filter(k => k.indexOf('asCache:') === 0).forEach(k => localStorage.removeItem(k)); }catch(e){} }
+async function loadAssignmentStatus(pre){ // (pre: what this device saved last time, shown first; the fresh copy follows — asCache_)
+  if(pre === undefined){ const c = asCacheGet_('status'); if(c) await loadAssignmentStatus(c); }
   const myGeneration = siteLoginGeneration;
   try{
-    const res = await fetch(APPS_SCRIPT_URL + "?action=getAssignmentStatus&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
-    const data = await res.json();
+    const data = pre || await (await fetch(APPS_SCRIPT_URL + "?action=getAssignmentStatus&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))).json();
+    if(!pre && data.status !== "error") asCacheSet_('status', data);
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
     const items = data.items || {};
@@ -6688,13 +6696,14 @@ async function loadAssignmentStatus(){
 //          | 'signed' (roster column H ticked — the card is also marked done by getAssignmentStatus)
 //   opensText "Saturday, January 9 at 11:00 AM", dueText, pastDue, dateText, signedText, signUrl (the cohort's
 //   signing page on the Admin site: they enter their email there to find their spot).
-async function loadRosterInfo_(){
+async function loadRosterInfo_(pre){ // (pre: what this device saved last time, shown first; the fresh copy follows — asCache_)
+  if(pre === undefined){ const c = asCacheGet_('roster'); if(c) await loadRosterInfo_(c); }
   const myGeneration = siteLoginGeneration;
   const body = document.getElementById('rosterBody');
   if(!body) return;
   try{
-    const res = await fetch(APPS_SCRIPT_URL + "?action=getOrientationRosterInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
-    const data = await res.json();
+    const data = pre || await (await fetch(APPS_SCRIPT_URL + "?action=getOrientationRosterInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))).json();
+    if(!pre && data.status !== "error") asCacheSet_('roster', data);
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return;
     renderRosterCard_(data.info || {});
@@ -6737,11 +6746,12 @@ window.addEventListener('focus', () => {
   }
 });
 
-async function loadAssignmentDeadlines(){
+async function loadAssignmentDeadlines(pre){ // (pre: what this device saved last time, shown first; the fresh copy follows — asCache_)
+  if(pre === undefined){ const c = asCacheGet_('deadlines'); if(c) await loadAssignmentDeadlines(c); }
   const myGeneration = siteLoginGeneration;
   try{
-    const res = await fetch(APPS_SCRIPT_URL + "?action=getAssignmentDeadlines&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
-    const data = await res.json();
+    const data = pre || await (await fetch(APPS_SCRIPT_URL + "?action=getAssignmentDeadlines&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))).json();
+    if(!pre && data.status !== "error") asCacheSet_('deadlines', data);
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
     const d = data.deadlines || {};
