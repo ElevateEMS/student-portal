@@ -3908,13 +3908,14 @@ const pcName_ = c => pcCount_(c) > 1 ? 'Patient Contacts #' + c.index + '–' + 
 const pcFix_ = c => {
   const rv = pcReview_; if(!rv || rv.status !== 'revisions' || !rv.items) return null;
   const fix = [], ok = [];
-  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)]; if(n) ((rv.good || {})[String(i)] ? ok : fix).push(pcCount_(c) > 1 && i !== c.index ? '#' + i + ': ' + n : n); } // (a combined file's first number: the whole file)
+  for(let i = c.index; i < c.index + pcCount_(c); i++){ const n = rv.items[String(i)], g = (rv.good || {})[String(i)]; // (a combined file's first number: the whole file)
+    if(g) ok.push(n ? (pcCount_(c) > 1 && i !== c.index ? '#' + i + ': ' + n : n) : ''); else if(n) fix.push(pcCount_(c) > 1 && i !== c.index ? '#' + i + ': ' + n : n); } // (Looks good may have no note)
   if(fix.length) return { note: fix.join('\n'), updated: (Number(c.updatedAt) || 0) > (Number(rv.at) || 0) };
-  return ok.length ? { note: ok.join('\n'), good: true, updated: false } : null;
+  return ok.length ? { note: ok.filter(Boolean).join('\n'), good: true, updated: false } : null;
 };
-const pcTrFix_ = () => { const rv = pcReview_, n = rv && rv.status === 'revisions' && rv.items && rv.items.tr; return !n ? null : (rv.good || {}).tr ? { note: n, good: true, updated: false } : { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) }; };
+const pcTrFix_ = () => { const rv = pcReview_, rev = rv && rv.status === 'revisions' && rv.items, n = rev && rv.items.tr; if(rev && (rv.good || {}).tr) return { note: n || '', good: true, updated: false }; return !n ? null : { note: n, updated: !!trRecord && (Number(trRecord.updatedAt) || 0) > (Number(rv.at) || 0) }; };
 const pcFixCount_ = () => pcContacts.filter(c => { const f = pcFix_(c); return f && !f.updated && !f.good; }).length + (pcTrFix_() && !pcTrFix_().updated && !pcTrFix_().good ? 1 : 0); // (forms only: general feedback is its own line, Dec 21)
-const pcFixHtml_ = f => f.good ? `<span class="cc-fixtag good">Looks good</span><span class="cc-fixnote good">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`
+const pcFixHtml_ = f => f.good ? `<span class="cc-fixtag good">Looks good</span>` + (f.note ? `<span class="cc-fixnote good">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>` : '')
   : `<span class="cc-fixtag${f.updated ? ' ok' : ''}">${f.updated ? 'Updated' : 'Needs a fix'}</span>` + (f.updated ? '' : `<span class="cc-fixnote">${escapeHtml_(f.note).replace(/\n/g, '<br>')}</span>`);
 function pcUploads_(){
   return { contacts: pcContacts.filter(c => c.pending && c.fileBase64).map(pcFull_), trainingRecord: trPending && trRecord && trRecord.fileBase64 ? trRecord : null };
@@ -6254,7 +6255,7 @@ function ccNotesPaint_(){
     + (fixes.length && !fold ? '<div class="as-rows cc-notes-list">'
       + fixes.map(x => '<button type="button" class="as-row cc-nrow" onclick="' + x.go + '"><span class="cc-nhead"><span class="as-t">' + x.name + '</span>'
         + '<span class="as-st' + (x.f.updated || x.f.good ? ' ok' : '') + '">' + (x.f.good ? 'Looks good' : x.f.updated ? 'Updated' : 'Needs a fix') + '</span>' + AS_GO + '</span>'
-        + (x.f.updated ? '' : '<span class="cc-fixnote' + (x.f.good ? ' good' : '') + '">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</button>').join('') + '</div>' : '');
+        + (x.f.updated || !x.f.note ? '' : '<span class="cc-fixnote' + (x.f.good ? ' good' : '') + '">' + escapeHtml_(x.f.note).replace(/\n/g, '<br>') + '</span>') + '</button>').join('') + '</div>' : '');
   box.hidden = false;
 }
 let ccNotesOpen = false; // (Show list, after reopening)
