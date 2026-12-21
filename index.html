@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=26">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=8">
-<link rel="stylesheet" href="contacts.css?v=5">
+<link rel="stylesheet" href="contacts.css?v=6">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=2"></script>
 <script src="practice.js?v=2"></script>
@@ -2151,19 +2151,22 @@
       <div id="agreementSignedSummary" style="display:none;"><div class="as-row cc-static done"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span><span class="as-main"><span class="as-t">Clinical Agreement &amp; Shirt Size</span><span class="as-sub">Signed</span></span><span class="cc-acts"><a class="cc-btn ghost" id="agreementSignedPdfLink" href="#" target="_blank" rel="noopener">View PDF</a></span></div></div>
     </div>
 
+    <!-- The pre-clinical checklist (ccPreClin): a navy card so it stands apart from the rows. -->
+    <section class="cc-navy" aria-label="Before your first clinical shift">
+      <div class="cc-navy-h"><b>Before your first clinical shift</b><span class="cc-pre-sum" id="ccPreSum"></span></div>
+      <div id="ccPre"></div>
+    </section>
+
     <h3 class="as-gh">Clinical Paperwork</h3>
     <p class="cc-lede">Print these and bring them to every clinical shift to collect preceptor signatures, whichever agency you ride with.</p>
-    <div class="as-rows">
-      <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Patient Contact Instructions</span><span class="as-sub">Read this before filling out your paperwork</span></span><span class="cc-acts"><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf')">Download</button></span></div>
-      <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Clinical Training Record</span><span class="as-sub">VDH Form TR-05: every contact and rotation, with preceptor signatures</span></span><span class="cc-acts"><button type="button" class="cc-btn ghost" onclick="showExample_('tr')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button></span></div>
-      <div class="as-row cc-static"><span class="as-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="as-main"><span class="as-t">Patient Contact Form</span><span class="as-sub">One per patient contact: a full PCR-style write-up</span></span><span class="cc-acts"><button type="button" class="cc-btn ghost" onclick="showExample_('pc')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button></span></div>
+    <div class="cc-ptiles">
+        <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Patient Contact Instructions</b><span class="cc-psub">Read this before filling out your paperwork</span><div class="cc-pbtns"><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Instructions.pdf', 'Patient Contact Instructions.pdf')">Download</button></div></div>
+        <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Clinical Training Record</b><span class="cc-psub">VDH Form TR-05: every contact and rotation, with preceptor signatures</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('tr')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Clinical_Training_Record.pdf', 'Clinical Training Record.pdf')">Download</button></div></div>
+        <div class="cc-ptile"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Patient Contact Form</b><span class="cc-psub">One per patient contact: a full PCR-style write-up</span><div class="cc-pbtns"><button type="button" class="cc-btn ghost" onclick="showExample_('pc')">Example</button><button type="button" class="cc-btn" onclick="triggerFileDownload_('forms/Patient_Contact_Form.pdf', 'Patient Contact Form.pdf')">Download</button></div></div>
     </div>
 
-    <h3 class="as-gh">Before your first clinical shift <span class="cc-pre-sum" id="ccPreSum"></span></h3>
-    <div class="as-rows" id="ccPre"></div>
-
     <h3 class="as-gh">Clinical Reminders</h3>
-    <ul class="cc-checks">
+    <ul class="cc-checks cc-edge">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Wear your class shirt to every clinical shift. You must be identifiable as a student, and you represent our program at these sites.</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Be proactive: ask to assist with skills when the chance comes up.</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg><span>Stay professional at all times. You represent Elevate EMS.</span></li>
@@ -5906,11 +5909,11 @@ function ccPreClin(){
     { k: 'rev', i: 'cal', t: 'Review Session: Assessment', s: 'Demonstrate a patient assessment at a review session', st: cardRow('rev', 'Review Session Assessment', 'Completed') },
     { k: 'cpr', i: 'upload', t: 'Upload your CPR certification', s: 'If you’re scheduling clinicals through Elevate EMS', st: cardRow('cpr', 'CPR Card', 'Submitted') },
     { k: 'pci', i: 'doc', t: 'Read the Patient Contact Instructions', s: 'Before you fill out your paperwork', st: null },
-    { k: 'oth', i: 'play', t: 'Review the other skills videos', s: 'In case you get to perform these skills', st: null },
   ].filter(r => r.st !== undefined);
   const icon = { book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>' };
   const svg = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icon[n] || (typeof AS_ICON !== 'undefined' ? AS_ICON[n] : '')) + '</svg>';
-  box.innerHTML = rows.map(r => `<button type="button" class="as-row${r.st && r.st.done ? ' done' : ''}" onclick="ccPreGo_('${r.k}')"><span class="as-mark">${svg(r.st && r.st.done ? 'done' : r.i)}</span><span class="as-main"><span class="as-t">${r.t}</span>${r.s ? `<span class="as-sub">${r.s}</span>` : ''}</span>${r.st ? `<span class="as-st">${r.st.text}</span>` : ''}<svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+  // A check box (green with a check once done) for what the portal can see; the instructions get a document icon.
+  box.innerHTML = rows.map(r => `<button type="button" class="cc-ci${r.st && r.st.done ? ' done' : ''}" onclick="ccPreGo_('${r.k}')"><span class="cc-box${r.st ? '' : ' plain'}">${r.st ? (r.st.done ? svg('done') : '') : svg(r.i)}</span><span class="cc-ct"><b>${r.t}</b>${r.s ? `<span>${r.s}</span>` : ''}</span>${r.st ? `<span class="cc-cs">${r.st.text}</span>` : ''}<svg class="cc-cgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
   const counted = rows.filter(r => r.st), done = counted.filter(r => r.st.done).length, sum = document.getElementById('ccPreSum');
   if(sum){ sum.textContent = !counted.length ? '' : done === counted.length ? 'All set' : done + ' of ' + counted.length + ' done'; sum.className = 'cc-pre-sum' + (counted.length && done === counted.length ? ' ok' : ''); }
 }

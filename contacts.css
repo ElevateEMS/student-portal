@@ -178,3 +178,38 @@
 .cc-pop.cc-big .ai-modal.cc-box{ max-width:none; max-height:none; width:100%; height:100%; border-radius:0; }
 .cc-pop.cc-big #pcPdfWrapper, .cc-pop.cc-big #trPdfWrapper, .cc-pop.cc-big #trPdfWrapper2, .cc-pop.cc-big .tr-page-label{ max-width:none !important; }
 @media (max-width: 700px){ .cc-pop .cc-exp{ display:none !important; } .cc-body .cc-head{ padding-right:48px; } }
+
+/* Documentation (Dec 20, option C): the pre-clinical checklist in a navy card, the paperwork as tiles, the reminders
+   with an orange edge, so the page isn't all white rows. */
+.cc-navy{ margin:22px 0 0; padding:14px 16px 8px; background:var(--navy); border-radius:14px; color:var(--white); }
+.cc-navy-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 2px 8px; }
+.cc-navy-h b{ font-size:15px; font-weight:800; }
+.cc-navy .cc-pre-sum{ margin:0; background:rgba(246,213,91,.16); color:var(--gold); }
+.cc-navy .cc-pre-sum.ok{ background:rgba(126,214,154,.18); color:#8fe3a6; }
+.cc-ci{ display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:10px 2px; background:none; border:0; border-top:1px solid rgba(255,255,255,.14);
+  color:var(--white); font:inherit; text-align:left; cursor:pointer; }
+.cc-ci:hover .cc-ct b{ text-decoration:underline; text-underline-offset:3px; }
+.cc-box{ flex:none; display:flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; border:1.5px solid rgba(255,255,255,.45); }
+.cc-box svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.cc-ci.done .cc-box{ background:#2e9d4f; border-color:#2e9d4f; color:var(--white); }
+.cc-box.plain{ border:0; color:var(--gold); }
+.cc-box.plain svg{ width:18px; height:18px; stroke-width:2; }
+.cc-ct{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.cc-ct b{ font-size:13.5px; font-weight:700; line-height:1.35; }
+.cc-ct span{ font-size:12px; color:#b9c6cf; line-height:1.4; }
+.cc-ci.done .cc-ct b{ color:#c9d3da; }
+.cc-cs{ flex:none; max-width:38%; text-align:right; font-size:12.5px; font-weight:700; color:var(--gold); }
+.cc-ci.done .cc-cs{ color:#8fe3a6; }
+.cc-cgo{ flex:none; width:15px; height:15px; fill:none; stroke:rgba(255,255,255,.5); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.cc-ptiles{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+.cc-ptile{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:14px; background:var(--white); border:1px solid var(--line); border-radius:12px; }
+.cc-ptile b{ font-size:14px; font-weight:800; color:var(--navy); line-height:1.3; }
+.cc-psub{ flex:1; font-size:12px; color:var(--hm-muted); line-height:1.4; }
+.cc-pbtns{ display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+.cc-checks.cc-edge{ border-left:0; box-shadow:inset 4px 0 0 var(--orange); padding-left:20px; }
+@media (max-width: 640px){
+  .cc-ptiles{ grid-template-columns:minmax(0, 1fr); }
+  .cc-ptile{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; row-gap:2px; padding:12px 13px; }
+  .cc-ptile .cc-ic{ grid-row:span 3; width:34px; height:34px; }
+  .cc-pbtns{ margin-top:6px; }
+}
