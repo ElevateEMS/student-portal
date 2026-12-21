@@ -356,3 +356,8 @@
 #page-request .cc-self{ background:var(--white); border-color:var(--line); }
 #page-request .cc-self:hover{ border-color:var(--navy); }
 #page-request .cc-self .cc-ic{ background:var(--hm-peach); }
+/* Dec 21: the Needs revisions pop-up's heading with the warning triangle */
+.cc-msghead{ display:flex; align-items:center; gap:12px; margin:0 0 10px; }
+.cc-msghead h3{ margin:0; }
+.cc-msgic{ flex:none; width:38px; height:38px; border-radius:10px; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; }
+.cc-msgic svg{ width:22px; height:22px; }

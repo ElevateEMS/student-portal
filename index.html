@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=11">
-<link rel="stylesheet" href="contacts.css?v=24">
+<link rel="stylesheet" href="contacts.css?v=25">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -3775,7 +3775,7 @@ document.getElementById('rideAlongOosForm').addEventListener('submit', async fun
 // student left off. Submit/Done doesn't delete this draft — staff cleans
 // these up manually after the class, once physical copies are in hand.
 
-let pcCohort = "", pcName = "", pcEmail = "", pcAdminPassword = "", pcContacts = [], pcLocked = false, pcEditingIndex = null;
+let pcCohort = "", pcName = "", pcEmail = "", pcAdminPassword = "", pcContacts = [], pcLocked = false, pcEditingIndex = null, pcLockedAt = 0; // (pcLockedAt: when they last submitted, Dec 21)
 // pcReopened: once pcLocked, the dashboard defaults to a collapsed
 // "Submitted — under review" summary; this flips true when the student
 // clicks through to make changes, and resets to false again after every
@@ -3932,7 +3932,7 @@ async function pcSyncDraft(forceContactIndex){
         fullName: pcName,
         email: pcEmail,
         adminPassword: pcAdminPassword,
-        draft: { contacts: pcContacts.map(pcMeta_), trainingRecord: pcMeta_(trRecord), locked: pcLocked },
+        draft: { contacts: pcContacts.map(pcMeta_), trainingRecord: pcMeta_(trRecord), locked: pcLocked, lockedAt: pcLockedAt },
         forceContactIndex: forceContactIndex || null,
         uploads: uploads
       })
@@ -3958,7 +3958,7 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
 
   pcCohort = cohort; pcName = name; pcEmail = email; pcAdminPassword = adminPassword || "";
   // A clean slate first (Dec 21): no earlier student's contacts, review, or writing on the forms while theirs loads.
-  pcContacts = []; trRecord = null; pcLocked = false; pcReopened = false; pcReview_ = null;
+  pcContacts = []; trRecord = null; pcLocked = false; pcReopened = false; pcReview_ = null; pcLockedAt = 0; pcRevAsked_ = false; pcDraftIn_ = false;
   try{ pcInk.clear(); trInk.clear(); trInk2.clear(); }catch(e){}
   try{ if(pcMethod) pcSelectMethod(''); if(trMethod) trSelectMethod(''); }catch(e){}
   { const d = document.getElementById('pc-dashboard'), g = document.getElementById('pc-login-gate'), n = document.getElementById('ccNotes');
@@ -3977,7 +3977,8 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
     if(data.found && data.draft){
       pcContacts = data.draft.contacts || [];
       trRecord = data.draft.trainingRecord || null;
-      pcLocked = !!data.draft.locked;
+      pcLocked = !!data.draft.locked; pcLockedAt = Number(data.draft.lockedAt) || 0;
+      pcDraftIn_ = true;
       pcReopened = false;
       status.style.display = 'none';
       pcShowDashboard();
@@ -4002,6 +4003,7 @@ function pcRetryLoad_(){
 }
 
 function pcConfirmFreshStart(){
+  pcDraftIn_ = true;
   pcContacts = []; trRecord = null; pcLocked = false;
   pcReopened = false;
   pcShowDashboard();
@@ -4013,6 +4015,7 @@ function pcLogout(){
 }
 
 function pcShowDashboard(){
+  setTimeout(pcRevAsk_, 0);
   document.getElementById('pc-login-gate').style.display = 'none';
   document.getElementById('pc-dashboard').style.display = 'block';
   pcRenderProgress();
@@ -4731,7 +4734,7 @@ function pcTrySubmitDone(){
   document.getElementById('pc-confirm-modal').style.display = 'flex';
 }
 // Example pop-ups (pages 2 and 3 of the Patient Contact Instructions sample).
-const EXAMPLES_ = { tr: ['Clinical Training Record: Example', 'forms/Example_Clinical_Training_Record.png', 'forms/Example_Clinical_Training_Record_back.png?v=2'], pc: ['Patient Contact Forms: Example', 'forms/Example_Patient_Contact_Form.png'] };
+const EXAMPLES_ = { tr: ['Clinical Training Record: Example', 'forms/Example_Clinical_Training_Record.png', 'forms/Example_Clinical_Training_Record_back.png?v=2'], pc: ['Patient Contact Forms: Example', 'forms/Example_Patient_Contact_Form.png?v=2'] };
 function showExample_(k){
   const x = EXAMPLES_[k]; if(!x) return;
   document.getElementById('ex-title').textContent = x[0];
@@ -4772,7 +4775,7 @@ async function pcConfirmSubmit(){
     });
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
-    pcLocked = true;
+    pcLocked = true; pcLockedAt = Date.now();
     pcContacts.forEach(c => { c.pending = false; }); trPending = false;
     // Collapse back to the summary view — an explicit reopen is required
     // again to keep editing/resubmitting, so it's always clear when
@@ -6165,6 +6168,26 @@ function pcPreGo_(){
   setTimeout(() => { const g = [...document.querySelectorAll('#asList .as-group')].find(x => /clinicals/i.test((x.querySelector('.as-gh') || {}).textContent || '')); if(g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
 }
 /* ARRANGING THEIR OWN CLINICALS (Dec 21): the card on Clinical Requests and in the Schedule Clinicals assignment → this pop-up. */
+/* NEEDS REVISIONS POP-UP (Dec 21): each time the portal opens (or refreshes) while their contacts review says Needs revisions
+   and they haven't submitted since it (draft.lockedAt, set on Submit). Go to My Contacts, or Close (back next time). */
+let pcRevAsked_ = false, pcDraftIn_ = false;
+function pcRevAsk_(){
+  const rv = pcReview_;
+  if(pcRevAsked_ || !pcDraftIn_ || !rv || rv.status !== 'revisions' || pcLockedAt > (Number(rv.at) || 0) || siteAdminPassword) return;
+  pcRevAsked_ = true;
+  let ov = document.getElementById('pcRevPop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'pcRevPop'; ov.className = 'ai-modal-overlay cc-msgpop';
+    ov.addEventListener('click', e => { if(e.target === ov) pcRevClose_(); });
+    ov.innerHTML = '<div class="ai-modal cc-msgbox" role="dialog" aria-modal="true" aria-labelledby="pcRevH"><div class="cc-msghead"><span class="cc-msgic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 13.9a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="currentColor"/><path d="M12 9v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#fff"/></svg></span><h3 id="pcRevH">Instructor feedback on your patient contacts</h3></div>'
+      + '<p>Your contacts were reviewed and revisions are needed. Open My Contacts to see the notes and fix each form, then submit again.</p>'
+      + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="pcRevClose_()">Close</button><button type="button" class="cc-btn" onclick="pcRevGo_()">Go to My Contacts</button></div></div>';
+    document.body.appendChild(ov);
+  }
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+}
+function pcRevClose_(){ const ov = document.getElementById('pcRevPop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }
+function pcRevGo_(){ pcRevClose_(); showAppTab('ridealong'); showPage('contacts'); window.scrollTo({ top: 0 }); }
 function ccSelfOpen_(onRequests){ // (onRequests: opened on Clinical Requests, where the forms already are: just Close)
   let ov = document.getElementById('ccSelfPop');
   if(!ov){
@@ -6177,8 +6200,7 @@ function ccSelfOpen_(onRequests){ // (onRequests: opened on Clinical Requests, w
       + '<div class="cc-msgbtns" id="ccSelfBtns"></div></div>';
     document.body.appendChild(ov);
   }
-  document.getElementById('ccSelfBtns').innerHTML = '<button type="button" class="cc-btn' + (onRequests ? '' : ' ghost') + '" onclick="ccSelfClose_()">Close</button>'
-    + (onRequests ? '' : '<button type="button" class="cc-btn" onclick="ccSelfReq_()">Fill Out a Clinical Request</button>');
+  document.getElementById('ccSelfBtns').innerHTML = '<button type="button" class="cc-btn" onclick="ccSelfClose_()">Close</button>'; // (just Close: the way to a Clinical Request is right there on both pages)
   ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
 }
 function ccSelfClose_(){ const ov = document.getElementById('ccSelfPop'); if(ov) ov.style.display = 'none'; if(!document.getElementById('asPop') || document.getElementById('asPop').style.display === 'none') document.body.style.overflow = ''; }
@@ -6276,6 +6298,7 @@ function renderPwReview_(rv){
   label.classList.remove('flag');
   pcReview_ = rv || null;
   ccNotesPaint_();
+  setTimeout(pcRevAsk_, 0); // (Needs revisions: the pop-up, once their contacts are in too)
   if(typeof pcUpdateDashboardView === 'function' && document.getElementById('pc-summary-counts')){ pcUpdateDashboardView(); pcRenderContactsList(); pcRenderProgress(); } // (feedback on each item)
   if(!rv || !rv.status){ box.style.display = 'none'; box.innerHTML = ''; return; }
   const note = rv.note ? '<span class="pw-note">' + escapeHtml_(rv.note) + '</span>' : '';
