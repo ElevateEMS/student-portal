@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=27">
 <link rel="stylesheet" href="resources.css?v=15">
 <link rel="stylesheet" href="assignments.css?v=9">
-<link rel="stylesheet" href="contacts.css?v=19">
+<link rel="stylesheet" href="contacts.css?v=20">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=3"></script>
 <script src="practice.js?v=2"></script>
@@ -2256,10 +2256,9 @@
              instead of Expand then Fill Out being two separate taps. Also
              keeps it visually obvious this still needs finishing as they
              go, rather than disappearing into a fully collapsed card. -->
-        <div style="display:flex; gap:10px; margin-bottom:16px;">
-          <button type="button" class="pc-method-btn" id="tr-method-form-btn" onclick="trSelectMethod('form')"><span class="full-label">Fill Out On Form (Tablet/Stylus)</span><span class="short-label">Fill Out With Tablet</span></button>
-          <button type="button" class="pc-method-btn" id="tr-method-photo-btn" onclick="trSelectMethod('photo')">Upload a Copy Instead</button>
-        </div>
+        <!-- How they're filling it out (Dec 21): one dropdown (ccHowPick_); the stylus and type choices open the same form. -->
+        <div class="cc-how"><label for="tr-how">How are you filling this out?</label>
+          <select id="tr-how" class="cc-select cc-select-wide" onchange="ccHowPick_('tr', this.value)"><option value="">Choose…</option><option value="pen">Write with a stylus (iPad/tablet)</option><option value="type">Type, and sign with a stylus</option><option value="upload">Upload a photo or PDF of a paper copy</option></select></div>
         <div id="tr-body">
           <div id="tr-saved-note" style="display:none;" class="pc-locked-note" style="margin-bottom:14px;">✓ Saved. It saves automatically as you go, and you can keep editing it any time before you submit.</div>
 
@@ -2278,8 +2277,9 @@
               <canvas id="trInkCanvas2" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
             </div>
             <div class="sig-tools">
-              <span class="sig-hint">Made a mistake? Switch to the eraser</span>
+              <span class="sig-hint">Type to fill in the lines · sign with the Pen · Eraser fixes mistakes</span>
               <div style="display:flex; gap:6px;">
+                <button type="button" id="tr-tool-type-btn" class="pc-tool-btn" onclick="pcSetTool('tr', 'type')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg> Type</button>
                 <button type="button" id="tr-tool-pen-btn" class="pc-tool-btn pc-tool-active" onclick="pcSetTool('tr', 'pen')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><path d="M4 20l1-4L17 4l3 3L8 19l-4 1z" fill="currentColor"/><path d="M15 6l3 3" stroke="#fff" stroke-width="1.2"/></svg> Pen</button>
                 <button type="button" id="tr-tool-eraser-btn" class="pc-tool-btn" onclick="pcSetTool('tr', 'eraser')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><rect x="3" y="9" width="18" height="9" rx="2" fill="#F7A8C4" stroke="#D6588A" stroke-width="1"/><rect x="3" y="9" width="18" height="4" rx="2" fill="#FBD3E4"/></svg> Eraser</button>
               </div>
@@ -2314,11 +2314,10 @@
         <div id="pc-add-body">
         <form id="pc-add-form">
 
-          <div style="display:flex; gap:10px; margin-bottom:16px;">
-            <button type="button" class="pc-method-btn" id="pc-method-form-btn" onclick="pcSelectMethod('form')"><span class="full-label">Fill Out On Form (Tablet/Stylus)</span><span class="short-label">Fill Out With Tablet</span></button>
-            <button type="button" class="pc-method-btn" id="pc-method-photo-btn" onclick="pcSelectMethod('photo')"><span class="full-label">Upload One Contact</span><span class="short-label">Upload One</span></button>
-            <button type="button" class="pc-method-btn" id="pc-method-multi-btn" onclick="pcSelectMethod('multi')"><span class="full-label">Upload Several in One File</span><span class="short-label">Upload Several</span></button>
-          </div>
+          <div class="cc-how"><label for="pc-how">How are you filling this out?</label>
+            <select id="pc-how" class="cc-select cc-select-wide" onchange="ccHowPick_('pc', this.value)"><option value="">Choose…</option><option value="pen">Write with a stylus (iPad/tablet)</option><option value="type">Type, and sign with a stylus</option><option value="upload">Upload a photo or PDF of a paper copy</option></select></div>
+          <div class="cc-how" id="pc-howmany" hidden><label for="pc-howmany-sel">How many contacts are in the file?</label>
+            <select id="pc-howmany-sel" class="cc-select cc-select-wide" onchange="ccHowMany_(this.value)"><option value="one" id="pc-howmany-one">Just this one</option><option value="several">Several in one file</option></select></div>
 
           <div id="pc-fill-panel" style="display:none;">
             <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Write directly on the form below using your finger, mouse, or stylus. Be sure to sign at the bottom — your preceptor does <b>NOT</b> sign this copy; we'll sign once you submit. Don't forget to save when you're done. You can always come back and edit it later if needed.</p>
@@ -2327,8 +2326,9 @@
               <canvas id="pcInkCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
             </div>
             <div class="sig-tools">
-              <span class="sig-hint">Made a mistake? Switch to the eraser</span>
+              <span class="sig-hint">Type to fill in the lines · sign with the Pen · Eraser fixes mistakes</span>
               <div style="display:flex; gap:6px;">
+                <button type="button" id="pc-tool-type-btn" class="pc-tool-btn" onclick="pcSetTool('pc', 'type')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg> Type</button>
                 <button type="button" id="pc-tool-pen-btn" class="pc-tool-btn pc-tool-active" onclick="pcSetTool('pc', 'pen')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><path d="M4 20l1-4L17 4l3 3L8 19l-4 1z" fill="currentColor"/><path d="M15 6l3 3" stroke="#fff" stroke-width="1.2"/></svg> Pen</button>
                 <button type="button" id="pc-tool-eraser-btn" class="pc-tool-btn" onclick="pcSetTool('pc', 'eraser')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><rect x="3" y="9" width="18" height="9" rx="2" fill="#F7A8C4" stroke="#D6588A" stroke-width="1"/><rect x="3" y="9" width="18" height="4" rx="2" fill="#FBD3E4"/></svg> Eraser</button>
               </div>
@@ -3837,7 +3837,8 @@ function ccOpen(kind, editing){
     const st = document.getElementById('pc-add-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; }
   }
   if(kind === 'tr'){ const st = document.getElementById('tr-status'); if(st){ st.textContent = ''; st.className = 'status-msg'; } }
-  pcSetTool(kind === 'tr' ? 'tr' : 'pc', 'pen'); // (always starts on the pen, not the eraser from last time)
+  pcSetTool(kind === 'tr' ? 'tr' : 'pc', ccHowTool_(kind)); // (the pen, or Type if that's how they're filling it out; never the eraser from last time)
+  if(!editing && !(kind === 'tr' ? trMethod : pcMethod)){ const last = ccHowLast_(kind); if(last){ document.getElementById(kind + '-how').value = last; ccHowPick_(kind, last, true); } } // (their last choice, already set)
   pop.style.display = 'flex';
   pop.querySelector('.cc-body').scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -3853,6 +3854,7 @@ function ccEndEdit_(){
 // Expand / Shrink (filling out with a tablet): the pop-up fills the screen and the form is drawn again at the new width,
 // with what they've written carried over (scaled). Stays that way for the next time it opens.
 async function ccExpand(kind){
+  inkTypeCommitAll_();
   const pop = document.getElementById(kind === 'tr' ? 'ccTrPop' : 'ccPcPop'); if(!pop) return;
   const big = pop.classList.toggle('cc-big');
   pop.querySelector('.cc-exp').textContent = big ? 'Shrink' : 'Expand';
@@ -3871,6 +3873,7 @@ async function ccExpand(kind){
 }
 const ccFormOn_ = (id, on) => { const pop = document.getElementById(id); if(pop) pop.classList.toggle('cc-formon', on); };
 function ccClose(){
+  inkTypeCommitAll_(); // (typed text still in its box: placed, so it's saved)
   document.querySelectorAll('.cc-pop').forEach(p => { p.style.display = 'none'; });
   document.body.style.overflow = '';
   ccEndEdit_();
@@ -4250,7 +4253,39 @@ function flattenCanvases_(pdfCanvasEl, inkCanvasEl){
 // they actually drew something, not on every stray mouseup — used by the
 // Clinical Training Record to schedule an auto-save (see trScheduleAutosave_).
 function makeInkController_(inkCanvasEl, toolState, onStrokeEnd){
-  let drawing = false, points = [], hasContent = false;
+  let drawing = false, points = [], hasContent = false, box = null;
+
+  // Type (Dec 21): a tap puts a text box there, sized to the form's lines; Enter / a tap elsewhere / another tool places the
+  // text on the ink layer in black print (so the eraser removes it and it saves like ink). Escape drops it.
+  const fontCss = () => Math.max(11, inkCanvasEl.getBoundingClientRect().width * 0.019);
+  function commitBox(){
+    if(!box) return;
+    const b = box; box = null;
+    const text = b.value.trim(), rect = inkCanvasEl.getBoundingClientRect(), k = inkCanvasEl.width / rect.width;
+    b.remove();
+    if(!text) return;
+    const ctx = inkCanvasEl.getContext('2d'), f = fontCss();
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#000';
+    ctx.font = (f * k) + 'px Helvetica, Arial, sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, (b._x + 3) * k, b._y * k);
+    ctx.restore();
+    hasContent = true;
+    if(onStrokeEnd) onStrokeEnd();
+  }
+  function openBox(e){
+    commitBox();
+    const rect = inkCanvasEl.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top, f = fontCss();
+    const el = document.createElement('input');
+    el.type = 'text'; el.className = 'ink-type'; el.autocomplete = 'off'; el.setAttribute('autocapitalize', 'sentences');
+    el._x = x; el._y = y;
+    Object.assign(el.style, { left: x + 'px', top: (y - f * 0.8) + 'px', height: (f * 1.6) + 'px', fontSize: f + 'px', width: Math.max(80, rect.width - x - 6) + 'px' });
+    el.addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); commitBox(); } else if(ev.key === 'Escape'){ ev.preventDefault(); box = null; el.remove(); } });
+    el.addEventListener('blur', () => setTimeout(() => { if(box === el) commitBox(); }, 0));
+    inkCanvasEl.parentNode.appendChild(el);
+    box = el; el.focus();
+  }
+  inkCanvasEl.addEventListener('click', e => { if(toolState.tool === 'type') openBox(e); });
+  (window.inkCommitters_ = window.inkCommitters_ || []).push(commitBox);
 
   function pos(e){
     const rect = inkCanvasEl.getBoundingClientRect();
@@ -4271,6 +4306,7 @@ function makeInkController_(inkCanvasEl, toolState, onStrokeEnd){
     }
   }
   function start(e){
+    if(toolState.tool === 'type') return; // (Type: the click places a text box)
     drawing = true; hasContent = true;
     const ctx = inkCanvasEl.getContext('2d');
     applyToolStyle(ctx);
@@ -4309,9 +4345,13 @@ function makeInkController_(inkCanvasEl, toolState, onStrokeEnd){
   return {
     hasContent: () => hasContent,
     setHasContent: (v) => { hasContent = v; },
-    clear: () => { inkCanvasEl.getContext('2d').clearRect(0, 0, inkCanvasEl.width, inkCanvasEl.height); hasContent = false; }
+    clear: () => { if(box){ box.remove(); box = null; } inkCanvasEl.getContext('2d').clearRect(0, 0, inkCanvasEl.width, inkCanvasEl.height); hasContent = false; },
+    commit: commitBox
   };
 }
+
+// Any text box still open on a form: placed (switching tools, saving, closing).
+function inkTypeCommitAll_(){ (window.inkCommitters_ || []).forEach(f => f()); }
 
 /* ---- Patient Contact fill-in instance ---- */
 const pcPdfCanvas = document.getElementById('pcPdfCanvas');
@@ -4417,16 +4457,49 @@ document.getElementById('tr-photo-upload-back').addEventListener('change', trUpl
 
 function pcSetTool(prefix, tool){
   const state = prefix === 'pc' ? pcToolState : trToolState;
+  if(state.tool === 'type' && tool !== 'type') inkTypeCommitAll_(); // (a text box still open: placed first)
   state.tool = tool;
   document.getElementById(prefix + '-tool-pen-btn').classList.toggle('pc-tool-active', tool === 'pen');
+  { const t = document.getElementById(prefix + '-tool-type-btn'); if(t) t.classList.toggle('pc-tool-active', tool === 'type'); }
+  document.querySelectorAll(prefix === 'pc' ? '#pcInkCanvas' : '#trInkCanvas, #trInkCanvas2').forEach(c => { c.style.cursor = tool === 'type' ? 'text' : 'crosshair'; });
   document.getElementById(prefix + '-tool-eraser-btn').classList.toggle('pc-tool-active', tool === 'eraser');
+}
+
+/* ---- How they're filling it out (Dec 21): the dropdown above each form ----
+   pen / type → the form on screen (starts on that tool), upload → the photo panel (contacts: then "How many contacts are in
+   the file?": just this one / several). Their last choice is remembered on the device (ccHow:tr / ccHow:pc). */
+const ccHowLast_ = kind => { try{ return localStorage.getItem('ccHow:' + kind) || ''; }catch(e){ return ''; } };
+const ccHowTool_ = kind => { const el = document.getElementById(kind + '-how'); return el && el.value === 'type' ? 'type' : 'pen'; };
+function ccHowPick_(kind, v, quiet){
+  if(!quiet){ try{ if(v) localStorage.setItem('ccHow:' + kind, v); }catch(e){} }
+  if(kind === 'tr'){
+    if(v === 'upload') return trSelectMethod('photo');
+    if(!v) return trSelectMethod('');
+    return trMethod === 'form' ? pcSetTool('tr', ccHowTool_('tr')) : trSelectMethod('form');
+  }
+  const many = document.getElementById('pc-howmany');
+  if(v === 'upload'){ many.hidden = false; return pcSelectMethod(document.getElementById('pc-howmany-sel').value === 'several' ? 'multi' : 'photo'); }
+  many.hidden = true;
+  if(!v) return pcSelectMethod('');
+  return pcMethod === 'form' ? pcSetTool('pc', ccHowTool_('pc')) : pcSelectMethod('form');
+}
+function ccHowMany_(v){ pcSelectMethod(v === 'several' ? 'multi' : 'photo'); }
+// The dropdowns follow the method (an edit opens with how that contact was made).
+function ccHowSync_(kind){
+  const how = document.getElementById(kind + '-how'), m = kind === 'tr' ? trMethod : pcMethod;
+  if(!how) return;
+  how.value = m === 'form' ? (how.value === 'type' ? 'type' : 'pen') : m === 'photo' || m === 'multi' ? 'upload' : '';
+  if(kind === 'pc'){
+    const many = document.getElementById('pc-howmany'), one = document.getElementById('pc-howmany-one');
+    many.hidden = !(m === 'photo' || m === 'multi');
+    document.getElementById('pc-howmany-sel').value = m === 'multi' ? 'several' : 'one';
+    if(one) one.textContent = 'Just this one (' + (pcEditingIndex ? 'Contact #' + pcEditingIndex : 'Contact #' + pcNextIndex_()) + ')';
+  }
 }
 
 async function pcSelectMethod(method, previousContact){
   pcMethod = method;
-  document.getElementById('pc-method-form-btn').classList.toggle('pc-active', method === 'form');
-  document.getElementById('pc-method-photo-btn').classList.toggle('pc-active', method === 'photo');
-  document.getElementById('pc-method-multi-btn').classList.toggle('pc-active', method === 'multi');
+  ccHowSync_('pc');
   document.getElementById('pc-fill-panel').style.display = method === 'form' ? 'block' : 'none';
   document.getElementById('pc-photo-panel').style.display = method === 'photo' ? 'block' : 'none';
   document.getElementById('pc-multi-panel').style.display = method === 'multi' ? 'block' : 'none';
@@ -4435,7 +4508,7 @@ async function pcSelectMethod(method, previousContact){
   if(!pcEditingIndex) document.getElementById('pc-add-submit-btn').textContent = method === 'multi' ? "Save These Contacts" : "Save This Contact";
 
   if(method === 'form'){
-    pcSetTool('pc', 'pen');
+    pcSetTool('pc', ccHowTool_('pc'));
     // Always render the true blank form fresh as the background — this is
     // what makes the eraser work correctly. Previous writing (if editing)
     // gets layered on top separately, on the ink canvas, so it stays fully
@@ -4452,14 +4525,13 @@ async function pcSelectMethod(method, previousContact){
 async function trSelectMethod(method){
   if(trCollapsed) trToggleCollapse(); // re-expand so the panel this opens is actually visible
   trMethod = method;
-  document.getElementById('tr-method-form-btn').classList.toggle('pc-active', method === 'form');
-  document.getElementById('tr-method-photo-btn').classList.toggle('pc-active', method === 'photo');
+  ccHowSync_('tr');
   document.getElementById('tr-fill-panel').style.display = method === 'form' ? 'block' : 'none';
   document.getElementById('tr-photo-panel').style.display = method === 'photo' ? 'block' : 'none';
   ccFormOn_('ccTrPop', method === 'form');
 
   if(method === 'form'){
-    pcSetTool('tr', 'pen');
+    pcSetTool('tr', ccHowTool_('tr'));
     await renderPdfIntoCanvases_(TRAINING_RECORD_PDF_URL, trPdfCanvas, trInkCanvas, 1);
     await renderPdfIntoCanvases_(TRAINING_RECORD_PDF_URL, trPdfCanvas2, trInkCanvas2, 2);
     trPdfRendered = true;
@@ -4477,6 +4549,7 @@ async function trSelectMethod(method){
 /* ---- Add/Edit a Patient Contact — fully local, no server call ---- */
 document.getElementById('pc-add-form').addEventListener('submit', async function(e){
   e.preventDefault();
+  inkTypeCommitAll_(); // (typed text still in its box goes on the form first)
   const status = document.getElementById('pc-add-status');
 
   if(!pcMethod){
@@ -4598,6 +4671,7 @@ async function trDownload(){
 }
 
 async function trSave(){
+  inkTypeCommitAll_();
   const status = document.getElementById('tr-status');
 
   if(!trMethod){

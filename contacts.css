@@ -128,7 +128,7 @@
 .cc-pre-sum.ok{ background:#e6f4ea; color:#1e7e34; }
 #ccPre .as-row.done .as-st{ color:#1e7e34; }
 #ccPre .as-st{ max-width:40%; }
-.cc-select{ -webkit-appearance:none; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2302273d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat:no-repeat; background-position:right 12px center; background-size:14px; width:100%; max-width:220px; height:40px; padding:0 38px 0 12px; border:1.5px solid var(--line); border-radius:8px; font:600 15px 'Manrope', sans-serif; color:var(--navy); background:var(--white); }
+.cc-select{ -webkit-appearance:none; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2302273d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat:no-repeat; background-position:right 12px center; background-size:14px; width:100%; max-width:220px; height:40px; padding:0 38px 0 12px; border:1.5px solid var(--line); border-radius:8px; font:600 15px 'Manrope', sans-serif; color:var(--navy); background-color:var(--white); } /* (background-color: the shorthand reset the arrow to repeat, Dec 21) */
 .cc-note{ margin:8px 0 0; font-size:12px; color:var(--hm-muted); }
 #pc-add-form > div:first-child{ flex-wrap:wrap; }
 #pc-add-form > div:first-child .pc-method-btn{ flex:1 1 30%; min-width:0; }
@@ -298,3 +298,10 @@
 .cc-notes-n span{ font-weight:500; color:var(--hm-muted); }
 /* Dec 21: Submit's "Update … before you submit again": each form's name opens it */
 .cc-whylink{ padding:0; border:0; background:none; font:inherit; font-weight:700; color:#c2611a; text-decoration:underline; cursor:pointer; }
+
+/* Dec 21: "How are you filling this out?" dropdowns; typing on the forms (the box where they tapped) */
+.cc-how{ margin:0 0 14px; }
+.cc-how label{ margin:0 0 6px; }
+.cc-select.cc-select-wide{ max-width:420px; }
+.ink-type{ position:absolute; z-index:3; box-sizing:border-box; margin:0; padding:0 3px !important; border:1.5px dashed #c2611a !important; border-radius:4px !important;
+  background:rgba(255,255,255,.85) !important; font-family:Helvetica, Arial, sans-serif !important; color:#000 !important; line-height:1; outline:none !important; }
