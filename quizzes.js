@@ -682,6 +682,7 @@ async function qzOpenPractice(){
   if(card) card.disabled = !(QZ && QZ.practice === true);
 }
 async function qzPracBack_(){
+  Practice.refresh({}); // (straight to the home page, or Past attempts; the new scores fill in below when they come)
   try{ const d = await qzPost_({ type: 'practiceHome' }); Practice.refresh({ cats: d.cats, modules: d.modules, attempts: d.attempts }); }
   catch(err){ console.error('practiceHome error:', err); }
 }
