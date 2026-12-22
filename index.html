@@ -2331,7 +2331,7 @@
           </div>
 
           <div style="display:flex; align-items:stretch; gap:10px; margin-top:16px;">
-            <button type="button" class="submit-btn" id="tr-save-btn" style="flex:1; margin-top:0;" onclick="trSave()">Save Clinical Training Record</button>
+            <button type="button" class="submit-btn" id="tr-save-btn" style="flex:1; margin-top:0; display:none;" onclick="trSave()">Save Clinical Training Record</button>
             <button type="button" onclick="trDownload()" style="padding:0 18px; border-radius:7px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:700; font-size:13px; cursor:pointer; font-family:inherit;">Download</button>
           </div>
           <p style="font-size:11.5px; color:var(--gray-text); margin-top:6px;">Want to switch to paper? Download your saved copy to print and continue by hand.</p>
@@ -2381,7 +2381,7 @@
             <p class="cc-note">They're numbered in order after your last contact, and each one counts toward your total.</p>
           </div>
 
-          <button type="submit" class="submit-btn" id="pc-add-submit-btn" style="margin-top:16px;">Save This Contact</button>
+          <button type="submit" class="submit-btn" id="pc-add-submit-btn" style="margin-top:16px; display:none;">Save This Contact</button>
           <div class="status-msg" id="pc-add-status"></div>
         </form>
         </div>
@@ -4675,6 +4675,7 @@ function ccHowMany_(v){ pcSelectMethod(v === 'several' ? 'multi' : 'photo'); }
 // The dropdowns follow the method (an edit opens with how that contact was made).
 function ccHowSync_(kind){
   const how = document.getElementById(kind + '-how'), m = kind === 'tr' ? trMethod : pcMethod;
+  { const sb = document.getElementById(kind === 'tr' ? 'tr-save-btn' : 'pc-add-submit-btn'); if(sb) sb.style.display = m ? '' : 'none'; } // (Save shows once they've picked how: Dec 22)
   if(!how) return;
   how.value = m === 'form' ? (how.value === 'type' ? 'type' : 'pen') : m === 'photo' || m === 'multi' ? 'upload' : '';
   if(kind === 'pc'){
