@@ -73,6 +73,7 @@ const ExamPlayer = (() => {
     root.addEventListener('drop', e => { const b = e.target.closest('[data-blank]'); if (!b) return; e.preventDefault(); place(Number(b.dataset.blank), Number(e.dataTransfer.getData('text/plain'))); });
     document.addEventListener('keydown', onKey, true);
     root.addEventListener('pointerdown', dragStart);
+    root.addEventListener('pointerdown', chipTouch);
     // Resizing My Notes by its corner: remember the height for the rest of the test.
     root.addEventListener('pointerup', () => { const n = root && root.querySelector('#xp-notes'); if (n && n.style.height && st) { const h = parseInt(n.style.height, 10); if (h && h !== st.notesH) { st.notesH = h; n.closest('.xp-notes').classList.add('sized'); } } });
   }
@@ -371,6 +372,7 @@ const ExamPlayer = (() => {
     if (!b || !st) return;
     const x = b.dataset.x, q = st.qs[st.i];
     if (x === 'pick' || x === 'agree' || x === 'gap') return; // (handled on change)
+    if (x === 'chip' && chipDragged) { chipDragged = false; return; } // (it was just dragged into place: chipTouch)
     e.preventDefault();
     if (x === 'start') { if (st.cfg.kind !== 'exam' || st.agree) start(); return; }
     if (x === 'quit') { const done = st.cfg.onClose; close(); if (done) done(); return; }
@@ -422,6 +424,35 @@ const ExamPlayer = (() => {
       draw();
     };
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+  }
+  // Phones / tablets (no built-in drag and drop for a finger): press an option and drag it; a copy follows the finger, the
+  // blank under it lights up, and letting go over a blank puts it there (anywhere else: nothing). A tap without moving is
+  // still the tap-an-option-then-a-blank way. A mouse keeps the browser's own drag and drop.
+  let chipDragged = false;
+  function chipTouch(e) {
+    if (e.pointerType === 'mouse' || !st) return;
+    const c = e.target.closest('[data-chip]'), q = st.qs[st.i];
+    if (!c || locked(q) || (study() && st.busy)) return;
+    const j = Number(c.dataset.chip), sx = e.clientX, sy = e.clientY;
+    let ghost = null, over = null;
+    const move = ev => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+        ghost = c.cloneNode(true); ghost.classList.remove('on'); ghost.classList.add('xp-ghost'); document.body.appendChild(ghost);
+      }
+      ev.preventDefault();
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+      const el = document.elementFromPoint(ev.clientX, ev.clientY), b = el && root.contains(el) ? el.closest('[data-blank]') : null;
+      if (b !== over) { if (over) over.classList.remove('xp-over'); over = b; if (over) over.classList.add('xp-over'); }
+    };
+    const end = ev => {
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+      if (!ghost) return; // (a tap: the click picks it, as before)
+      ghost.remove(); if (over) over.classList.remove('xp-over');
+      chipDragged = true; setTimeout(() => { chipDragged = false; }, 500); // (the click that follows a drag isn't a tap)
+      if (over && ev.type === 'pointerup') place(Number(over.dataset.blank), j);
+    };
+    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   }
   function onChange(e) {
     const t = e.target, q = st && st.qs[st.i];

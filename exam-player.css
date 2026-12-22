@@ -84,6 +84,10 @@ body.xp-open { overflow: hidden; }
 .xp-pool { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; background: #f3f4f6; border-radius: 8px; max-width: 1400px; }
 .xp-chip { background: #fff; border: 1px solid #9fb3c8; border-radius: 6px; padding: 8px 14px; cursor: grab; font-size: 17px; user-select: none; }
 .xp-chip.on { border-color: #0b4f9c; background: #0b4f9c; color: #fff; }
+/* Finger dragging (exam-player.js chipTouch): no page scroll when the press starts on an option; the copy under the finger */
+.xp-chip { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; }
+.xp-ghost { position: fixed; z-index: 100000; pointer-events: none; transform: translate(-50%, -130%); box-shadow: 0 6px 18px rgba(11, 33, 60, .25); opacity: .95; margin: 0; }
+.xp-blank.xp-over { border-style: solid; border-color: #0b4f9c; background: #cfe0f5; }
 /* (No fade once an option is placed: every option can be used again, so it always looks ready to drag.) */
 .xp-foot { background: #f3f4f6; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 48px 18px 128px; border-top: 1px solid #dde2e8; }
 
