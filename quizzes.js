@@ -423,7 +423,7 @@ function qzPaintRide_(){
 
 
 /* ---------- Syllabus Quiz (Dec 21; 2027+ classes, key "syl") ----------
-   First in Getting Started. 100% to pass, 2 attempts (starting one uses it); after both it's locked until staff reopen it
+   First in Getting Started. 100% to pass, 2 attempts (only submitted ones count); after both it's locked until staff reopen it
    (Admin: Gradebook / First Class Assignments → Reopen). Until it's passed: body.syl-gate (the other Getting Started
    items say to do this first). The course itself (modules, Skills Video Library, Study Resources, Flashcards, NREMT
    Practice) stays locked until every First Class Assignment is in: body.fc-gate (index.html fcPaint_). Before: (Home's modules, Study
@@ -491,7 +491,7 @@ function sylAsk_(){
   if(q.locked){ sylPop_('<h3>Syllabus Quiz</h3><p>' + sylLockHtml_() + '</p><div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Close</button></div>'); return; }
   const n = (q.used || 0) + 1, allowed = q.allowed || 2;
   sylPop_('<h3>Syllabus Quiz</h3><p>You must score <b>100%</b> to pass, and you have <b>' + allowed + ' attempts</b> to do so. This quiz, along with your other first-day requirements, must be completed on <b>Day 1</b> in order to proceed into the course.</p>'
-    + '<p>Use the <b>Syllabus</b> button in the quiz to look things up as often as you like.</p><p class="qz-sub">Attempt ' + n + ' of ' + allowed + '. Starting the quiz uses an attempt.</p>'
+    + '<p>Use the <b>Syllabus</b> button in the quiz to look things up as often as you like.</p><p class="qz-sub">Attempt ' + n + ' of ' + allowed + '. An attempt counts once you submit it.</p>'
     + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Not yet</button><button type="button" class="cc-btn" onclick="sylPopClose_(); qzStartSyl_()">Start</button></div>');
 }
 function qzStartSyl_(){
