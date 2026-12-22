@@ -6011,8 +6011,8 @@ function asDue_(card){
   if(!all.length) return short.length <= 48 ? short : ''; // (a short line with no date, e.g. "Required before your first clinical shift")
   const m = all[all.length - 1], mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]) + 1;
   // The time too ("Due 1/14, 11:59 PM"); phones get just the date (asPaint's short version).
-  const tm = (t.match(/\b(\d{1,2}(?::\d{2})?)\s*([AP])\.?M\b/i) || []), at = tm[1] ? ', ' + tm[1] + ' ' + tm[2].toUpperCase() + 'M' : '';
-  return (/^extended/i.test(t) ? 'Extended to ' : 'Due ') + mon + '/' + m[2] + at;
+  const tm = (t.match(/\b(\d{1,2}(?::\d{2})?)\s*([AP])\.?M\b/i) || []), at = tm[1] ? ' at ' + tm[1] + ' ' + tm[2].toUpperCase() + 'M' : '';
+  return (/^extended/i.test(t) ? 'Extended to ' : 'Due by ') + mon + '/' + m[2] + at; // ("Due by 1/14 at 11:59 PM")
 }
 function asPaint(){
   let n = 0, done = 0;
@@ -6030,7 +6030,7 @@ function asPaint(){
     const stText = ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
     // Phones (Dec 21): the long no-date notes get a short version, so the titles keep their room.
     const stShort = /before your first clinical shift/i.test(stText) ? 'Before 1st shift' : /before patient contacts/i.test(stText) ? 'Before contacts'
-      : /^(Due|Extended to) \d+\/\d+, /.test(stText) ? stText.replace(/, .*$/, '') : ''; // (phones: "Due 1/14", no time)
+      : /^(Due by|Extended to) \d+\/\d+/.test(stText) ? stText.replace(/ at .*$/, '').replace(/^Due by /, 'Due ') : ''; // (phones: "Due 1/14", no time)
     row.querySelector('.as-st').innerHTML = stShort ? '<span class="as-stl">' + escapeHtml_(stText) + '</span><span class="as-sts">' + stShort + '</span>' : escapeHtml_(stText);
     if(shown){ n++; if(ok) done++; }
   });
