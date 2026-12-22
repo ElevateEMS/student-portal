@@ -1276,12 +1276,12 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=32">
 <link rel="stylesheet" href="resources.css?v=16">
-<link rel="stylesheet" href="assignments.css?v=12">
+<link rel="stylesheet" href="assignments.css?v=13">
 <link rel="stylesheet" href="contacts.css?v=26">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=40"></script>
+<script src="quizzes.js?v=41"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=7"></script>
 </head>
@@ -2010,6 +2010,19 @@
          link by markAssignmentDone()/resetAssignmentCardToPending(). -->
     <button type="button" class="ai-btn" onclick="showAppTab('ridealong'); showPage('contacts');">Go to My Contacts →</button>
     <div class="ai-status-msg" data-status-msg></div>
+  </div>
+
+  <!-- Patient Assessment Skill Sheet (Dec 21; classes with portal quizzes, 2027+): downloading it is the assignment
+       (quizzes.js qzPaintSheet_ / sheetDownload_; the server keeps the first download's date). Same deadline as Test Prep. -->
+  <div class="assignment-item" data-type="quiz" data-qz-card="sheet" style="display:none;">
+    <div class="ai-head">
+      <div class="ai-title">Patient Assessment Skill Sheet</div>
+      <span class="ai-status pending" data-status-label>Not Downloaded</span>
+    </div>
+    <div class="ai-due" id="skillSheetDue"></div>
+    <div class="ai-desc">Download the Medical / Trauma Patient Assessment skill sheet and memorize it before Academy Week. Watch the Medical Assessment skills video to see the sheet in action, and read Chapter 10 to learn what each section means. Knowing this sheet by heart is one of the best ways to set yourself up for success at Academy Week.</div>
+    <div class="ai-desc" data-sheet-when style="display:none; margin-top:-6px;"></div>
+    <div class="ai-sheet-btns"><button type="button" class="ai-btn" onclick="sheetDownload_()">Download Skill Sheet</button><button type="button" class="ai-btn ai-btn-quiet" onclick="svOpen('kPFUUgDqwRA')">Watch the Video</button></div>
   </div>
 
   <div class="assignment-item" data-assignment="Test Prep Practice Quiz" data-type="attest">
@@ -5914,7 +5927,7 @@ function setAssignmentCollapsed_(itemEl, collapsed){
 const AS_GROUPS = [
   ['Getting Started', ['qz:syl', 'First Class Paperwork Signatures', 'Ride Along Agreement', 'Orientation Roster', 'Fingerprinting', 'CPR Card']],
   ['Clinicals', ['Ride Alongs Scheduled', 'qz:ride', 'Review Session Assessment', 'Ride Along Readiness', 'Vital Signs Practice', 'Ride Along Paperwork & Patient Contacts']],
-  ['Academy Week', ['Test Prep Practice Quiz', 'Academy Week Compliance']],
+  ['Academy Week', ['qz:sheet', 'Test Prep Practice Quiz', 'Academy Week Compliance']],
 ];
 // Each row's icon (what kind of thing it is) in a peach square; done = a green square with a check, Needs Revisions = orange.
 const AS_ICON = {
@@ -5924,13 +5937,14 @@ const AS_ICON = {
   cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
   attest: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+  dl: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   done: '<path d="M5.5 12.5l4.2 4.2L18.5 8"/>',
   flag: '<path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 13.9a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="currentColor" stroke="none"/><path d="M12 9v5" stroke="var(--orange)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="var(--orange)" stroke="none"/>', // (a solid warning triangle, the ! cut out in orange, Dec 21)
 };
 const AS_KIND = { 'First Class Paperwork Signatures': 'upload', 'Fingerprinting': 'upload', 'CPR Card': 'upload', 'Vital Signs Practice': 'upload',
   'Orientation Roster': 'sign', 'Ride Along Agreement': 'sign', 'qz:ride': 'steth', 'Review Session Assessment': 'cal', 'Ride Alongs Scheduled': 'cal',
-  'Ride Along Paperwork & Patient Contacts': 'clip', 'Ride Along Readiness': 'attest', 'Test Prep Practice Quiz': 'attest', 'Academy Week Compliance': 'attest' };
+  'Ride Along Paperwork & Patient Contacts': 'clip', 'Ride Along Readiness': 'attest', 'Test Prep Practice Quiz': 'attest', 'qz:sheet': 'dl', 'Academy Week Compliance': 'attest' };
 const asSvg_ = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + AS_ICON[k] + '</svg>';
 const AS_GO = '<svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 let asOpenCard = null, asHome = null, asPaintT = 0;
@@ -5939,15 +5953,13 @@ function asBuild_(){
   if(!anchor || document.getElementById('asList')) return;
   const list = document.createElement('div');
   list.id = 'asList'; list.className = 'as-list';
-  list.innerHTML = '<div class="as-rows"><button type="button" class="as-row" onclick="asOpenChecklist()"><span class="as-mark">' + asSvg_('doc') + '</span>'
-    + '<span class="as-main"><span class="as-t">Reminders &amp; To-Do List</span><span class="as-sub">First day through Academy Week</span></span><span class="as-st as-view">View</span>' + AS_GO + '</button></div>'
-    + AS_GROUPS.map(([name, keys]) => '<section class="as-group"><h3 class="as-gh">' + name + '</h3><div class="as-rows">'
+  list.innerHTML = AS_GROUPS.map(([name, keys]) => '<section class="as-group"><h3 class="as-gh">' + name + '</h3><div class="as-rows">'
       + keys.map(k => '<button type="button" class="as-row" data-as="' + escapeHtml_(k) + '"><span class="as-mark"></span><span class="as-main"><span class="as-t"></span></span><span class="as-st"></span>' + AS_GO + '</button>').join('')
       + '</div></section>').join('');
   anchor.after(list);
   list.querySelectorAll('[data-as]').forEach(row => {
     const k = row.dataset.as;
-    const card = k === 'qz:ride' || k === 'qz:syl' ? document.querySelector('[data-qz-card="' + k.slice(3) + '"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
+    const card = k.startsWith('qz:') ? document.querySelector('[data-qz-card="' + k.slice(3) + '"]') : [...document.querySelectorAll('.assignment-item[data-assignment]')].find(c => c.dataset.assignment === k);
     if(!card){ row.remove(); return; }
     row._card = card;
     row.addEventListener('click', () => {
@@ -5998,7 +6010,9 @@ function asDue_(card){
   const short = t.replace(/\s*\([^)]*\)\s*\.?$/, '').replace(/\.$/, ''); // (the part in parentheses comes off: Vital Signs)
   if(!all.length) return short.length <= 48 ? short : ''; // (a short line with no date, e.g. "Required before your first clinical shift")
   const m = all[all.length - 1], mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]) + 1;
-  return (/^extended/i.test(t) ? 'Extended to ' : 'Due ') + mon + '/' + m[2];
+  // The time too ("Due 1/14, 11:59 PM"); phones get just the date (asPaint's short version).
+  const tm = (t.match(/\b(\d{1,2}(?::\d{2})?)\s*([AP])\.?M\b/i) || []), at = tm[1] ? ', ' + tm[1] + ' ' + tm[2].toUpperCase() + 'M' : '';
+  return (/^extended/i.test(t) ? 'Extended to ' : 'Due ') + mon + '/' + m[2] + at;
 }
 function asPaint(){
   let n = 0, done = 0;
@@ -6015,7 +6029,8 @@ function asPaint(){
     const pcN = row.dataset.as === 'Ride Along Paperwork & Patient Contacts' && typeof pcTotal_ === 'function' ? pcTotal_() : 5;
     const stText = ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
     // Phones (Dec 21): the long no-date notes get a short version, so the titles keep their room.
-    const stShort = /before your first clinical shift/i.test(stText) ? 'Before 1st shift' : /before patient contacts/i.test(stText) ? 'Before contacts' : '';
+    const stShort = /before your first clinical shift/i.test(stText) ? 'Before 1st shift' : /before patient contacts/i.test(stText) ? 'Before contacts'
+      : /^(Due|Extended to) \d+\/\d+, /.test(stText) ? stText.replace(/, .*$/, '') : ''; // (phones: "Due 1/14", no time)
     row.querySelector('.as-st').innerHTML = stShort ? '<span class="as-stl">' + escapeHtml_(stText) + '</span><span class="as-sts">' + stShort + '</span>' : escapeHtml_(stText);
     if(shown){ n++; if(ok) done++; }
   });
@@ -6834,6 +6849,7 @@ async function loadAssignmentDeadlines(pre){ // (pre: what this device saved las
     setDeadlineText('scheduleRaDue', d.scheduleClinicals || d.academyWeekReadiness); // (30 days before Academy Week)
     assignLockAt = Number(d.lockAt) || 0; applyAssignLock_(); // (assignments close at the final coursework deadline)
     setDeadlineText('testPrepDue', d.academyWeekReadiness);
+    setDeadlineText('skillSheetDue', d.academyWeekReadiness); // (the Patient Assessment Skill Sheet: same as Test Prep)
 
     // Tuition card: this student's own status (Student Hub hubTuition_: paid boxes E / F, amount, due dates), or just the
     // class's final payment date if the script didn't send it.

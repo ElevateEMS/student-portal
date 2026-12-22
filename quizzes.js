@@ -152,6 +152,7 @@ function qzPaint(){
   const pc = document.getElementById('practiceCard'); if(pc) pc.style.display = QZ && !QZ.failed && QZ.practice === true ? '' : 'none';
   qzPaintPracticeTile_(off);
   document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = off ? 'none' : ''; });
+  qzPaintSheet_();
   if(off){
     qzPaintSyl_(); // (no quizzes: no Syllabus Quiz gate)
     document.querySelectorAll('[data-qz],[data-qz-exam],[data-qzc],[data-qzm],[data-hm-sum],[data-qze]').forEach(el => { el.innerHTML = ''; });
@@ -167,6 +168,28 @@ function qzPaint(){
   qzPaintRide_();
   qzPaintSyl_();
   if(typeof svPaint === 'function') svPaint();
+}
+
+/* ---------- Patient Assessment Skill Sheet (Dec 21; Academy Week, before Test Prep) ----------
+   Downloading it is the assignment: sheetDownload_ saves the file and tells the server (skillSheet), which keeps the first
+   download's date (QZ.sheet.at; Admin: "Downloaded 1/5/27"). Only for classes with portal quizzes (2027+). */
+function qzPaintSheet_(){
+  const card = document.querySelector('[data-qz-card="sheet"]');
+  if(!card) return;
+  const on = !!QZ && !QZ.off && !QZ.failed;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const at = QZ.sheet && QZ.sheet.at, label = card.querySelector('[data-status-label]'), when = card.querySelector('[data-sheet-when]');
+  label.textContent = at ? 'Downloaded' : 'Not Downloaded';
+  label.className = 'ai-status ' + (at ? 'done' : 'pending');
+  when.style.display = at ? '' : 'none';
+  when.textContent = at ? 'Downloaded ' + new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. You can download it again anytime.' : '';
+}
+async function sheetDownload_(){
+  triggerFileDownload_('forms/Assessment_Skill_Sheet.pdf', 'Patient Assessment Skill Sheet.pdf');
+  if(!QZ || QZ.off || (QZ.sheet && QZ.sheet.at)) return;
+  try{ const r = await qzPost_({ type: 'skillSheet' }); QZ.sheet = r.sheet || null; qzPaintSheet_(); }
+  catch(err){ console.error('skillSheet error:', err); }
 }
 
 /* ---------- Course Content rows (Dec 2026 layout: index.html renderChapters, home.css) ---------- */

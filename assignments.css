@@ -154,3 +154,7 @@
 .as-row.as-hl{ background:#fff7ef; box-shadow:inset 4px 0 0 var(--orange); }
 .as-row.as-wait{ opacity:.55; }
 .qz-syl-lock{ margin-top:10px; padding:12px 14px; background:#fdf1e7; border:1px solid #f4d3b6; border-radius:10px; color:var(--navy); }
+
+/* Patient Assessment Skill Sheet card (Dec 21): Download + Watch the Video side by side (stacked on small phones) */
+.ai-sheet-btns{ display:flex; flex-wrap:wrap; gap:8px; }
+.ai-sheet-btns .ai-btn{ margin:0; }
