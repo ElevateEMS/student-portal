@@ -70,7 +70,7 @@ function svJumpToLib(){
   if(!svOpenLib) svToggleLib();
   const box = document.getElementById('svLibrary'); if(box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function svToggleLib(){ if(document.body.classList.contains('syl-gate') && typeof sylNeedFirst_ === 'function'){ sylNeedFirst_(); return; } svOpenLib = !svOpenLib; try { localStorage.setItem('svLibOpen', svOpenLib ? '1' : '0'); } catch(e){} svPaint(); }
+function svToggleLib(){ if(document.body.classList.contains('fc-gate') && typeof fcNeedFirst_ === 'function'){ fcNeedFirst_(); return; } svOpenLib = !svOpenLib; try { localStorage.setItem('svLibOpen', svOpenLib ? '1' : '0'); } catch(e){} svPaint(); }
 
 /* ---------- The player (pop-up) ---------- */
 let SVP = null; // { list: [ids], id, player, ranges: [[a, b]…] (this visit, not yet saved), last, timer, sinceSave }

@@ -424,7 +424,9 @@ function qzPaintRide_(){
 
 /* ---------- Syllabus Quiz (Dec 21; 2027+ classes, key "syl") ----------
    First in Getting Started. 100% to pass, 2 attempts (starting one uses it); after both it's locked until staff reopen it
-   (Admin: Gradebook / First Class Assignments → Reopen). Until it's passed: body.syl-gate (Home's modules, Study
+   (Admin: Gradebook / First Class Assignments → Reopen). Until it's passed: body.syl-gate (the other Getting Started
+   items say to do this first). The course itself (modules, Skills Video Library, Study Resources, Flashcards, NREMT
+   Practice) stays locked until every First Class Assignment is in: body.fc-gate (index.html fcPaint_). Before: (Home's modules, Study
    Resources, Flashcards and NREMT Practice closed; the other Getting Started items say to do this first). The quiz has a
    Syllabus button (the class's syllabus over the quiz, as often as they like); its review shows what they missed and the
    syllabus section, never the right answer. */
@@ -434,6 +436,7 @@ const sylPassed_ = q => !!q && (q.passed || (q.best != null && q.best >= (q.pass
 function qzPaintSyl_(){
   const card = document.querySelector('[data-qz-card="syl"]'), q = sylQ_();
   document.body.classList.toggle('syl-gate', !!q && !sylPassed_(q) && !sitePreview);
+  if(typeof fcPaint_ === 'function') fcPaint_();
   if(!card) return;
   card.style.display = q ? '' : 'none';
   if(!q) return;
@@ -507,8 +510,16 @@ function qzStartSyl_(){
 // Another first-day item (or Course Content) before the quiz is passed.
 function sylNeedFirst_(){
   const q = sylQ_();
-  sylPop_('<h3>Complete the Syllabus Quiz first</h3><p>The Syllabus Quiz is the first thing to complete in the portal. Your course and your other first-day items open once you pass it.</p>'
+  sylPop_('<h3>Complete the Syllabus Quiz first</h3><p>The Syllabus Quiz is the first thing to complete in the portal. Your other First Class Assignments open once you pass it, and your course opens once they\u2019re all in.</p>'
     + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Close</button><button type="button" class="cc-btn" onclick="sylPopClose_(); sylGo_()">' + (q && q.locked ? 'See what to do' : 'Take the Syllabus Quiz') + '</button></div>');
+}
+// A locked module / the Skills Video Library tapped: the Syllabus Quiz first, then whatever First Class Assignments are left.
+function fcNeedFirst_(){
+  if(document.body.classList.contains('syl-gate')){ sylNeedFirst_(); return; }
+  const left = typeof fcMissing_ === 'function' ? fcMissing_().map(r => asTitle_(r._card)) : [];
+  sylPop_('<h3>Finish your First Class Assignments first</h3><p>Your course opens once all of your First Class Assignments are in.'
+    + (left.length ? ' Still needed:</p><ul>' + left.map(t => '<li>' + escapeHtml_(t) + '</li>').join('') + '</ul>' : '</p>')
+    + '<div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="sylPopClose_()">Close</button><button type="button" class="cc-btn" onclick="sylPopClose_(); showAppTab(\'assignments\')">Go to Assignments</button></div>');
 }
 function sylGo_(){
   showAppTab('assignments');
