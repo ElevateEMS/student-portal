@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=33">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=15">
-<link rel="stylesheet" href="contacts.css?v=29">
+<link rel="stylesheet" href="contacts.css?v=30">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -4474,7 +4474,7 @@ function ftBuild_(kind, inkCanvasEl){
     const el = document.createElement(f.lines > 1 ? 'textarea' : 'input');
     if(f.lines === 1) el.type = 'text';
     el.className = 'ft'; el.autocomplete = 'off'; el.setAttribute('autocapitalize', 'sentences'); el.setAttribute('aria-label', f.label);
-    el.addEventListener('input', () => { ftCheck_(kind, f); if(kind !== 'pc') trScheduleAutosave_(); });
+    el.addEventListener('input', () => { ftLimit_(kind, f, el); ftCheck_(kind, f); if(kind !== 'pc') trScheduleAutosave_(); });
     el.addEventListener('keydown', ev => ftKey_(ev, kind, el));
     layer.appendChild(el); els[f.id] = el;
   });
@@ -4501,6 +4501,32 @@ function ftCheck_(kind, f){
   const full = !!v && (f.lines > 1 ? ftWrap_(ctx, v, maxW).length > f.lines : ctx.measureText(v).width > maxW);
   el.classList.toggle('ft-full', full); el.title = full ? 'Out of room: this won’t all fit on the form' : '';
 }
+// Does this text fit the box (a section's lines, or one line's width)? Same measuring as the printed copy.
+function ftFits_(f, el, v){
+  if(!el.style.width) return true;
+  const ctx = ftMeasure_ || (ftMeasure_ = document.createElement('canvas').getContext('2d'));
+  ctx.font = '16px Helvetica, Arial, sans-serif';
+  const maxW = parseFloat(el.style.width) - 6;
+  return f.lines > 1 ? ftWrap_(ctx, v, maxW).length <= f.lines : ctx.measureText(v).width <= maxW;
+}
+// Past the box's last line (Dec 22): the new typing / paste is cut to what fits (nothing past the edge, since it wouldn't
+// print), the box flashes red for a moment, and it never scrolls.
+function ftLimit_(kind, f, el){
+  const v = el.value;
+  if(!ftFits_(f, el, v)){
+    const old = el._ok || '';
+    let a = 0; while(a < old.length && a < v.length && old[a] === v[a]) a++;
+    let b = 0; while(b < old.length - a && b < v.length - a && old[old.length - 1 - b] === v[v.length - 1 - b]) b++;
+    const head = v.slice(0, a), tail = v.slice(v.length - b);
+    let ins = v.slice(a, v.length - b);
+    while(ins && !ftFits_(f, el, head + ins + tail)) ins = ins.slice(0, -1);
+    const nv = head + ins + tail, ok = ftFits_(f, el, nv);
+    el.value = ok ? nv : old;
+    const pos = ok ? a + ins.length : a; try{ el.setSelectionRange(pos, pos); }catch(e){}
+    el.classList.add('ft-bump'); clearTimeout(el._bt); el._bt = setTimeout(() => el.classList.remove('ft-bump'), 700);
+  }
+  el._ok = el.value; el.scrollTop = 0; el.scrollLeft = 0;
+}
 // Enter (one-line box) / ↓ / ↑ (at the start or end of a section) move between boxes; Tab works on its own.
 function ftKey_(ev, kind, el){
   const multi = el.tagName === 'TEXTAREA', atStart = el.selectionStart === 0 && el.selectionEnd === 0, atEnd = el.selectionStart === el.value.length;
@@ -4514,7 +4540,7 @@ function ftKey_(ev, kind, el){
 }
 function ftOn_(group, on){ ftKinds_(group).forEach(k => FT[k] && FT[k].layer.classList.toggle('on', on)); }
 function ftValues_(group){ const o = {}; ftKinds_(group).forEach(k => Object.entries(FT[k].els).forEach(([id, el]) => { const v = el.value.trim(); if(v) o[k === 'tr2' ? 'b_' + id : id] = el.value; })); return o; }
-function ftLoad_(group, vals){ vals = vals || {}; ftKinds_(group).forEach(k => FT_LAYOUT[k].forEach(f => { FT[k].els[f.id].value = vals[k === 'tr2' ? 'b_' + f.id : f.id] || ''; ftCheck_(k, f); })); }
+function ftLoad_(group, vals){ vals = vals || {}; ftKinds_(group).forEach(k => FT_LAYOUT[k].forEach(f => { const el = FT[k].els[f.id]; el.value = vals[k === 'tr2' ? 'b_' + f.id : f.id] || ''; el._ok = el.value; ftCheck_(k, f); })); }
 const ftClear_ = group => ftLoad_(group, {});
 const ftHas_ = group => Object.keys(ftValues_(group)).length > 0;
 // The typed words drawn onto a page picture (before the ink, so a signature lands on top), the same wrapping as the check.

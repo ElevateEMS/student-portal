@@ -388,3 +388,4 @@ textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
 .ft-layer.on input.ft, .ft-layer.on textarea.ft{ background:rgba(255,226,196,.42); }
 .ft-layer.on input.ft:focus, .ft-layer.on textarea.ft:focus{ outline:none; border:0; background:rgba(255,226,196,.7); box-shadow:0 0 0 2px #c2611a; }
 .ft-layer input.ft.ft-full, .ft-layer textarea.ft.ft-full{ box-shadow:0 0 0 2px #b3402f; }
+.ft-layer input.ft.ft-bump, .ft-layer textarea.ft.ft-bump{ box-shadow:0 0 0 2px #b3402f; } /* (full: the typing didn't go in, Dec 22) */
