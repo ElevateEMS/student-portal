@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=33">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=15">
-<link rel="stylesheet" href="contacts.css?v=30">
+<link rel="stylesheet" href="contacts.css?v=31">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -3830,6 +3830,11 @@ function ccInit_(){
     const kind = id === 'ccTrPop' ? 'tr' : 'pc';
     pop.innerHTML = '<div class="ai-modal cc-box" role="dialog" aria-modal="true"><button type="button" class="cc-exp" onclick="ccExpand(\'' + kind + '\')">Expand</button><button type="button" class="as-x cc-x" onclick="ccClose()" aria-label="Close">&times;</button><div class="cc-body"></div></div>';
     pop.querySelector('.cc-body').appendChild(card);
+    // Type | Pen | Eraser (Dec 22): in the pop-up's header next to Expand / Shrink, so they never scroll away (shown while
+    // the form is open: .cc-formon). The same buttons, moved here from above the form.
+    { const pill = card.querySelector('.sig-pill'), dock = card.querySelector('.sig-dock');
+      if(pill){ pill.className = 'cc-tools'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Tools'); pop.querySelector('.cc-box').appendChild(pill); }
+      if(dock) dock.remove(); }
     document.body.appendChild(pop);
   });
 }
