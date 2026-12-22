@@ -5964,7 +5964,7 @@ function asBuild_(){
     row._card = card;
     row.addEventListener('click', () => {
       // Clinical Paperwork & Patient Contacts → My Contacts; Clinical Agreement → its form (signed: its pop-up, View Signed PDF).
-      if(k !== 'qz:syl' && AS_GROUPS[0][1].includes(k) && document.body.classList.contains('syl-gate')){ sylNeedFirst_(); return; } // (the Syllabus Quiz first)
+      if(k !== 'qz:syl' && document.body.classList.contains('syl-gate')){ sylNeedFirst_(); return; } // (every assignment waits for the Syllabus Quiz: Dec 21)
       if(k === 'qz:syl' && card.style.display !== 'none' && typeof sylQ_ === 'function' && sylQ_() && !sylPassed_(sylQ_())){ asOpen(card); return; }
       if(k === 'Ride Along Paperwork & Patient Contacts'){ showAppTab('ridealong'); showPage('contacts'); return; }
       if(k === 'Ride Along Agreement'){
@@ -6022,7 +6022,7 @@ function asPaint(){
     row.hidden = !shown;
     row.classList.toggle('done', ok); row.classList.toggle('flag', flag);
     row.classList.toggle('as-hl', row.dataset.as === 'qz:syl' && !ok); // (the Syllabus Quiz stands out until it's passed)
-    row.classList.toggle('as-wait', row.dataset.as !== 'qz:syl' && AS_GROUPS[0][1].includes(row.dataset.as) && document.body.classList.contains('syl-gate'));
+    row.classList.toggle('as-wait', row.dataset.as !== 'qz:syl' && document.body.classList.contains('syl-gate')); // (all of them, Dec 21)
     row.querySelector('.as-mark').innerHTML = asSvg_(flag ? 'flag' : ok ? 'done' : AS_KIND[row.dataset.as] || 'doc');
     row.querySelector('.as-t').textContent = asTitle_(card);
     // Right side: done / Needs Revisions = the status word; otherwise when it's due (Patient Contacts: how many of the 5 first).
