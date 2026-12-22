@@ -376,17 +376,18 @@ html{ touch-action:manipulation; } /* (no double-tap zoom) */
    Top of Course Content: a slow running banner in the announcement style (gold → orange), the button fixed on the right.
    Modules and the Skills Video Library stay in view, folded, with a lock for the caret (a tap = the "first" pop-up). */
 .syl-ticker{ display:none; align-items:center; gap:12px; background:linear-gradient(90deg, var(--gold), var(--orange)); color:var(--navy);
-  border-radius:10px; padding:10px 10px 10px 0; margin-bottom:18px; cursor:pointer; overflow:hidden; }
+  border-radius:10px; padding:4px 4px 4px 0; margin-bottom:18px; cursor:pointer; overflow:hidden; }
 body.syl-gate .syl-ticker{ display:flex; }
 .syl-tick-win{ flex:1; min-width:0; overflow:hidden; }
-.syl-tick-run{ display:flex; width:max-content; animation:sylTick 40s linear infinite; }
+.syl-tick-run{ display:flex; width:max-content; animation:sylTick 64s linear infinite; }
 .syl-ticker:hover .syl-tick-run, .syl-ticker:focus-within .syl-tick-run{ animation-play-state:paused; }
 .syl-tick-copy{ display:flex; flex:none; }
-.syl-tick-copy span{ font-size:14px; font-weight:800; white-space:nowrap; padding-left:64px; }
+.syl-tick-copy span{ font-size:14px; font-weight:800; white-space:nowrap; }
+.syl-tick-copy span::before{ content:'·'; padding:0 22px; }
 @keyframes sylTick{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
 .syl-tick-go{ flex:none; height:34px; padding:0 14px; border-radius:8px; border:0; background:var(--navy); color:var(--white); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
 .syl-tick-go:hover{ background:var(--navy-light); }
-@media (prefers-reduced-motion: reduce){ .syl-tick-run{ animation:none; } .syl-tick-copy span{ padding-left:16px; } .syl-tick-copy + .syl-tick-copy, .syl-tick-copy span + span{ display:none; } }
+@media (prefers-reduced-motion: reduce){ .syl-tick-run{ animation:none; } .syl-tick-copy + .syl-tick-copy, .syl-tick-copy span:nth-child(n+3){ display:none; } .syl-tick-copy span:first-child::before{ content:''; padding:0 0 0 16px; } }
 .hm-lock{ display:none; flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
 body.syl-gate .hm-lock{ display:block; }
 body.syl-gate .hm-mod-head .hm-caret{ display:none; }

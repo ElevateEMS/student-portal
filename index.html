@@ -1274,7 +1274,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=10">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=29">
+<link rel="stylesheet" href="home.css?v=31">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=12">
 <link rel="stylesheet" href="contacts.css?v=26">
@@ -1458,8 +1458,8 @@
   <section id="tab-resources" class="app-tab active">
 <!-- Syllabus Quiz not passed yet (body.syl-gate, quizzes.js qzPaintSyl_): a slow running banner in the announcement style
      (home.css .syl-ticker). Two copies of the line scroll left on a loop; still for reduced motion. The button stays put. -->
-<div class="syl-ticker" id="sylHomeLock" role="button" tabindex="0" onclick="sylGo_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sylGo_();}" aria-label="Take the Syllabus Quiz to open your course.">
-  <div class="syl-tick-win" aria-hidden="true"><div class="syl-tick-run"><span class="syl-tick-copy"><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span></span><span class="syl-tick-copy"><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span></span></div></div>
+<div class="syl-ticker" id="sylHomeLock" role="button" tabindex="0" onclick="sylGo_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sylGo_();}" aria-label="Take the Syllabus Quiz to open your course. All First Class Assignments are due on Day 1.">
+  <div class="syl-tick-win" aria-hidden="true"><div class="syl-tick-run"><span class="syl-tick-copy"><span>Take the Syllabus Quiz to open your course.</span><span>All First Class Assignments are due on Day 1.</span><span>Take the Syllabus Quiz to open your course.</span><span>All First Class Assignments are due on Day 1.</span></span><span class="syl-tick-copy"><span>Take the Syllabus Quiz to open your course.</span><span>All First Class Assignments are due on Day 1.</span><span>Take the Syllabus Quiz to open your course.</span><span>All First Class Assignments are due on Day 1.</span></span></div></div>
   <button type="button" class="syl-tick-go" onclick="event.stopPropagation(); sylGo_()">Take the Syllabus Quiz</button>
 </div>
 <div class="announcement-banner" id="announcementBanner" style="display:none;">
