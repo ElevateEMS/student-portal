@@ -1274,7 +1274,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=10">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=28">
+<link rel="stylesheet" href="home.css?v=29">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=12">
 <link rel="stylesheet" href="contacts.css?v=26">
@@ -1283,7 +1283,7 @@
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=38"></script>
 <script src="discussion.js?v=9"></script>
-<script src="skills.js?v=5"></script>
+<script src="skills.js?v=6"></script>
 </head>
 <body>
 
@@ -1456,6 +1456,12 @@
   </div>
 
   <section id="tab-resources" class="app-tab active">
+<!-- Syllabus Quiz not passed yet (body.syl-gate, quizzes.js qzPaintSyl_): a slow running banner in the announcement style
+     (home.css .syl-ticker). Two copies of the line scroll left on a loop; still for reduced motion. The button stays put. -->
+<div class="syl-ticker" id="sylHomeLock" role="button" tabindex="0" onclick="sylGo_()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sylGo_();}" aria-label="Take the Syllabus Quiz to open your course.">
+  <div class="syl-tick-win" aria-hidden="true"><div class="syl-tick-run"><span class="syl-tick-copy"><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span></span><span class="syl-tick-copy"><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span><span>Take the Syllabus Quiz to open your course.</span></span></div></div>
+  <button type="button" class="syl-tick-go" onclick="event.stopPropagation(); sylGo_()">Take the Syllabus Quiz</button>
+</div>
 <div class="announcement-banner" id="announcementBanner" style="display:none;">
   <div class="announcement-icon">📢</div>
   <div class="announcement-text" id="announcementText"></div>
@@ -1483,12 +1489,6 @@
   <div class="hm-stat"><div class="hm-stat-l">Module exams</div><div class="hm-stat-v"><b id="hmEx">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span>5</div><div class="hm-bar gold"><i id="hmExBar"></i></div></div>
   <div class="hm-stat hm-stat-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="svJumpToLib()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();svJumpToLib();}"><div class="hm-stat-l">Skills videos</div><div class="hm-stat-v"><b id="hmSv">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmSvT">19</span></div><div class="hm-bar navy"><i id="hmSvBar"></i></div></div>
 </section>
-<!-- Syllabus Quiz not passed yet (body.syl-gate, quizzes.js qzPaintSyl_): the course is closed until it is. -->
-<div class="syl-lockcard" id="sylHomeLock">
-  <span class="syl-lockic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-  <span class="syl-lockt"><b>Pass the Syllabus Quiz to open your course.</b><span>Your lectures, study guides, PowerPoints and practice tools open once you pass it.</span></span>
-  <button type="button" class="cc-btn" onclick="sylGo_()">Take the Syllabus Quiz</button>
-</div>
 <div class="hm-tiles">
   <button type="button" class="hm-tile" id="studyToolsCard" onclick="toggleStudyTools()" aria-expanded="false">
     <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>
@@ -3166,6 +3166,7 @@ function hmMore(btn){
 // Modules: opened or closed by hand stays that way this visit; otherwise quizzes.js opens the one with their next chapter.
 const hmHand = {};
 function hmToggleMod(num){
+  if(document.body.classList.contains('syl-gate')){ sylNeedFirst_(); return; } // (locked until the Syllabus Quiz is passed)
   const el = document.querySelector(`.hm-mod[data-mod="${num}"]`);
   const open = !el.classList.contains('open');
   hmHand[num] = open; el.classList.toggle('open', open);
@@ -3187,7 +3188,7 @@ function renderChapters(){
     sec.dataset.mod = mod.num;
     sec.innerHTML = `<button type="button" class="hm-mod-head" aria-expanded="false" onclick="hmToggleMod(${mod.num})">
         <span class="hm-num">${mod.num}</span><span class="hm-mod-t"><b>${hmEsc(mod.name)}</b><span>Chapters ${mod.range[0]}–${mod.range[1]}</span></span>
-        <span class="hm-mod-sum" data-hm-sum="${mod.num}"></span>${HM_SVG.caret}</button><div class="hm-mod-body"></div>`;
+        <span class="hm-mod-sum" data-hm-sum="${mod.num}"></span>${HM_SVG.caret}<svg class="hm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button><div class="hm-mod-body"></div>`;
     const body = sec.querySelector('.hm-mod-body');
     chapters.filter(c => c.n >= mod.range[0] && c.n <= mod.range[1]).forEach(ch => body.appendChild(buildChapterRow(ch)));
     body.insertAdjacentHTML('beforeend', `<div class="hm-exam" data-hm-exam="${mod.num}" style="display:none;"><span class="hm-exam-ic">${HM_SVG.exam}</span>

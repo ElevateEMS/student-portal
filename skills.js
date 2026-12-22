@@ -61,7 +61,7 @@ function svPaint(){
       <span class="hm-num sv-num"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg></span>
       <span class="hm-mod-t"><b>Skills Video Library</b></span>
       ${tracked ? `<span class="hm-mod-sum"><span>${c.done} of ${c.total} watched</span><span class="hm-bar"><i style="width:${Math.round(c.done / c.total * 100)}%"></i></span></span>` : ''}
-      <svg class="hm-caret" viewBox="0 0 24 24" aria-hidden="true" style="${svOpenLib ? 'transform:rotate(180deg)' : ''}"><path d="M6 9l6 6 6-6"/></svg></button>
+      <svg class="hm-caret" viewBox="0 0 24 24" aria-hidden="true" style="${svOpenLib ? 'transform:rotate(180deg)' : ''}"><path d="M6 9l6 6 6-6"/></svg><svg class="hm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
     <div ${svOpenLib ? '' : 'hidden'}>${rows}</div></section>`;
   if(typeof qzPaintProgress_ === 'function' && tracked) qzPaintProgress_();
 }
@@ -70,7 +70,7 @@ function svJumpToLib(){
   if(!svOpenLib) svToggleLib();
   const box = document.getElementById('svLibrary'); if(box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function svToggleLib(){ svOpenLib = !svOpenLib; try { localStorage.setItem('svLibOpen', svOpenLib ? '1' : '0'); } catch(e){} svPaint(); }
+function svToggleLib(){ if(document.body.classList.contains('syl-gate') && typeof sylNeedFirst_ === 'function'){ sylNeedFirst_(); return; } svOpenLib = !svOpenLib; try { localStorage.setItem('svLibOpen', svOpenLib ? '1' : '0'); } catch(e){} svPaint(); }
 
 /* ---------- The player (pop-up) ---------- */
 let SVP = null; // { list: [ids], id, player, ranges: [[a, b]…] (this visit, not yet saved), last, timer, sinceSave }
