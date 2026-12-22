@@ -363,3 +363,13 @@
 .cc-msgic svg{ width:22px; height:22px; }
 /* Dec 21: the revisions pop-up a little wider, so its title fits one line on computers and iPads */
 .cc-revpop .cc-msgbox{ max-width:560px; }
+
+/* Type boxes (Dec 22: index.html ftBuild_): over the form, lined up with its blanks. Only the Type tool makes them tappable
+   (Pen / Eraser: every touch goes through to the ink). 16px text scaled down (transform), so iPhones don't zoom on a tap. */
+.ft-layer{ position:absolute; inset:0; z-index:2; pointer-events:none; }
+.ft{ position:absolute; box-sizing:border-box; margin:0; padding:0 3px; border:0; outline:none; border-radius:3px; background:transparent; color:#000;
+  font:16px Helvetica, Arial, sans-serif; resize:none; overflow:hidden; pointer-events:none; transform-origin:0 0; -webkit-appearance:none; appearance:none; }
+textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
+.ft-layer.on .ft{ pointer-events:auto; background:rgba(255,226,196,.42); cursor:text; }
+.ft-layer.on .ft:focus{ background:rgba(255,226,196,.7); box-shadow:0 0 0 2px #c2611a; }
+.ft.ft-full{ box-shadow:0 0 0 2px #b3402f !important; }

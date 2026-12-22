@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=33">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=15">
-<link rel="stylesheet" href="contacts.css?v=26">
+<link rel="stylesheet" href="contacts.css?v=27">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -3885,7 +3885,7 @@ function ccOpen(kind, editing){
 function ccEndEdit_(){
   if(!pcEditingIndex) return;
   pcEditingIndex = null;
-  if(pcMethod === 'form') pcInk.clear();
+  if(pcMethod === 'form'){ pcInk.clear(); ftClear_('pc'); }
   document.getElementById('pc-add-card-title').textContent = "Add a Patient Contact";
   document.getElementById('pc-add-submit-btn').textContent = "Save This Contact";
 }
@@ -3929,8 +3929,8 @@ function ccClose(){
 // changed. Sending every photo on every save went over Google's 50 MB limit around the 8th contact.
 // c.pending / trPending: changed here, not confirmed saved in their Drive folder yet.
 let trPending = false;
-const pcMeta_ = c => c ? Object.assign({ index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64, inkBase64b: c.inkBase64b }, c.count > 1 ? { count: c.count } : {}, c.updatedAt ? { updatedAt: c.updatedAt } : {}) : null; // (inkBase64b: the Training Record's back page; count: several contacts in one file)
-const pcFull_ = c => Object.assign({ index: c.index, fileBase64: c.fileBase64, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 }, c.count > 1 ? { count: c.count } : {});
+const pcMeta_ = c => c ? Object.assign({ index: c.index, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64, inkBase64b: c.inkBase64b }, c.fields ? { fields: c.fields } : {}, c.count > 1 ? { count: c.count } : {}, c.updatedAt ? { updatedAt: c.updatedAt } : {}) : null; // (inkBase64b: the Training Record's back page; count: several contacts in one file)
+const pcFull_ = c => Object.assign({ index: c.index, fileBase64: c.fileBase64, fileMimeType: c.fileMimeType, method: c.method, inkBase64: c.inkBase64 }, c.fields ? { fields: c.fields } : {}, c.count > 1 ? { count: c.count } : {});
 // How many contacts they have (a file with several counts as that many), the number after the last one, and a contact's name.
 const pcCount_ = c => Math.max(1, Number(c && c.count) || 1);
 const pcTotal_ = () => pcContacts.reduce((n, c) => n + pcCount_(c), 0);
@@ -3993,7 +3993,7 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
   pcCohort = cohort; pcName = name; pcEmail = email; pcAdminPassword = adminPassword || "";
   // A clean slate first (Dec 21): no earlier student's contacts, review, or writing on the forms while theirs loads.
   pcContacts = []; trRecord = null; pcLocked = false; pcReopened = false; pcReview_ = null; pcLockedAt = 0; pcRevAsked_ = false; pcDraftIn_ = false;
-  try{ pcInk.clear(); trInk.clear(); trInk2.clear(); }catch(e){}
+  try{ pcInk.clear(); trInk.clear(); trInk2.clear(); ftClear_('pc'); ftClear_('tr'); }catch(e){}
   try{ if(pcMethod) pcSelectMethod(''); if(trMethod) trSelectMethod(''); }catch(e){}
   { const d = document.getElementById('pc-dashboard'), g = document.getElementById('pc-login-gate'), n = document.getElementById('ccNotes');
     if(d) d.style.display = 'none'; if(g) g.style.display = ''; if(n){ n.hidden = true; n.innerHTML = ''; } }
@@ -4292,12 +4292,13 @@ function loadInkOnly_(inkDataUri, inkCanvasEl){
   });
 }
 
-function flattenCanvases_(pdfCanvasEl, inkCanvasEl){
+function flattenCanvases_(pdfCanvasEl, inkCanvasEl, ftKind){
   const combined = document.createElement('canvas');
   combined.width = pdfCanvasEl.width;
   combined.height = pdfCanvasEl.height;
   const cctx = combined.getContext('2d');
   cctx.drawImage(pdfCanvasEl, 0, 0);
+  if(ftKind) ftDraw_(ftKind, cctx, combined.width, combined.height); // (typed boxes, under the ink)
   cctx.drawImage(inkCanvasEl, 0, 0);
   return combined.toDataURL('image/png');
 }
@@ -4424,15 +4425,128 @@ const trInk = makeInkController_(trInkCanvas, trToolState, () => trScheduleAutos
 const trPdfCanvas2 = document.getElementById('trPdfCanvas2');
 const trInkCanvas2 = document.getElementById('trInkCanvas2');
 const trInk2 = makeInkController_(trInkCanvas2, trToolState, () => trScheduleAutosave_());
-const trHasInk_ = () => trInk.hasContent() || trInk2.hasContent();
+const trHasInk_ = () => trInk.hasContent() || trInk2.hasContent() || (typeof ftHas_ === 'function' && ftHas_('tr'));
 let trMethod = null, trPdfRendered = false;
+
+/* ---- Type boxes (Dec 22) ----------------------------------------------------------------------------------------
+   Ready-made boxes on the Patient Contact Form and both pages of the Training Record, lined up with the form's blanks and
+   sections (the big sections wrap from line to line). Only the Type tool makes them tappable: with the Pen or Eraser the
+   layer lets every touch through to the ink, so drawing and signing work exactly as before, and signature lines never get
+   a box. Tab / the keyboard's arrows / Enter (one-line boxes) move to the next one. What's typed is saved as text with the
+   contact / record (so it's editable later) and drawn on the form, under the ink, when it's saved as a picture / PDF.
+   Layout in fractions of the page: y = the line the words sit on, lh = line height, lines > 1 = a wrapping section.
+   (Fonts are drawn at 16px and scaled down, so iPhones don't zoom in on a tap.) */
+const FT_L = .0228;
+const ftLine = (id, label, x0, x1, y, lines = 1, lh = FT_L) => ({ id, label, x0, x1, y, lh, lines });
+const ftCell = (id, label, x0, x1, top, h) => ftLine(id, label, x0, x1, top + h * .68);
+const FT_LAYOUT = {
+  pc: [ftLine('name', "Student's name", .185, .61, .195), ftLine('cert', 'Cert #', .705, .93, .195),
+    ftLine('date', 'Date of call', .152, .315, .224), ftLine('time', 'Time of call', .46, .612, .224), ftLine('call', 'Call #', .705, .93, .224),
+    ftLine('age', 'Patient age', .262, .414, .312), ftLine('gender', 'Patient gender', .722, .868, .312),
+    ftLine('cc', 'Chief complaint', .074, .923, .3737, 2), ftLine('hx', 'History', .074, .923, .4621, 5, .0231),
+    ftLine('exam', 'Assessment and physical findings', .074, .923, .6212, 5, .0230), ftLine('tx', 'Interventions', .074, .923, .7790, 3),
+    ftLine('sdate', 'Date', .75, .924, .919)],
+  tr1: [ftLine('name', "Student's name", .231, .578, .181), ftLine('cert', 'Cert #', .664, .829, .181), ftLine('instr', "Instructor's name", .229, .578, .210),
+    ...Array.from({ length: 10 }, (_, i) => { const top = (463 + 59.6 * i) / 1584, h = 59.6 / 1584, n = i + 1;
+      return [ftCell('r' + n + 'site', 'Row ' + n + ' clinical site', .1, .353, top, h), ftCell('r' + n + 'date', 'Row ' + n + ' date', .357, .464, top, h),
+        ftCell('r' + n + 'time', 'Row ' + n + ' time', .468, .574, top, h)]; }).flat()],
+  tr2: [...Array.from({ length: 5 }, (_, i) => { const top = (404 + 57.3 * i) / 1584, h = 57.3 / 1584, n = i + 1;
+      return [ftCell('s' + n + 'loc', 'Simulated row ' + n + ' location', .089, .373, top, h), ftCell('s' + n + 'date', 'Simulated row ' + n + ' date', .377, .469, top, h),
+        ftCell('s' + n + 'time', 'Simulated row ' + n + ' time', .473, .557, top, h)]; }).flat(),
+    ftLine('sdate', 'Date', .2, .464, .856)]
+};
+const FT = {};
+const ftKinds_ = group => group === 'tr' ? ['tr1', 'tr2'] : [group];
+let ftMeasure_ = null;
+function ftWrap_(ctx, text, maxW){
+  const out = [];
+  String(text || '').split('\n').forEach(par => {
+    let line = '';
+    par.split(/(\s+)/).forEach(tok => {
+      if(!tok) return;
+      const next = line + tok;
+      if(ctx.measureText(next).width <= maxW || !line.trim()){
+        if(ctx.measureText(next).width > maxW && !/\s/.test(tok)){ // (one long word: break it)
+          let piece = line; for(const ch of tok){ if(ctx.measureText(piece + ch).width > maxW && piece){ out.push(piece); piece = ''; } piece += ch; } line = piece;
+        }else line = next;
+      }else{ out.push(line.trimEnd()); line = /\s/.test(tok) ? '' : tok; }
+    });
+    out.push(line.trimEnd());
+  });
+  return out;
+}
+function ftBuild_(kind, inkCanvasEl){
+  const wrap = inkCanvasEl.parentElement, layer = document.createElement('div'), els = {};
+  layer.className = 'ft-layer'; wrap.appendChild(layer);
+  FT_LAYOUT[kind].forEach(f => {
+    const el = document.createElement(f.lines > 1 ? 'textarea' : 'input');
+    if(f.lines === 1) el.type = 'text';
+    el.className = 'ft'; el.autocomplete = 'off'; el.setAttribute('autocapitalize', 'sentences'); el.setAttribute('aria-label', f.label);
+    el.addEventListener('input', () => { ftCheck_(kind, f); if(kind !== 'pc') trScheduleAutosave_(); });
+    el.addEventListener('keydown', ev => ftKey_(ev, kind, el));
+    layer.appendChild(el); els[f.id] = el;
+  });
+  FT[kind] = { wrap, layer, els };
+  if(window.ResizeObserver) new ResizeObserver(() => ftSize_(kind)).observe(wrap);
+}
+// Places and sizes each box for the form's size on screen (16px text, scaled down to fit the form's lines).
+function ftSize_(kind){
+  const t = FT[kind]; if(!t) return;
+  const W = t.wrap.clientWidth, H = t.wrap.clientHeight; if(!W || !H) return;
+  FT_LAYOUT[kind].forEach(f => {
+    const el = t.els[f.id], k = (f.lh * H * .58) / 16, w = (f.x1 - f.x0) * W, h = f.lh * H * f.lines;
+    Object.assign(el.style, { left: (f.x0 * W) + 'px', top: ((f.y - f.lh * .8) * H) + 'px', width: (w / k) + 'px', height: (h / k) + 'px',
+      lineHeight: (f.lh * H / k) + 'px', transform: 'scale(' + k + ')' });
+    el._k = k; ftCheck_(kind, f);
+  });
+}
+// Too much for the box (more lines than the section has, or past the end of a line): a red outline and a note.
+function ftCheck_(kind, f){
+  const el = FT[kind].els[f.id], ctx = ftMeasure_ || (ftMeasure_ = document.createElement('canvas').getContext('2d'));
+  if(!el.style.width) return;
+  ctx.font = '16px Helvetica, Arial, sans-serif';
+  const maxW = parseFloat(el.style.width) - 6, v = el.value;
+  const full = !!v && (f.lines > 1 ? ftWrap_(ctx, v, maxW).length > f.lines : ctx.measureText(v).width > maxW);
+  el.classList.toggle('ft-full', full); el.title = full ? 'Out of room: this won’t all fit on the form' : '';
+}
+// Enter (one-line box) / ↓ / ↑ (at the start or end of a section) move between boxes; Tab works on its own.
+function ftKey_(ev, kind, el){
+  const multi = el.tagName === 'TEXTAREA', atStart = el.selectionStart === 0 && el.selectionEnd === 0, atEnd = el.selectionStart === el.value.length;
+  let dir = 0;
+  if(ev.key === 'Enter' && !multi) dir = 1;
+  else if(ev.key === 'ArrowDown' && (!multi || atEnd)) dir = 1;
+  else if(ev.key === 'ArrowUp' && (!multi || atStart)) dir = -1;
+  if(!dir) return;
+  const all = ftKinds_(kind === 'pc' ? 'pc' : 'tr').flatMap(k => Object.values(FT[k].els)), i = all.indexOf(el), next = all[i + dir];
+  if(next){ ev.preventDefault(); next.focus(); }
+}
+function ftOn_(group, on){ ftKinds_(group).forEach(k => FT[k] && FT[k].layer.classList.toggle('on', on)); }
+function ftValues_(group){ const o = {}; ftKinds_(group).forEach(k => Object.entries(FT[k].els).forEach(([id, el]) => { const v = el.value.trim(); if(v) o[k === 'tr2' ? 'b_' + id : id] = el.value; })); return o; }
+function ftLoad_(group, vals){ vals = vals || {}; ftKinds_(group).forEach(k => FT_LAYOUT[k].forEach(f => { FT[k].els[f.id].value = vals[k === 'tr2' ? 'b_' + f.id : f.id] || ''; ftCheck_(k, f); })); }
+const ftClear_ = group => ftLoad_(group, {});
+const ftHas_ = group => Object.keys(ftValues_(group)).length > 0;
+// The typed words drawn onto a page picture (before the ink, so a signature lands on top), the same wrapping as the check.
+function ftDraw_(kind, ctx, W, H){
+  const t = FT[kind]; if(!t) return;
+  ctx.save(); ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic';
+  FT_LAYOUT[kind].forEach(f => {
+    const v = t.els[f.id].value; if(!v.trim()) return;
+    const px = f.lh * H * .58, pad = 3 * px / 16, maxW = (f.x1 - f.x0) * W - 2 * pad;
+    ctx.font = px + 'px Helvetica, Arial, sans-serif';
+    const lines = f.lines > 1 ? ftWrap_(ctx, v, maxW).slice(0, f.lines) : [v.replace(/\s+/g, ' ')];
+    // (the text's baseline in the box: the same spot the 16px box puts it)
+    lines.forEach((ln, i) => ctx.fillText(ln, f.x0 * W + pad, (f.y - f.lh * .8) * H + (i + .5) * f.lh * H + px * .27, maxW));
+  });
+  ctx.restore();
+}
+ftBuild_('pc', pcInkCanvas); ftBuild_('tr1', trInkCanvas); ftBuild_('tr2', trInkCanvas2);
 
 /* ---- The Clinical Training Record is two pages (Dec 2026): it's saved as ONE 2-page PDF (pdf-lib). ---- */
 // A page drawn on screen: the form + their writing, as a JPEG (much smaller than a PNG of the whole page).
-function trPageJpeg_(pdfC, inkC){
+function trPageJpeg_(pdfC, inkC, ftKind){
   const c = document.createElement('canvas'); c.width = pdfC.width; c.height = pdfC.height;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  x.drawImage(pdfC, 0, 0); x.drawImage(inkC, 0, 0);
+  x.drawImage(pdfC, 0, 0); if(ftKind) ftDraw_(ftKind, x, c.width, c.height); x.drawImage(inkC, 0, 0);
   return c.toDataURL('image/jpeg', 0.88);
 }
 const trBytes_ = dataUrl => Uint8Array.from(atob(dataUrl.split(',').pop()), ch => ch.charCodeAt(0));
@@ -4446,10 +4560,10 @@ async function trAddImagePage_(doc, dataUrl, mime){
 // What "Fill Out On Form" saves: both pages, and each page's ink (so a later edit can still erase it).
 async function trFormRecord_(){
   const doc = await PDFLib.PDFDocument.create();
-  await trAddImagePage_(doc, trPageJpeg_(trPdfCanvas, trInkCanvas), 'image/jpeg');
-  await trAddImagePage_(doc, trPageJpeg_(trPdfCanvas2, trInkCanvas2), 'image/jpeg');
+  await trAddImagePage_(doc, trPageJpeg_(trPdfCanvas, trInkCanvas, 'tr1'), 'image/jpeg');
+  await trAddImagePage_(doc, trPageJpeg_(trPdfCanvas2, trInkCanvas2, 'tr2'), 'image/jpeg');
   return { fileBase64: await trPdfDataUrl_(doc), fileMimeType: 'application/pdf', method: 'Filled on Form',
-    inkBase64: trInkCanvas.toDataURL('image/png'), inkBase64b: trInkCanvas2.toDataURL('image/png') };
+    inkBase64: trInkCanvas.toDataURL('image/png'), inkBase64b: trInkCanvas2.toDataURL('image/png'), fields: ftValues_('tr') };
 }
 // What "Upload a Copy" saves: Front + Back as one 2-page PDF (each a photo or a PDF), or one PDF that already has both
 // pages in Front. { record } or { error }.
@@ -4514,6 +4628,7 @@ function pcSetTool(prefix, tool){
   const state = prefix === 'pc' ? pcToolState : trToolState;
   if(state.tool === 'type' && tool !== 'type') inkTypeCommitAll_(); // (a text box still open: placed first)
   state.tool = tool;
+  ftOn_(prefix, tool === 'type'); // (the typing boxes only take taps with Type)
   document.getElementById(prefix + '-tool-pen-btn').classList.toggle('pc-tool-active', tool === 'pen');
   { const t = document.getElementById(prefix + '-tool-type-btn'); if(t) t.classList.toggle('pc-tool-active', tool === 'type'); }
   document.querySelectorAll(prefix === 'pc' ? '#pcInkCanvas' : '#trInkCanvas, #trInkCanvas2').forEach(c => { c.style.cursor = tool === 'type' ? 'text' : 'crosshair'; });
@@ -4574,6 +4689,7 @@ async function pcSelectMethod(method, previousContact){
       await loadInkOnly_(previousContact.inkBase64, pcInkCanvas);
       pcInk.setHasContent(true);
     }
+    ftLoad_('pc', previousContact && previousContact.fields); ftSize_('pc');
   }
 }
 
@@ -4598,6 +4714,7 @@ async function trSelectMethod(method){
       await loadInkOnly_(trRecord.inkBase64b, trInkCanvas2);
       trInk2.setHasContent(true);
     }
+    ftLoad_('tr', trRecord && trRecord.method === 'Filled on Form' ? trRecord.fields : null); ftSize_('tr1'); ftSize_('tr2');
   }
 }
 
@@ -4613,6 +4730,7 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
   }
 
   let fileBase64, fileMimeType, methodLabel, inkBase64, count = 1;
+  const fields = pcMethod === 'form' && ftHas_('pc') ? ftValues_('pc') : null; // (the typing boxes, kept as text)
 
   if(pcMethod === 'multi'){
     const file = document.getElementById('pc-multi-upload').files[0];
@@ -4628,11 +4746,11 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
     const photo = await photoToDataURL_(file);
     fileBase64 = photo.dataUrl; fileMimeType = photo.mime; methodLabel = 'Uploaded Photo';
   }else if(pcMethod === 'form'){
-    if(!pcInk.hasContent()){
+    if(!pcInk.hasContent() && !ftHas_('pc')){
       setStatus(status, false, "Please fill out the form before saving.");
       return;
     }
-    fileBase64 = flattenCanvases_(pcPdfCanvas, pcInkCanvas);
+    fileBase64 = flattenCanvases_(pcPdfCanvas, pcInkCanvas, 'pc');
     inkBase64 = pcInkCanvas.toDataURL('image/png'); // ink layer alone, so a later edit can erase it properly
     fileMimeType = 'image/png';
     methodLabel = 'Filled on Form';
@@ -4654,12 +4772,13 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
     if(existing){
       existing.fileBase64 = fileBase64; existing.fileMimeType = fileMimeType; existing.method = methodLabel;
       existing.inkBase64 = inkBase64; existing.pending = true; existing.updatedAt = Date.now();
+      if(fields) existing.fields = fields; else delete existing.fields;
       if(count > 1) existing.count = count; else delete existing.count;
     }
     savedIndex = pcEditingIndex;
   }else{
     const nextIndex = pcNextIndex_();
-    pcContacts.push(Object.assign({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true, updatedAt: Date.now() }, count > 1 ? { count } : {}));
+    pcContacts.push(Object.assign({ index: nextIndex, fileBase64: fileBase64, fileMimeType: fileMimeType, method: methodLabel, inkBase64: inkBase64, pending: true, updatedAt: Date.now() }, count > 1 ? { count } : {}, fields ? { fields } : {}));
     savedIndex = nextIndex;
   }
   // Pass the just-changed index so the backend force-overwrites that one
@@ -4670,7 +4789,7 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
   pcRenderContactsList();
 
   setStatus(status, true, pcEditingIndex ? "Changes saved!" : count > 1 ? "Saved! " + count + " contacts added." : "Saved! You can add another contact whenever you're ready.");
-  if(pcMethod === 'form') pcInk.clear();
+  if(pcMethod === 'form'){ pcInk.clear(); ftClear_('pc'); }
   document.getElementById('pc-photo-upload').value = '';
   document.getElementById('pc-multi-upload').value = ''; document.getElementById('pc-multi-count').value = '';
 
