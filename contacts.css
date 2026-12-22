@@ -401,7 +401,7 @@ textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
   font:700 12px 'Manrope', sans-serif; display:inline-flex; align-items:center; cursor:pointer; }
 .cc-tools .pc-tool-btn:first-child{ border-left:0; }
 .cc-tools .pc-tool-btn:hover{ background:#f3f5f8; }
-.cc-tools .pc-tool-btn.pc-tool-active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+.cc-tools .pc-tool-btn.pc-tool-active{ background:var(--orange); border-color:var(--orange); color:#fff; } /* (the tool in use: orange, Dec 22) */
 .cc-pop.cc-formon .cc-body .cc-head{ padding-right:450px; }
 @media (max-width: 700px){ .cc-htools{ right:58px; gap:4px; } .cc-tools .st-l{ display:none; } .cc-tools .pc-tool-btn{ padding:0 11px; } .cc-tools .pc-tool-btn svg{ margin-right:0 !important; }
   .cc-pop.cc-formon .cc-body .cc-head{ padding-right:270px; } }
