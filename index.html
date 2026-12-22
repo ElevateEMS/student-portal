@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=33">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=15">
-<link rel="stylesheet" href="contacts.css?v=31">
+<link rel="stylesheet" href="contacts.css?v=32">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -3833,7 +3833,12 @@ function ccInit_(){
     // Type | Pen | Eraser (Dec 22): in the pop-up's header next to Expand / Shrink, so they never scroll away (shown while
     // the form is open: .cc-formon). The same buttons, moved here from above the form.
     { const pill = card.querySelector('.sig-pill'), dock = card.querySelector('.sig-dock');
-      if(pill){ pill.className = 'cc-tools'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Tools'); pop.querySelector('.cc-box').appendChild(pill); }
+      const wrap = document.createElement('div'); wrap.className = 'cc-htools';
+      wrap.innerHTML = '<div class="cc-tools cc-hist" role="group" aria-label="Undo and redo">'
+        + '<button type="button" class="pc-tool-btn" id="' + kind + '-undo-btn" onclick="histUndo_(\'' + kind + '\')" title="Undo (⌘Z)" aria-label="Undo" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>'
+        + '<button type="button" class="pc-tool-btn" id="' + kind + '-redo-btn" onclick="histRedo_(\'' + kind + '\')" title="Redo (⇧⌘Z)" aria-label="Redo" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button></div>';
+      if(pill){ pill.className = 'cc-tools'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Tools'); wrap.appendChild(pill); }
+      pop.querySelector('.cc-box').appendChild(wrap);
       if(dock) dock.remove(); }
     document.body.appendChild(pop);
   });
@@ -3877,6 +3882,7 @@ function ccOpen(kind, editing){
   pop.style.display = 'flex';
   pop.querySelector('.cc-body').scrollTop = 0;
   document.body.style.overflow = 'hidden';
+  histReset_(kind === 'tr' ? 'tr' : 'pc'); // (a fresh undo history each time it opens)
 }
 // Editing a contact and closing without saving: back to a blank "Add a Patient Contact" (their saved copy is unchanged).
 function ccEndEdit_(){
@@ -4386,6 +4392,7 @@ function makeInkController_(inkCanvasEl, toolState, onStrokeEnd){
     const wasDrawing = drawing;
     drawing = false; points = [];
     if(wasDrawing && onStrokeEnd) onStrokeEnd();
+    if(wasDrawing && typeof histStroke_ === 'function') histStroke_(inkCanvasEl); // (undo: strokes in quick succession, like a signature, are one step)
   }
 
   inkCanvasEl.addEventListener('mousedown', start);
@@ -4564,6 +4571,62 @@ function ftDraw_(kind, ctx, W, H){
 }
 ftBuild_('pc', pcInkCanvas); ftBuild_('tr1', trInkCanvas); ftBuild_('tr2', trInkCanvas2);
 
+/* ---- Undo / Redo (Dec 22): one history per form (the contact, or both Training Record pages), in the pop-up's header.
+   A step = a pen stroke, an eraser swipe, or a bit of typing (a pause, or moving to another box). Up to 30 back; cleared
+   when the pop-up closes or the form is saved. Each step keeps the ink (a PNG of each page) and the typed boxes. ---- */
+const HIST = { pc: { st: [], i: -1 }, tr: { st: [], i: -1 } }, HIST_MAX = 30;
+const histCanvases_ = g => g === 'pc' ? [[pcInkCanvas, pcInk]] : [[trInkCanvas, trInk], [trInkCanvas2, trInk2]];
+const histFormOpen_ = g => (g === 'pc' ? pcMethod : trMethod) === 'form';
+// Only the pages drawn on since the last step are copied (the others reuse the last copy), so it stays quick.
+const histDirty_ = new Set();
+function histSnap_(g, prev){ return { ink: histCanvases_(g).map(([c, ink], n) => ({ url: prev && !histDirty_.has(c) ? prev.ink[n].url : c.toDataURL('image/png'), has: ink.hasContent() })), fields: ftValues_(g) }; }
+let histStrokeT_ = null;
+function histStroke_(c){ histDirty_.add(c); clearTimeout(histStrokeT_); histStrokeT_ = setTimeout(() => { histStrokeT_ = null; histPush_(c === pcInkCanvas ? 'pc' : 'tr'); }, 400); }
+function histBtns_(g){
+  const h = HIST[g], u = document.getElementById(g + '-undo-btn'), r = document.getElementById(g + '-redo-btn');
+  if(u) u.disabled = !(h.i > 0); if(r) r.disabled = !(h.i < h.st.length - 1);
+}
+function histReset_(g){ const h = HIST[g]; h.st = histFormOpen_(g) ? [histSnap_(g)] : []; h.i = h.st.length - 1; histCanvases_(g).forEach(([c]) => histDirty_.delete(c)); histBtns_(g); }
+function histPush_(g){
+  const h = HIST[g]; if(!histFormOpen_(g)) return;
+  if(!h.st.length){ h.st = [histSnap_(g)]; h.i = 0; histBtns_(g); return; }
+  const cur = h.st[h.i], snap = histSnap_(g, cur);
+  histCanvases_(g).forEach(([c]) => histDirty_.delete(c));
+  if(cur && JSON.stringify(cur.fields) === JSON.stringify(snap.fields) && cur.ink.every((x, n) => x.url === snap.ink[n].url)) return; // (nothing changed)
+  h.st = h.st.slice(0, h.i + 1); h.st.push(snap);
+  if(h.st.length > HIST_MAX + 1) h.st.shift();
+  h.i = h.st.length - 1; histBtns_(g);
+}
+async function histGo_(g, d){
+  if(histStrokeT_ || histTypeT_){ clearTimeout(histStrokeT_); clearTimeout(histTypeT_); histStrokeT_ = histTypeT_ = null; histPush_(g); } // (a step still waiting: saved first)
+  const h = HIST[g], j = h.i + d; if(j < 0 || j >= h.st.length) return;
+  h.i = j; const snap = h.st[j];
+  const cs = histCanvases_(g);
+  for(let n = 0; n < cs.length; n++){
+    const [c, ink] = cs[n]; c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    await loadInkOnly_(snap.ink[n].url, c); ink.setHasContent(snap.ink[n].has);
+  }
+  ftLoad_(g, snap.fields);
+  histBtns_(g);
+  if(g === 'tr') trScheduleAutosave_();
+}
+const histUndo_ = g => histGo_(g, -1), histRedo_ = g => histGo_(g, 1);
+// Typing: a step after a short pause, or when they move to another box.
+let histTypeT_ = null;
+document.addEventListener('input', e => { const el = e.target; if(!el.classList || !el.classList.contains('ft')) return;
+  const g = el.closest('#pcPdfWrapper') ? 'pc' : 'tr'; clearTimeout(histTypeT_); histTypeT_ = setTimeout(() => { histTypeT_ = null; histPush_(g); }, 900); });
+document.addEventListener('focusout', e => { const el = e.target; if(!el.classList || !el.classList.contains('ft')) return;
+  clearTimeout(histTypeT_); histPush_(el.closest('#pcPdfWrapper') ? 'pc' : 'tr'); });
+// ⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y while a form is open (inside a box, the box's own text undo works as usual).
+document.addEventListener('keydown', e => {
+  if(!(e.metaKey || e.ctrlKey)) return;
+  const k = e.key.toLowerCase(); if(k !== 'z' && k !== 'y') return;
+  if(e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  const pop = [...document.querySelectorAll('.cc-pop.cc-formon')].find(p => p.style.display !== 'none'); if(!pop) return;
+  const g = pop.id === 'ccTrPop' ? 'tr' : 'pc';
+  e.preventDefault(); (k === 'y' || e.shiftKey) ? histRedo_(g) : histUndo_(g);
+});
+
 /* ---- The Clinical Training Record is two pages (Dec 2026): it's saved as ONE 2-page PDF (pdf-lib). ---- */
 // A page drawn on screen: the form + their writing, as a JPEG (much smaller than a PNG of the whole page).
 function trPageJpeg_(pdfC, inkC, ftKind){
@@ -4713,7 +4776,7 @@ async function pcSelectMethod(method, previousContact){
       await loadInkOnly_(previousContact.inkBase64, pcInkCanvas);
       pcInk.setHasContent(true);
     }
-    ftLoad_('pc', previousContact && previousContact.fields); ftSize_('pc');
+    ftLoad_('pc', previousContact && previousContact.fields); ftSize_('pc'); histReset_('pc');
   }
 }
 
@@ -4738,7 +4801,7 @@ async function trSelectMethod(method){
       await loadInkOnly_(trRecord.inkBase64b, trInkCanvas2);
       trInk2.setHasContent(true);
     }
-    ftLoad_('tr', trRecord && trRecord.method === 'Filled on Form' ? trRecord.fields : null); ftSize_('tr1'); ftSize_('tr2');
+    ftLoad_('tr', trRecord && trRecord.method === 'Filled on Form' ? trRecord.fields : null); ftSize_('tr1'); ftSize_('tr2'); histReset_('tr');
   }
 }
 
@@ -4814,6 +4877,7 @@ document.getElementById('pc-add-form').addEventListener('submit', async function
 
   setStatus(status, true, pcEditingIndex ? "Changes saved!" : count > 1 ? "Saved! " + count + " contacts added." : "Saved! You can add another contact whenever you're ready.");
   if(pcMethod === 'form'){ pcInk.clear(); ftClear_('pc'); }
+  histReset_('pc'); // (saved: a fresh undo history for the next one)
   document.getElementById('pc-photo-upload').value = '';
   document.getElementById('pc-multi-upload').value = ''; document.getElementById('pc-multi-count').value = '';
 
@@ -4896,6 +4960,7 @@ async function trSave(){
   pcRenderProgress();
   document.getElementById('tr-saved-note').style.display = 'block';
   setStatus(status, true, "Saved! Close this whenever you're done.");
+  histReset_('tr'); // (saved: undo starts over from here)
 }
 
 /* ---- Submit / I'm Done — the one and only server call for this page ---- */

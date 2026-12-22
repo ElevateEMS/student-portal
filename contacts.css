@@ -392,13 +392,16 @@ textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
 
 /* Form tools in the header (Dec 22): one soft-rectangle segmented control (Type | Pen | Eraser) next to Expand / Shrink,
    the tool in use filled navy; only while the form is open. Phones (no Expand there): icons only, next to the ×. */
-.cc-tools{ display:none; position:absolute; top:14px; right:146px; z-index:2; height:36px; box-sizing:border-box; border:1px solid var(--line); border-radius:8px; background:var(--white); overflow:hidden; }
-.cc-pop.cc-formon .cc-tools{ display:flex; }
+.cc-htools{ display:none; position:absolute; top:14px; right:146px; z-index:2; gap:6px; }
+.cc-pop.cc-formon .cc-htools{ display:flex; }
+.cc-tools{ display:flex; height:36px; box-sizing:border-box; border:1px solid var(--line); border-radius:8px; background:var(--white); overflow:hidden; }
+.cc-hist .pc-tool-btn{ padding:0 9px; }
+.cc-tools .pc-tool-btn:disabled{ color:#b9c1cb; background:var(--white); cursor:default; }
 .cc-tools .pc-tool-btn{ margin:0; height:100%; padding:0 10px; border:0; border-left:1px solid var(--line); border-radius:0; background:var(--white); color:var(--navy);
   font:700 12px 'Manrope', sans-serif; display:inline-flex; align-items:center; cursor:pointer; }
 .cc-tools .pc-tool-btn:first-child{ border-left:0; }
 .cc-tools .pc-tool-btn:hover{ background:#f3f5f8; }
 .cc-tools .pc-tool-btn.pc-tool-active{ background:var(--navy); border-color:var(--navy); color:#fff; }
-.cc-pop.cc-formon .cc-body .cc-head{ padding-right:370px; }
-@media (max-width: 700px){ .cc-tools{ right:58px; } .cc-tools .st-l{ display:none; } .cc-tools .pc-tool-btn{ padding:0 11px; } .cc-tools .pc-tool-btn svg{ margin-right:0 !important; }
-  .cc-pop.cc-formon .cc-body .cc-head{ padding-right:190px; } }
+.cc-pop.cc-formon .cc-body .cc-head{ padding-right:450px; }
+@media (max-width: 700px){ .cc-htools{ right:58px; gap:4px; } .cc-tools .st-l{ display:none; } .cc-tools .pc-tool-btn{ padding:0 11px; } .cc-tools .pc-tool-btn svg{ margin-right:0 !important; }
+  .cc-pop.cc-formon .cc-body .cc-head{ padding-right:270px; } }
