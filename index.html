@@ -6148,7 +6148,7 @@ function asOpenChecklist(){
   const v = document.getElementById('resDocViewer'), body = document.getElementById('resDocViewerBody');
   if(!v || !body) return;
   if(v.parentNode !== document.body) document.body.appendChild(v);
-  resDocType = 'checklist';
+  resDocType = 'checklist'; resDocReady = '';
   document.getElementById('resDocViewerTitle').textContent = 'Reminders & To-Do List';
   body.innerHTML = '<div style="padding:24px; color:#5a6b76;">Please wait — loading…</div>';
   v.style.display = 'flex';
@@ -7067,11 +7067,24 @@ async function fetchCohortDocument_(docType){
 // since browsers can't preview arbitrary file types inline. Closed again
 // with the Close button (closeCohortDocumentViewer).
 let resDocType = '';
+// Syllabus / Schedule (Dec 21): closing one keeps its drawn pages and how far down it was scrolled; opening it again this
+// visit goes straight back to that spot with no reload. In memory on this device only; a refresh or sign-out starts over.
+const resDocKeep = {};
+let resDocReady = '';
 async function viewCohortDocument(docType, title){
   const viewer = document.getElementById('resDocViewer');
   const body = document.getElementById('resDocViewerBody');
   resDocType = docType;
   document.getElementById('resDocViewerTitle').textContent = title;
+  const kept = resDocKeep[docType];
+  if(kept){
+    delete resDocKeep[docType];
+    body.innerHTML = ''; body.appendChild(kept.frag);
+    viewer.style.display = 'flex'; document.body.style.overflow = 'hidden';
+    body.scrollTop = kept.top; resDocReady = docType;
+    return;
+  }
+  resDocReady = '';
   body.innerHTML = '<div style="padding:24px; color:#5a6b76;">Please wait — loading…</div>';
   viewer.style.display = 'flex'; // (shown before the PDF draws: pdf.js sizes the pages to the pop-up's width)
   document.body.style.overflow = 'hidden';
@@ -7085,8 +7098,10 @@ async function viewCohortDocument(docType, title){
     if(doc.mimeType === 'application/pdf'){
       body.innerHTML = ''; // renderPdfIntoContainer_ builds its own canvas elements
       await renderPdfIntoContainer_(doc.url, body);
+      if(resDocType === docType && viewer.style.display !== 'none') resDocReady = docType;
     }else if(doc.mimeType.startsWith('image/')){
       body.innerHTML = `<img src="${doc.url}" style="width:100%; height:auto; display:block;">`;
+      resDocReady = docType;
     }else{
       body.innerHTML = '<div style="padding:24px; color:#5a6b76;">This file type can\'t be previewed here — use Download instead.</div>';
     }
@@ -7102,8 +7117,15 @@ function resDocDownload_(){
   else downloadCohortDocument(resDocType);
 }
 function closeCohortDocumentViewer(){
+  const body = document.getElementById('resDocViewerBody');
+  if(resDocReady && resDocReady === resDocType && resDocType !== 'checklist'){ // (keep the pages + the spot: resDocKeep)
+    const frag = document.createDocumentFragment(), top = body.scrollTop;
+    while(body.firstChild) frag.appendChild(body.firstChild);
+    resDocKeep[resDocType] = { frag, top };
+  }
+  resDocReady = '';
   document.getElementById('resDocViewer').style.display = 'none';
-  document.getElementById('resDocViewerBody').innerHTML = '';
+  body.innerHTML = '';
   document.body.style.overflow = '';
 }
 document.addEventListener('keydown', e => {
