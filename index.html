@@ -1277,7 +1277,7 @@
 <link rel="stylesheet" href="home.css?v=33">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=15">
-<link rel="stylesheet" href="contacts.css?v=27">
+<link rel="stylesheet" href="contacts.css?v=29">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -2303,6 +2303,9 @@
           <div id="tr-fill-panel" style="display:none;">
             <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Write directly on the form below using your finger, mouse, or stylus.</p>
             <p class="tr-page-label">Front (page 1)</p>
+            <p class="sig-hint sig-hint-top">Type to fill in the lines · sign with the Pen · Eraser fixes mistakes</p>
+            <!-- Type · Pen · Eraser (Dec 22): one small pill that stays in the top-right corner while they scroll the form -->
+            <div class="sig-dock"><div class="sig-pill"><button type="button" id="tr-tool-type-btn" class="pc-tool-btn" onclick="pcSetTool('tr', 'type')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span class="st-l"> Type</span></button><button type="button" id="tr-tool-pen-btn" class="pc-tool-btn pc-tool-active" onclick="pcSetTool('tr', 'pen')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><path d="M4 20l1-4L17 4l3 3L8 19l-4 1z" fill="currentColor"/><path d="M15 6l3 3" stroke="#fff" stroke-width="1.2"/></svg><span class="st-l"> Pen</span></button><button type="button" id="tr-tool-eraser-btn" class="pc-tool-btn" onclick="pcSetTool('tr', 'eraser')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><rect x="3" y="9" width="18" height="9" rx="2" fill="#F7A8C4" stroke="#D6588A" stroke-width="1"/><rect x="3" y="9" width="18" height="4" rx="2" fill="#FBD3E4"/></svg><span class="st-l"> Eraser</span></button></div></div>
             <div id="trPdfWrapper" style="position:relative; width:100%; max-width:700px; margin:0 auto 10px;">
               <canvas id="trPdfCanvas" style="width:100%; display:block; border:1.5px solid var(--navy); border-radius:7px;"></canvas>
               <canvas id="trInkCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
@@ -2312,14 +2315,7 @@
               <canvas id="trPdfCanvas2" style="width:100%; display:block; border:1.5px solid var(--navy); border-radius:7px;"></canvas>
               <canvas id="trInkCanvas2" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
             </div>
-            <div class="sig-tools">
-              <span class="sig-hint">Type to fill in the lines · sign with the Pen · Eraser fixes mistakes</span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" id="tr-tool-type-btn" class="pc-tool-btn" onclick="pcSetTool('tr', 'type')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg> Type</button>
-                <button type="button" id="tr-tool-pen-btn" class="pc-tool-btn pc-tool-active" onclick="pcSetTool('tr', 'pen')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><path d="M4 20l1-4L17 4l3 3L8 19l-4 1z" fill="currentColor"/><path d="M15 6l3 3" stroke="#fff" stroke-width="1.2"/></svg> Pen</button>
-                <button type="button" id="tr-tool-eraser-btn" class="pc-tool-btn" onclick="pcSetTool('tr', 'eraser')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><rect x="3" y="9" width="18" height="9" rx="2" fill="#F7A8C4" stroke="#D6588A" stroke-width="1"/><rect x="3" y="9" width="18" height="4" rx="2" fill="#FBD3E4"/></svg> Eraser</button>
-              </div>
-            </div>
+            
           </div>
 
           <div id="tr-photo-panel" style="display:none;">
@@ -2357,18 +2353,14 @@
 
           <div id="pc-fill-panel" style="display:none;">
             <p style="font-size:12.5px; color:var(--gray-text); margin-bottom:8px;">Write directly on the form below using your finger, mouse, or stylus. Be sure to sign at the bottom — your preceptor does <b>NOT</b> sign this copy; we'll sign once you submit. Don't forget to save when you're done. You can always come back and edit it later if needed.</p>
+            <p class="sig-hint sig-hint-top">Type to fill in the lines · sign with the Pen · Eraser fixes mistakes</p>
+            <!-- Type · Pen · Eraser (Dec 22): one small pill that stays in the top-right corner while they scroll the form -->
+            <div class="sig-dock"><div class="sig-pill"><button type="button" id="pc-tool-type-btn" class="pc-tool-btn" onclick="pcSetTool('pc', 'type')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span class="st-l"> Type</span></button><button type="button" id="pc-tool-pen-btn" class="pc-tool-btn pc-tool-active" onclick="pcSetTool('pc', 'pen')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><path d="M4 20l1-4L17 4l3 3L8 19l-4 1z" fill="currentColor"/><path d="M15 6l3 3" stroke="#fff" stroke-width="1.2"/></svg><span class="st-l"> Pen</span></button><button type="button" id="pc-tool-eraser-btn" class="pc-tool-btn" onclick="pcSetTool('pc', 'eraser')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><rect x="3" y="9" width="18" height="9" rx="2" fill="#F7A8C4" stroke="#D6588A" stroke-width="1"/><rect x="3" y="9" width="18" height="4" rx="2" fill="#FBD3E4"/></svg><span class="st-l"> Eraser</span></button></div></div>
             <div id="pcPdfWrapper" style="position:relative; width:100%; max-width:700px; margin:0 auto 10px;">
               <canvas id="pcPdfCanvas" style="width:100%; display:block; border:1.5px solid var(--navy); border-radius:7px;"></canvas>
               <canvas id="pcInkCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
             </div>
-            <div class="sig-tools">
-              <span class="sig-hint">Type to fill in the lines · sign with the Pen · Eraser fixes mistakes</span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" id="pc-tool-type-btn" class="pc-tool-btn" onclick="pcSetTool('pc', 'type')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg> Type</button>
-                <button type="button" id="pc-tool-pen-btn" class="pc-tool-btn pc-tool-active" onclick="pcSetTool('pc', 'pen')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><path d="M4 20l1-4L17 4l3 3L8 19l-4 1z" fill="currentColor"/><path d="M15 6l3 3" stroke="#fff" stroke-width="1.2"/></svg> Pen</button>
-                <button type="button" id="pc-tool-eraser-btn" class="pc-tool-btn" onclick="pcSetTool('pc', 'eraser')"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px; margin-right:3px;"><rect x="3" y="9" width="18" height="9" rx="2" fill="#F7A8C4" stroke="#D6588A" stroke-width="1"/><rect x="3" y="9" width="18" height="4" rx="2" fill="#FBD3E4"/></svg> Eraser</button>
-              </div>
-            </div>
+            
           </div>
 
           <div id="pc-photo-panel" style="display:none;">
@@ -4340,7 +4332,7 @@ function makeInkController_(inkCanvasEl, toolState, onStrokeEnd){
     inkCanvasEl.parentNode.appendChild(el);
     box = el; el.focus();
   }
-  inkCanvasEl.addEventListener('click', e => { if(toolState.tool === 'type') openBox(e); });
+  // (Dec 22: a click no longer makes a free text row; the form's ready-made boxes take the typing: ftBuild_)
   (window.inkCommitters_ = window.inkCommitters_ || []).push(commitBox);
 
   function pos(e){

@@ -373,3 +373,18 @@ textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
 .ft-layer.on .ft{ pointer-events:auto; background:rgba(255,226,196,.42); cursor:text; }
 .ft-layer.on .ft:focus{ background:rgba(255,226,196,.7); box-shadow:0 0 0 2px #c2611a; }
 .ft.ft-full{ box-shadow:0 0 0 2px #b3402f !important; }
+
+/* Form tools (Dec 22): Type · Pen · Eraser in one small pill, pinned to the top-right corner while the form scrolls */
+.sig-hint-top{ display:block; margin:0 0 6px; }
+.sig-dock{ position:sticky; top:8px; z-index:5; display:flex; justify-content:flex-end; margin:0 auto 8px; max-width:700px; pointer-events:none; }
+.sig-pill{ pointer-events:auto; display:flex; gap:4px; padding:4px; background:#fff; border:1px solid var(--line, #e3d9cc); border-radius:999px; box-shadow:0 4px 14px rgba(11,33,60,.14); }
+.sig-pill .pc-tool-btn{ margin:0; border-radius:999px; }
+@media (max-width: 560px){ .sig-pill .st-l{ display:none; } .sig-pill .pc-tool-btn svg{ margin-right:0 !important; } }
+
+/* (Dec 22) The portal's own field style (index.html: input[type=text] …) is stronger than .ft: these win over it, so the
+   form's boxes stay borderless and see-through, with the same size and font as the printed copy. */
+.ft-layer input.ft, .ft-layer textarea.ft{ width:auto; padding:0 3px; border:0; border-radius:3px; background:transparent; color:#000;
+  font-family:Helvetica, Arial, sans-serif; font-size:16px; box-shadow:none; outline:none; }
+.ft-layer.on input.ft, .ft-layer.on textarea.ft{ background:rgba(255,226,196,.42); }
+.ft-layer.on input.ft:focus, .ft-layer.on textarea.ft:focus{ outline:none; border:0; background:rgba(255,226,196,.7); box-shadow:0 0 0 2px #c2611a; }
+.ft-layer input.ft.ft-full, .ft-layer textarea.ft.ft-full{ box-shadow:0 0 0 2px #b3402f; }
