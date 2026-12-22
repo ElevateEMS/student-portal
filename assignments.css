@@ -158,3 +158,8 @@
 /* Patient Assessment Skill Sheet card (Dec 21): Download + Watch the Video side by side (stacked on small phones) */
 .ai-sheet-btns{ display:flex; flex-wrap:wrap; gap:8px; }
 .ai-sheet-btns .ai-btn{ margin:0; }
+
+/* Top of Assignments (Dec 22): one plain line, no box */
+.as-note{ margin:0 0 12px; font-size:13.5px; color:var(--hm-muted, #5a6b76); }
+.as-note + .as-group{ margin-top:6px; }
+.as-note{ margin-left:2px; }
