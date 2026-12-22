@@ -394,4 +394,4 @@ body.fc-gate .hm-mod-head .hm-caret{ display:none; }
 body.fc-gate .hm-mod .hm-mod-body, body.fc-gate .sv-lib > div{ display:none !important; }
 body.fc-gate .hm-mod .hm-mod-head{ border-radius:13px; }
 body.fc-gate .hm-tiles .hm-tile{ opacity:.45; pointer-events:none; }
-@media (max-width: 560px){ .syl-tick-go{ padding:0 10px; font-size:12px; } }
+@media (max-width: 560px){ .syl-ticker{ padding:3px 3px 3px 0; gap:8px; } .syl-tick-copy span{ font-size:12.5px; } .syl-tick-copy span::before{ padding:0 16px; } .syl-tick-go{ height:30px; padding:0 10px; font-size:12px; border-radius:7px; } } /* (phones: slimmer, Dec 22) */

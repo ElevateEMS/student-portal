@@ -1274,9 +1274,9 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=32">
+<link rel="stylesheet" href="home.css?v=33">
 <link rel="stylesheet" href="resources.css?v=16">
-<link rel="stylesheet" href="assignments.css?v=14">
+<link rel="stylesheet" href="assignments.css?v=15">
 <link rel="stylesheet" href="contacts.css?v=26">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
@@ -5953,7 +5953,7 @@ function asBuild_(){
   if(!anchor || document.getElementById('asList')) return;
   const list = document.createElement('div');
   list.id = 'asList'; list.className = 'as-list';
-  list.innerHTML = '<p class="as-note">Every assignment here is required to complete the course.</p>' + AS_GROUPS.map(([name, keys]) => '<section class="as-group"><h3 class="as-gh">' + name + '</h3><div class="as-rows">'
+  list.innerHTML = AS_GROUPS.map(([name, keys]) => '<section class="as-group"><h3 class="as-gh">' + name + '</h3><div class="as-rows">'
       + keys.map(k => '<button type="button" class="as-row" data-as="' + escapeHtml_(k) + '"><span class="as-mark"></span><span class="as-main"><span class="as-t"></span></span><span class="as-st"></span>' + AS_GO + '</button>').join('')
       + '</div></section>').join('');
   anchor.after(list);
