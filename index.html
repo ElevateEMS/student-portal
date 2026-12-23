@@ -1940,7 +1940,7 @@
 
   <!-- Patient Assessment Demonstration (Dec 22; was Review Session: Assessment). Cohorts that require it (the server says
        so, reviewAssess). They pick the review session they'll demonstrate a patient assessment at (Not Scheduled → Pending),
-       and Bella/Nick confirm it in the Admin app (roster AE ticked → Attended). Status item stays "Review Session Assessment".
+       and Bella/Nick confirm it in the Admin app (roster AE ticked → Completed). Status item stays "Review Session Assessment".
        The date: column L of the Review Session Sign-Ups tab (demoPaint_). -->
   <div class="assignment-item" data-assignment="Review Session Assessment" data-type="review-assess" id="reviewAssessCard" style="display:none;">
     <div class="ai-head">
@@ -1948,7 +1948,7 @@
       <span class="ai-status pending" data-status-label>Not Scheduled</span>
     </div>
     <div class="ai-due">Required before your first clinical shift.</div>
-    <div class="ai-desc">At a review session (Google Meet), demonstrate a patient assessment. Pick the session you'll do it at below. Your instructor marks it attended after the session.</div>
+    <div class="ai-desc">At a review session (Google Meet), demonstrate a patient assessment. Pick the session you'll do it at below. Your instructor marks it completed after the session.</div>
     <div class="ai-roster-note" id="reviewAssessNext" style="display:none; margin:0 0 10px;"></div>
     <div data-demo-pick>
       <select id="demoDateCard" class="demo-sel" aria-label="Review session for my patient assessment demonstration" onchange="saveDemoDate_(this.value, this)"></select>
@@ -6152,7 +6152,7 @@ function closeRideAlongReadinessConfirm_(confirmed){
 
 function markAssignmentDone(itemEl, type, link){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = type === 'roster' ? 'Signed' : type === 'review-assess' ? 'Attended' : (type === 'attest' || type === 'link' || type === 'ra-schedule') ? 'Completed' : 'Submitted';
+  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link' || type === 'ra-schedule' || type === 'review-assess') ? 'Completed' : 'Submitted';
   label.classList.remove('pending');
   label.classList.add('done');
   itemEl.classList.add('ai-done'); // makes the card collapsible — see setAssignmentCollapsed_
@@ -6564,7 +6564,7 @@ function ccPreClin(){
     { k: 'vid', i: 'play', t: 'Watch the Patient Assessment and Vital Signs videos', s: 'Medical Assessment and How to Obtain Vital Signs (Chapter 10)', st: vids },
     { k: 'vs', i: 'upload', t: 'Vital Signs Practice Assignment', s: 'Or complete it at your first shift, before counting any contacts', st: cardRow('vs', 'Vital Signs Practice', 'Submitted') },
     { k: 'ride', i: 'steth', t: 'Pass the Clinical Readiness Quiz', s: '', st: cardRow('ride', 'qz:ride', 'Passed') },
-    { k: 'rev', i: 'cal', t: 'Patient Assessment Demonstration', s: 'Demonstrate a patient assessment at a review session', st: cardRow('rev', 'Review Session Assessment', 'Attended') },
+    { k: 'rev', i: 'cal', t: 'Patient Assessment Demonstration', s: 'Demonstrate a patient assessment at a review session', st: cardRow('rev', 'Review Session Assessment', 'Completed') },
     { k: 'cpr', i: 'upload', t: 'Upload your CPR certification', s: 'If you’re scheduling clinicals through Elevate EMS', st: cardRow('cpr', 'CPR Card', 'Submitted') },
     { k: 'pci', i: 'doc', t: 'Read the Patient Contact Instructions', s: 'Before you fill out your paperwork', st: null },
   ].filter(r => r.st !== undefined);
@@ -6600,8 +6600,8 @@ function demoPaint_(){
   card.dataset.demo = rsDemo_; // (the Assignments list's "Pending · date": asPaint)
   card.querySelector('[data-demo-title]').textContent = done || rsDemo_ ? 'Patient Assessment Demonstration' : 'Sign Up for Patient Assessment Demonstration';
   if(!done) label.textContent = rsDemo_ ? 'Pending' : 'Not Scheduled';
-  note.innerHTML = done ? (rsDemo_ ? 'Attended <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>.' : '')
-    : !rsDemo_ ? '' : past ? 'Your session was <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>. Your instructor will mark it attended. If you missed it, pick a new date.'
+  note.innerHTML = done ? (rsDemo_ ? 'Completed <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>.' : '')
+    : !rsDemo_ ? '' : past ? 'Your session was <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>. Your instructor will mark it completed. If you missed it, pick a new date.'
     : 'Scheduled for <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>.';
   note.style.display = note.innerHTML ? '' : 'none';
   // The dropdowns (card + pop-up): off once it's attended
