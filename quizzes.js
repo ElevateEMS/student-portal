@@ -141,7 +141,19 @@ async function qzLoad(){
 const qzCanTake = () => siteAccess !== 'limited' && siteAccess !== 'resources';
 const qzPct = p => p == null ? '' : Math.round(p) + '%';
 
+// First sign-in on a device (nothing saved yet, Dec 23): the progress card, the module headers' quiz counts and the exam
+// rows show as soft placeholders until the quiz server answers, so nothing pops in. Classes from 2027 on (and custom
+// ones) only: older classes have no quizzes, so they'd show a card that then goes away.
+function qzLoadingShow_(){
+  if(QZ) return; // (a saved copy is already drawn)
+  const y = (String(siteCohort || '').match(/\b(20\d\d)\b/) || [])[1];
+  if(y && +y < 2027) return;
+  document.body.classList.add('qz-loading');
+  const p = document.getElementById('hmProgress'); if(p) p.style.display = '';
+  document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = ''; });
+}
 function qzPaint(){
+  document.body.classList.remove('qz-loading');
   // Quizzes off (classes before 2027, or no quiz pass): no progress card, quiz cells, Grades card, readiness quiz or exam
   // rows; Module 1 opens. (They start hidden in the page; shown only once quizzes are on.) NREMT Practice shows whenever
   // the server says practice is on: older classes get a practice-only pass (QZ.off + QZ.practice).

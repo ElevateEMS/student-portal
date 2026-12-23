@@ -311,3 +311,23 @@
 .cd-row .cd-go{ align-self:center; }
 .cd-l{ line-height:1.35; white-space:nowrap; }
 .rs-paper-t span:empty{ display:none; }
+
+/* Dec 23 (4th pass): "Google Meet Link" on one line, no box around the camera ("· not set yet" until it's set);
+   JB Learning + Tuition as one white "Course Links" card the height of Course Details (computers; phones keep the two
+   small buttons). */
+#resMeetCard.rs-meet .hm-tile-ic{ background:none; width:auto; height:auto; border-radius:0; }
+#resMeetCard.rs-meet .hm-tile-ic svg{ width:22px; height:22px; stroke:var(--hm-burnt, #c2611a); }
+#resMeetCard.rs-meet .hm-tile-t{ display:flex; flex-direction:row; align-items:baseline; gap:6px; }
+#resMeetCard.rs-meet .hm-tile-t span:empty{ display:none; }
+#resMeetCard.rs-meet .hm-tile-t span::before{ content:'\00b7  '; }
+#resMeetCard.rs-meet .hm-tile-t span{ font-size:13px; color:#9aa5ad; }
+.rs-links-head{ display:none; }
+@media(min-width:1101px){
+  .rs-top .rs-side{ display:flex; flex-direction:column; gap:0; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .rs-links-head{ display:flex; margin:0 0 6px; }
+  .rs-top .rs-side .hm-tile.rs-card{ flex:1; height:auto; background:none; border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; padding:12px 0; }
+  .rs-top .rs-side .hm-tile.rs-card:hover{ border-color:var(--line); }
+  .rs-top .rs-side .hm-tile.rs-card:hover .hm-tile-t b{ color:#c2611a; }
+  .rs-top .rs-side .rs-links-head + .hm-tile.rs-card{ border-top:0; }
+  .rs-top .rs-side .rs-card .hm-tile-ic{ background:#fdf1e7; }
+}

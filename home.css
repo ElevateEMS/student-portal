@@ -421,3 +421,14 @@ body.fc-gate .hm-tiles .hm-tile{ opacity:.45; pointer-events:none; }
 /* (Dec 22) No watched bar under the player: the empty pieces take no space, and with no buttons either the strip goes. */
 .sv-prog:empty, .sv-list:empty, .sv-tip:empty{ display:none; }
 .sv-foot:not(:has(.sv-chip)){ display:none; }
+
+/* Dec 23: first sign-in on a device (quizzes.js qzLoadingShow_): the progress card, the module headers' quiz counts and
+   the exam rows hold their place as soft shimmering placeholders until the quiz server answers. */
+@keyframes qzShimmer{ 0%{ background-position:100% 0; } 100%{ background-position:0 0; } }
+body.qz-loading .hm-progress .hm-stat-v, body.qz-loading .hm-mod-sum:empty, body.qz-loading .hm-exam-r:empty{
+  background:linear-gradient(90deg, #efe7dc 25%, #f8f3ec 50%, #efe7dc 75%); background-size:200% 100%; animation:qzShimmer 1.3s linear infinite;
+  border-radius:6px; color:transparent !important; }
+body.qz-loading .hm-progress .hm-stat-v{ max-width:110px; }
+body.qz-loading .hm-progress .hm-stat-v *{ visibility:hidden; }
+body.qz-loading .hm-mod-sum:empty, body.qz-loading .hm-exam-r:empty{ display:inline-block; width:64px; height:12px; }
+body.qz-loading .hm-progress .hm-bar i{ width:0 !important; }

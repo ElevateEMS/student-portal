@@ -1297,14 +1297,14 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=36">
-<link rel="stylesheet" href="resources.css?v=19">
+<link rel="stylesheet" href="home.css?v=37">
+<link rel="stylesheet" href="resources.css?v=20">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=43"></script>
+<script src="quizzes.js?v=44"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=15"></script>
 </head>
@@ -1667,7 +1667,7 @@
     <div class="rs-mid">
     <a class="hm-tile rs-card rs-meet is-off" id="resMeetCard" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.classList.contains('is-off')) return false;">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10l6-3.5v11l-6-3.5"/></svg></span>
-      <span class="hm-tile-t"><b>Join Virtual Class</b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <span class="hm-tile-t"><b>Google Meet Link</b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
       <div class="rs-papers">
         <button type="button" class="rs-paper" id="resSchedCard" onclick="resOpenDoc('schedule')" disabled><span class="rs-sheet" aria-hidden="true"><i class="rs-sh-t"></i><i></i><i></i><i class="rs-sh-s"></i><i></i><i></i><i class="rs-sh-s"></i></span>
@@ -1677,6 +1677,7 @@
       </div>
     </div>
     <div class="rs-side rs-cards">
+      <div class="rs-panel-head rs-links-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><b>Course Links</b></div>
     <button type="button" class="hm-tile rs-card" onclick="resOpenJbl()">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5.5v14c-3.2-1.8-6.5-1.8-9.5-.5zM21.5 5.5c-3-1.3-6.3-1.3-9.5.5v14c3.2-1.8 6.5-1.8 9.5-.5z"/></svg></span>
       <span class="hm-tile-t"><b>JB Learning</b><span>Digital textbook</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -3439,7 +3440,7 @@ function renderCprSignupUI(info){
   const academyDateEl = document.getElementById('cprOptionAcademyDate');
 
   earlyDateEl.textContent = info.cprDayDate
-    ? info.cprDayDate + (info.earlySelectable ? '' : ' — sign-ups closed (within 2 weeks)')
+    ? info.cprDayDate + (info.cprTime ? ' \u00b7 ' + info.cprTime : '') + (info.earlySelectable ? '' : ' — sign-ups closed (within 2 weeks)')
     : 'Full CPR Course - not yet scheduled';
   academyDateEl.textContent = info.academyWeekStartDate
     ? info.academyWeekStartDate + (info.academySelectable ? '' : ' — sign-ups closed (within 2 weeks)')
@@ -3460,7 +3461,7 @@ function renderCprSignupUI(info){
     linkCard.style.display = 'none';
     summary.style.display = 'block';
     summaryChoice.textContent = info.currentChoice === 'early'
-      ? 'Full CPR Course (' + info.cprDayDate + ')'
+      ? 'Full CPR Course (' + info.cprDayDate + (info.cprTime ? ', ' + info.cprTime : '') + ')'
       : 'Skills Check-Off (' + info.academyWeekStartDate + ')';
     editWrap.style.display = info.canEdit ? 'block' : 'none';
     lockedNote.style.display = info.canEdit ? 'none' : 'block';
@@ -5677,6 +5678,7 @@ async function enterAppShell(){
   logLoginEvent();
   if(access !== 'resources') prepStudentFolder_();
   qzFromCache(); // the last load first (no jump on a reload), then the fresh one
+  if(typeof qzLoadingShow_ === 'function') qzLoadingShow_(); // (nothing saved yet: placeholders instead of a pop-in)
   qzLoad(); // quiz / exam scores: Course Content rows, Grades card, Clinical Readiness Quiz
 
   if(access === 'resources'){
@@ -7411,7 +7413,7 @@ function resMeetCard_(link){
   a.classList.toggle('is-off', !link);
   a.setAttribute('aria-disabled', String(!link));
   a.href = link || '#';
-  document.getElementById('resMeetSub').textContent = link ? 'Google Meet' : 'Not set yet';
+  document.getElementById('resMeetSub').textContent = link ? '' : 'not set yet'; // (Dec 23: one line; "· not set yet" until it's set)
 }
 // The Resources panels reach just above the bottom of the window (laptops / iPads; phones keep their natural height).
 function rsFit_(){
@@ -7460,7 +7462,7 @@ function cdPaint_(){
   const awDates = aw ? cdFmt_(aw, { month: 'short', day: 'numeric' }) + '\u2013' + (awEnd.getMonth() === aw.getMonth() ? awEnd.getDate() : cdFmt_(awEnd, { month: 'short', day: 'numeric' })) : '';
   const place = String(c.awLocation || '').split(',')[0].trim();
   box.innerHTML = row('Course start', first ? escapeHtml_(cdFmt_(first)) + (c.orientTime ? ' \u00b7 ' + escapeHtml_(c.orientTime) : '') : tba)
-    + row('Full CPR course', cpr ? escapeHtml_(cdFmt_(cpr)) + (c.cprTime ? ' \u00b7 ' + escapeHtml_(c.cprTime) : '') : tba, cpr ? "resClosePop(); showAppTab('assignments'); showCprSignupPage()" : '')
+    + row('Full CPR course', cpr ? escapeHtml_(cdFmt_(cpr)) + (c.cprTime ? ' \u00b7 ' + escapeHtml_(c.cprTime.split(/\s*[-\u2013\u2014]\s*|\s+to\s+/i)[0]) : '') : tba, cpr ? "resClosePop(); showAppTab('assignments'); showCprSignupPage()" : '')
     + row('Academy Week', aw ? escapeHtml_(awDates) + (place ? ' \u00b7 ' + escapeHtml_(place) : '') : tba, aw ? 'cdAwOpen()' : '');
 }
 // Phones: the card is one tappable line; the same rows open in the pop-up (CPR / Academy Week work the same from there).
