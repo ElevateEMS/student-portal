@@ -344,3 +344,37 @@
 .cd-copy.ok{ border-color:#bfe3c8; background:#e6f4ea; }
 .cd-copy.ok svg{ stroke:#1e7e34; stroke-width:2.4; }
 .cd-maps{ align-self:flex-end; margin:8px -40px 0 0; }
+
+/* Dec 23 (5th pass). Computers / iPads: Course Links is a peach card (no boxes behind its icons, its title centered);
+   JB Learning – Digital Textbook on one line. Phones: Google Meet Link, Course Details, then Schedule · Syllabus ·
+   JB Learning · Payment Portal as one 2 × 2 grid of matching buttons (the paper sheets are for wider screens).
+   The Academy Week pop-up: the address on two lines, a plain copy icon. */
+.rs-paper-ic{ display:none; }
+@media(min-width:1101px){
+  .rs-top .rs-side{ background:#fdf1e7; border-color:#f4d3b6; }
+  .rs-links-head{ justify-content:center; }
+  .rs-links-head .hm-tile-ic, .rs-top .rs-side .rs-card .hm-tile-ic{ background:none; width:auto; height:auto; }
+  .rs-top .rs-side .hm-tile.rs-card{ border-top-color:#f4d3b6; }
+}
+@media(max-width:700px){
+  .rs-top{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .rs-right, .rs-mid, .rs-papers, .rs-top .rs-side{ display:contents; }
+  #resMeetCard.rs-meet{ order:1; grid-column:1 / -1; justify-self:center; }
+  .cd-mini{ order:2; grid-column:1 / -1; }
+  .rs-paper{ order:3; }
+  .rs-top .rs-side .hm-tile.rs-card{ order:4; }
+  .rs-paper{ flex-direction:row; align-items:center; gap:8px; padding:12px 9px; background:#fdf1e7; border:1px solid #f4d3b6; border-radius:14px; text-align:left; }
+  .rs-paper:not(:disabled):hover{ border-color:var(--orange); }
+  .rs-paper .rs-sheet, .rs-paper .rs-dl{ display:none !important; }
+  .rs-paper-ic{ display:flex; width:36px; height:36px; border-radius:9px; background:var(--white); flex:none; }
+  .rs-paper-ic svg{ width:19px; height:19px; }
+  .rs-paper-t{ align-items:flex-start; text-align:left; min-width:0; }
+  .rs-paper-t b{ font-size:14.5px; }
+  .rs-paper:disabled{ opacity:.6; }
+}
+.cd-copy, .cd-copy.ok{ border:0; background:none; }
+.cd-addr-t{ white-space:normal; }
+@media(max-width:700px){
+  #resSchedCard.rs-paper, #resSylCard.rs-paper{ order:3; } /* (an older phone rule ordered them by id) */
+  .rs-paper-ic{ background:none; width:auto; height:auto; }
+}
