@@ -454,3 +454,11 @@
   .rs-top .rs-side{ grid-column:2; grid-row:2; }
   .cd-mini b{ font-size:15px; }
 }
+
+/* Dec 23: back to navy on phones now that it's half width (matches the computer card): white words, gold icon. */
+@media(max-width:700px){
+  .cd-mini{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .cd-mini .hm-tile-ic{ background:none; }
+  .cd-mini .hm-tile-ic svg{ stroke:var(--gold); }
+  .cd-mini .cd-go{ stroke:#fff; }
+}
