@@ -170,7 +170,7 @@ function svOpen(id, list){
       <div class="sv-head"><b id="svTitle"></b><button type="button" class="sv-x" onclick="svClose()" aria-label="Close">×</button></div>
       <div class="sv-player" id="svPlayerBox"></div>
       <div class="sv-foot"><div class="sv-prog" id="svProg"></div><div class="sv-list" id="svList"></div>
-        <div class="sv-tip">${svTracked() ? 'Keep this window open while you watch: time only counts while the video plays here. Skipping ahead doesn’t count.' : ''}</div></div></div>`;
+</div></div>`;
   ov.addEventListener('click', e => { if(e.target === ov) svClose(); });
   document.body.appendChild(ov);
   document.addEventListener('keydown', svKey_);
@@ -246,7 +246,7 @@ function svPaintFoot_(){
   if(!SVP) return;
   const st = svState(SVP.id), prog = document.getElementById('svProg'), list = document.getElementById('svList');
   if(prog) prog.innerHTML = !svTracked() ? '' : st.done ? '<span class="ok">✓ Watched</span><span class="sv-tip">Rewatch anytime.</span>'
-    : `<span><b>${st.pct}%</b> watched</span><span class="hm-bar navy"><i style="width:${st.pct}%"></i></span><span>Counts as watched at ${SV_WATCHED}%</span>`;
+    : `<span><b>${st.pct}%</b> watched</span><span class="hm-bar navy"><i style="width:${st.pct}%"></i></span>`;
   if(list) list.innerHTML = SVP.list.length < 2 ? '' : SVP.list.map(id => { const v = vidOf(id);
     return `<button type="button" class="sv-chip ${id === SVP.id ? 'on' : ''} ${svState(id).done ? 'done' : ''}" onclick="svSwitch('${id}')" title="${svEsc(v.title)}">${svEsc(v.chip)}</button>`; }).join('');
 }
