@@ -413,3 +413,8 @@ body.fc-gate .hm-tiles .hm-tile{ opacity:.45; pointer-events:none; }
 .lc-done svg.fill{ fill:var(--hm-ok); }
 .lc-pct{ font-size:11px; font-weight:700; color:var(--hm-muted); }
 .lc-pct:empty{ display:none; }
+
+/* Video pop-up buttons (Dec 22): from the Skills Video Library, all 19 sit in one row that scrolls sideways. */
+.sv-list{ position:relative; }
+.sv-list.scroll{ flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; scroll-behavior:smooth; -webkit-overflow-scrolling:touch; }
+.sv-list.scroll .sv-chip{ flex:none; white-space:nowrap; }

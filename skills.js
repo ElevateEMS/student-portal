@@ -83,7 +83,7 @@ function lcList(){
     const mod = (typeof modules !== 'undefined' ? modules : []).find(m => c.n >= m.range[0] && c.n <= m.range[1]);
     LECTURES_.push({ id, ch: c.n, secs: LECTURE_SECS[id], mod: mod ? mod.num : 0,
       title: `Chapter ${c.n}: ${c.name}${part ? ` (${part})` : ''}`,
-      chip: `Ch ${c.n}${part === 'Pearls' ? ' Pearls' : part ? ' ' + part.replace(/^Part\s*/i, 'Pt ') : ''}`,
+      chip: part || 'Lecture', // (the buttons only ever show one chapter's: "Lecture" / "Pearls" / "Part 2")
       sub: part === 'Pearls' ? 'Chapter Pearls' : 'Lecture' });
   }));
   return LECTURES_;
@@ -115,8 +115,8 @@ function svPaint(){
     const st = svState(v.id), part = tracked && !st.done && st.pct > 0 ? ` · ${st.pct}% watched` : '';
     return `<div class="sv-row ${st.done ? 'done' : ''}"><div class="sv-row-main"><div class="sv-tile">${SV_PLAY}${SV_CHECK}</div>
         <div><b>${svEsc(v.title)}</b><small>Chapter ${v.ch} · ${Math.round(v.secs / 60) || 1} min${part}</small></div></div>
-      <div class="sv-row-r">${st.done ? `<span class="sv-watched">Watched</span><button type="button" class="hm-btn ghost" onclick="svOpen('${v.id}')">Rewatch</button>`
-        : `<button type="button" class="hm-btn" onclick="svOpen('${v.id}')">${part ? 'Continue' : 'Watch'}</button>`}</div></div>`;
+      <div class="sv-row-r">${st.done ? `<span class="sv-watched">Watched</span><button type="button" class="hm-btn ghost" onclick="svOpenFromLib('${v.id}')">Rewatch</button>`
+        : `<button type="button" class="hm-btn" onclick="svOpenFromLib('${v.id}')">${part ? 'Continue' : 'Watch'}</button>`}</div></div>`;
   }).join('');
   box.innerHTML = `<section class="sv-lib ${svOpenLib ? 'open' : ''}">
     <button type="button" class="hm-mod-head" aria-expanded="${svOpenLib}" onclick="svToggleLib()">
@@ -151,25 +151,30 @@ let SVP = null;
 function svOpenChapter(n){
   const list = SKILL_VIDEOS.filter(v => v.ch === n).map(v => v.id);
   if(!list.length) return;
-  svOpen(list.find(id => !svState(id).done) || list[0], list);
+  svOpen(list.find(id => !svState(id).done) || list[0], list, { auto: true });
 }
-// A chapter's Lecture button: that lecture, with the rest of its module's lectures under the player (next one autoplays).
+// From the Skills Video Library: all 19 as one scrollable row of buttons under the video, no autoplay.
+function svOpenFromLib(id){ svOpen(id, SKILL_VIDEOS.map(v => v.id), { scroll: true }); }
+// A chapter's Lecture button: just that lecture. A chapter with more than one (Pearls, Parts 1-3) gets its parts as
+// buttons under the player, and the next part plays on its own (never into another chapter).
 function svOpenLecture(id){
   const v = lcList().find(x => x.id === id);
   if(!v) return;
-  svOpen(id, lcList().filter(x => x.mod === v.mod).map(x => x.id));
+  svOpen(id, lcList().filter(x => x.ch === v.ch).map(x => x.id), { auto: true });
 }
-function svOpen(id, list){
+// list: the buttons under the player (none if just one); opts.auto: the next one plays when one ends; opts.scroll: one
+// sideways-scrolling row (the library's 19).
+function svOpen(id, list, opts = {}){
   if(SVP) svClose();
   if(!vidOf(id)) return;
-  SVP = { list: list || [id], id, ranges: [], last: null, sinceSave: 0, timer: null, player: null, kind: null, playing: false, t: 0 };
+  SVP = { list: list || [id], id, auto: !!opts.auto, ranges: [], last: null, sinceSave: 0, timer: null, player: null, kind: null, playing: false, t: 0 };
   const ov = document.createElement('div');
   ov.className = 'sv-overlay';
   ov.id = 'svOverlay';
   ov.innerHTML = `<div class="sv-box" role="dialog" aria-modal="true" aria-labelledby="svTitle">
       <div class="sv-head"><b id="svTitle"></b><button type="button" class="sv-x" onclick="svClose()" aria-label="Close">×</button></div>
       <div class="sv-player" id="svPlayerBox"></div>
-      <div class="sv-foot"><div class="sv-prog" id="svProg"></div><div class="sv-list" id="svList"></div>
+      <div class="sv-foot"><div class="sv-prog" id="svProg"></div><div class="sv-list${opts.scroll ? ' scroll' : ''}" id="svList"></div>
 </div></div>`;
   ov.addEventListener('click', e => { if(e.target === ov) svClose(); });
   document.body.appendChild(ov);
@@ -235,7 +240,7 @@ function svStart_(id){
 }
 // After one ends: the next in the list that isn't watched yet (else simply the next), a moment later.
 function svNext_(){
-  if(!SVP || SVP.list.length < 2) return;
+  if(!SVP || !SVP.auto || SVP.list.length < 2) return;
   const at = SVP.list.indexOf(SVP.id), rest = SVP.list.slice(at + 1);
   const go = rest.find(x => !svState(x).done) || rest[0];
   if(!go) return;
@@ -249,6 +254,9 @@ function svPaintFoot_(){
     : `<span><b>${st.pct}%</b> watched</span><span class="hm-bar navy"><i style="width:${st.pct}%"></i></span>`;
   if(list) list.innerHTML = SVP.list.length < 2 ? '' : SVP.list.map(id => { const v = vidOf(id);
     return `<button type="button" class="sv-chip ${id === SVP.id ? 'on' : ''} ${svState(id).done ? 'done' : ''}" onclick="svSwitch('${id}')" title="${svEsc(v.title)}">${svEsc(v.chip)}</button>`; }).join('');
+  // (the library's one long row: bring the playing one into view)
+  const on = list && list.classList.contains('scroll') && list.querySelector('.sv-chip.on');
+  if(on) list.scrollLeft = on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2;
 }
 function svSwitch(id){ if(!SVP || id === SVP.id) return; svSave_(); svStart_(id); }
 // Every second while it's playing and this tab is showing: the stretch since the last second counts (a jump means
