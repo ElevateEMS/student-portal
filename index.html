@@ -5862,7 +5862,7 @@ function asNoteDone_(assignment, status){
 // A successful submit inside the assignment pop-up: its message shows for a moment, then the pop-up closes. (Dec 22)
 function asDoneClose_(card){
   if(!card || asOpenCard !== card) return;
-  setTimeout(() => { if(asOpenCard === card) asClose(); }, 1300);
+  setTimeout(() => { if(asOpenCard === card) asClose(); }, 2000);
 }
 
 function setAssignmentMsg(itemEl, ok, msg){
