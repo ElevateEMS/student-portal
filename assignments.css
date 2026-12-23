@@ -159,3 +159,6 @@
 .ai-sheet-btns{ display:flex; flex-wrap:wrap; gap:8px; }
 .ai-sheet-btns .ai-btn{ margin:0; }
 
+
+/* Patient Assessment Demonstration (Dec 22): signed up = "Pending · Sat, Jan 16" in navy, not the orange of a to-do */
+.as-row.as-pend .as-st{ color:var(--navy); }

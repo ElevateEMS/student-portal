@@ -539,6 +539,11 @@
     border:1.5px solid #d9dde2; border-radius:7px; background:#fff; color:var(--navy);
   }
   input:focus, select:focus, textarea:focus{ outline:2px solid var(--gold); border-color:var(--gold); }
+  /* Every dropdown (Dec 22): our own arrow with room on the right, like the contact forms' (contacts.css .cc-select).
+     Without it, iPhones and Chrome draw theirs right against the edge. */
+  select:not([multiple]){ -webkit-appearance:none; appearance:none; padding-right:38px !important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2302273d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat:no-repeat !important; background-position:right 12px center !important; background-size:14px !important; }
   .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .row3{ display:grid; grid-template-columns:1.3fr .8fr .6fr; gap:14px; }
   @media (max-width:560px){ .row2,.row3{ grid-template-columns:1fr; } }
@@ -1278,7 +1283,7 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=36">
 <link rel="stylesheet" href="resources.css?v=16">
-<link rel="stylesheet" href="assignments.css?v=15">
+<link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
@@ -6297,12 +6302,18 @@ function asPaint(){
     row.classList.toggle('as-hl', row.dataset.as === 'qz:syl' && !ok); // (the Syllabus Quiz stands out until it's passed)
     row.classList.toggle('as-wait', row.dataset.as !== 'qz:syl' && document.body.classList.contains('syl-gate')); // (all of them, Dec 21)
     row.querySelector('.as-mark').innerHTML = asSvg_(flag ? 'flag' : ok ? 'done' : AS_KIND[row.dataset.as] || 'doc');
-    row.querySelector('.as-t').textContent = asTitle_(card);
+    const demo = row.dataset.as === 'Review Session Assessment', title = asTitle_(card), dm = demo && !ok && !flag ? card.dataset.demo || '' : '';
+    // (Patient Assessment Demonstration, Dec 22: phones get the name without "Sign Up for", so it fits on two lines)
+    if(demo && title !== 'Patient Assessment Demonstration') row.querySelector('.as-t').innerHTML = '<span class="as-stl">' + escapeHtml_(title) + '</span><span class="as-sts">Patient Assessment Demonstration</span>';
+    else row.querySelector('.as-t').textContent = title;
+    row.classList.toggle('as-pend', !!dm);
     // Right side: done / Needs Revisions = the status word; otherwise when it's due (Patient Contacts: how many of the 5 first).
     const pcN = row.dataset.as === 'Ride Along Paperwork & Patient Contacts' && typeof pcTotal_ === 'function' ? pcTotal_() : 5;
-    const stText = ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
+    const dmT = dm && (dm.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/) || []), dmDay = dmT[1] ? new Date(+(dmT[3].length === 2 ? '20' + dmT[3] : dmT[3]), dmT[1] - 1, +dmT[2]) : null;
+    const stText = dmDay ? 'Pending \u00b7 ' + dmDay.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) // (signed up for their demonstration)
+      : ok || flag ? (label ? label.textContent.trim() : '') : card.classList.contains('ai-closed') ? 'Closed' : pcN < 5 ? pcN + ' of 5 contacts' : asDue_(card);
     // Phones (Dec 21): the long no-date notes get a short version, so the titles keep their room.
-    const stShort = /before your first clinical shift/i.test(stText) ? 'Before 1st shift' : /before patient contacts/i.test(stText) ? 'Before contacts'
+    const stShort = dmDay ? 'Pending \u00b7 ' + (dmDay.getMonth() + 1) + '/' + dmDay.getDate() : /before your first clinical shift/i.test(stText) ? 'Before 1st shift' : /before patient contacts/i.test(stText) ? 'Before contacts'
       : /^(Due by|Extended to) \d+\/\d+/.test(stText) ? stText.replace(/ at .*$/, '').replace(/^Due by /, 'Due ') : ''; // (phones: "Due 1/14", no time)
     row.querySelector('.as-st').innerHTML = stShort ? '<span class="as-stl">' + escapeHtml_(stText) + '</span><span class="as-sts">' + stShort + '</span>' : escapeHtml_(stText);
     if(shown){ n++; if(ok) done++; }
@@ -6586,6 +6597,7 @@ function demoPaint_(){
   const done = card.classList.contains('ai-done'), label = card.querySelector('[data-status-label]'), note = document.getElementById('reviewAssessNext');
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const day = rsDay_(rsDemo_), past = day && day < today;
+  card.dataset.demo = rsDemo_; // (the Assignments list's "Pending · date": asPaint)
   card.querySelector('[data-demo-title]').textContent = done || rsDemo_ ? 'Patient Assessment Demonstration' : 'Sign Up for Patient Assessment Demonstration';
   if(!done) label.textContent = rsDemo_ ? 'Pending' : 'Not Scheduled';
   note.innerHTML = done ? (rsDemo_ ? 'Attended <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>.' : '')
