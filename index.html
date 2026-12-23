@@ -1298,7 +1298,7 @@
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=37">
-<link rel="stylesheet" href="resources.css?v=20">
+<link rel="stylesheet" href="resources.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -7470,17 +7470,34 @@ function cdPop(){
   const box = document.getElementById('cdRows');
   resOpenPop_('Course Details', '<div class="cd-rows cd-in-pop">' + (box ? box.innerHTML : '') + '</div>', '', '');
 }
-// Academy Week: the address to copy (and open in Maps) + the arrival / parking instructions.
+// Academy Week (Dec 23, 2nd pass): its own pop-up, × to close. The address box: ADDRESS on top, the address across the
+// whole width, a copy icon in its top-right corner (a ✓ for a moment once copied: same size, so nothing moves) and
+// Open in Maps in its bottom-right corner; the arrival / parking instructions under it. The same on every screen.
+const CD_COPY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5.5a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/></svg>';
+const CD_OK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
 function cdAwOpen(){
   const c = cdInfo_ || {}, aw = cdDay_(c.awStart), addr = c.awLocation || '';
-  const dates = aw ? cdFmt_(aw, { weekday: 'long', month: 'long', day: 'numeric' }) + ' \u2013 ' + cdFmt_(new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() + 4), { weekday: 'long', month: 'long', day: 'numeric' }) : '';
-  const body = (dates ? `<p class="cd-pop-dates">${escapeHtml_(dates)}</p>` : '')
-    + (addr ? `<div class="rs-code"><span>Address</span><b id="cdAddr">${escapeHtml_(addr)}</b><button type="button" class="rs-btn small ghost" onclick="cdCopyAddr(this)">Copy address</button></div>` : '')
+  const dates = aw ? cdFmt_(aw, { weekday: 'long', month: 'long', day: 'numeric' }) + ' – ' + cdFmt_(new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() + 4), { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  let ov = document.getElementById('cdAwPop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'cdAwPop'; ov.className = 'ai-modal-overlay rs-pop cd-awpop'; ov.style.display = 'none';
+    ov.innerHTML = '<div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="cdAwTitle"><button type="button" class="as-x" onclick="cdAwClose()" aria-label="Close">&times;</button>'
+      + '<h3 id="cdAwTitle">Academy Week</h3><div id="cdAwBody"></div></div>';
+    ov.addEventListener('click', e => { if(e.target === ov) cdAwClose(); });
+    document.body.appendChild(ov);
+  }
+  document.getElementById('cdAwBody').innerHTML = (dates ? `<p class="cd-pop-dates">${escapeHtml_(dates)}</p>` : '')
+    + (addr ? `<div class="cd-addr"><span class="cd-addr-l">Address</span><b class="cd-addr-t">${escapeHtml_(addr)}</b>
+        <button type="button" class="cd-copy" onclick="cdCopyAddr(this)" title="Copy address" aria-label="Copy address">${CD_COPY_SVG}</button>
+        <a class="rs-btn small cd-maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Open in Maps</a></div>` : '')
     + (c.awInfo ? `<p class="cd-pop-h">Arriving and parking</p><p class="cd-pop-info">${escapeHtml_(c.awInfo).replace(/\n/g, '<br>')}</p>` : '');
-  resOpenPop_('Academy Week', body, addr ? 'Open in Maps' : '', addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr) : '');
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
 }
+function cdAwClose(){ const ov = document.getElementById('cdAwPop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { const ov = document.getElementById('cdAwPop'); if(e.key === 'Escape' && ov && ov.style.display === 'flex') cdAwClose(); });
 function cdCopyAddr(btn){
-  const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy address'; }, 1500); };
+  const done = () => { btn.innerHTML = CD_OK_SVG; btn.classList.add('ok'); btn.title = 'Copied';
+    setTimeout(() => { btn.innerHTML = CD_COPY_SVG; btn.classList.remove('ok'); btn.title = 'Copy address'; }, 1500); };
   try{ navigator.clipboard.writeText((cdInfo_ || {}).awLocation || '').then(done, () => {}); }catch(e){}
 }
 function resOpenJbl(){

@@ -331,3 +331,16 @@
   .rs-top .rs-side .rs-links-head + .hm-tile.rs-card{ border-top:0; }
   .rs-top .rs-side .rs-card .hm-tile-ic{ background:#fdf1e7; }
 }
+
+/* Academy Week pop-up (Dec 23, 2nd pass; cdAwOpen): × only, the address box with a copy icon top right and
+   Open in Maps bottom right, the address across the width at the dates' size. */
+.cd-awpop .ai-modal{ position:relative; max-width:520px; width:100%; }
+.cd-awpop h3{ margin:0 44px 10px 0; }
+.cd-addr{ position:relative; display:flex; flex-direction:column; gap:4px; padding:12px 56px 14px 16px; border-radius:12px; background:var(--cream-deep, #F7F3EA); margin:0 0 16px; }
+.cd-addr-l{ font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#5a6b76; }
+.cd-addr-t{ font-size:16.5px; font-weight:700; color:var(--navy); line-height:1.4; }
+.cd-copy{ position:absolute; top:10px; right:10px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; padding:0; border-radius:10px; border:1px solid var(--line); background:var(--white); cursor:pointer; }
+.cd-copy svg{ width:18px; height:18px; fill:none; stroke:var(--navy); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.cd-copy.ok{ border-color:#bfe3c8; background:#e6f4ea; }
+.cd-copy.ok svg{ stroke:#1e7e34; stroke-width:2.4; }
+.cd-maps{ align-self:flex-end; margin:8px -40px 0 0; }
