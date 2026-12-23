@@ -1298,7 +1298,7 @@
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=36">
-<link rel="stylesheet" href="resources.css?v=17">
+<link rel="stylesheet" href="resources.css?v=18">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -1654,36 +1654,39 @@
        (icon on top, title, one short line) so they fit 5 across on the wider Resources page; 3 / 2 per row on smaller screens. -->
   <!-- Dec 23: Course Details (left, the Review Sessions panel's width) with the five cards beside it (rs-top); phones:
        Course Details first, then the cards. cdPaint_ fills it (getResourcesInfo's course + the coursework lock date). -->
+  <!-- Dec 23 (2nd pass): Course Details (navy, left; phones: one tappable card → the same rows in a pop-up), then
+       Join Virtual Class over the Schedule and Syllabus drawn as sheets of paper, and JB Learning + Tuition stacked on
+       the right. The same two columns as the Review Sessions / Discussion panels below (rs-top = 1fr 2fr). -->
   <div class="rs-top">
+  <button type="button" class="cd-mini" onclick="cdPop()"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4V20a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 20z"/><path d="M14.5 3.5V8h4.5M8.5 12h7M8.5 15.5h7M8.5 8.5h3"/></svg></span><b>Course Details</b><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <section class="rs-panel rs-course" id="courseCard" aria-label="Course Details">
     <div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4V20a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 20z"/><path d="M14.5 3.5V8h4.5M8.5 12h7M8.5 15.5h7M8.5 8.5h3"/></svg></span><b>Course Details</b></div>
     <div class="cd-rows" id="cdRows"><p class="rs-panel-empty">Loading…</p></div>
   </section>
-  <div class="rs-cards">
+  <div class="rs-right">
+    <div class="rs-mid">
+    <a class="hm-tile rs-card rs-meet is-off" id="resMeetCard" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.classList.contains('is-off')) return false;">
+      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10l6-3.5v11l-6-3.5"/></svg></span>
+      <span class="hm-tile-t"><b>Join Virtual Class</b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+      <div class="rs-papers">
+        <button type="button" class="rs-paper" id="resSchedCard" onclick="resOpenDoc('schedule')" disabled><span class="rs-sheet" aria-hidden="true"><i class="rs-sh-t"></i><i></i><i></i><i class="rs-sh-s"></i><i></i><i></i><i class="rs-sh-s"></i></span>
+          <span class="rs-paper-t"><b class="res-sched-title">Schedule</b><span id="resSchedSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('schedule')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('schedule')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span></button>
+        <button type="button" class="rs-paper" id="resSylCard" onclick="resOpenDoc('syllabus')" disabled><span class="rs-sheet" aria-hidden="true"><i class="rs-sh-t"></i><i></i><i></i><i class="rs-sh-s"></i><i></i><i></i><i class="rs-sh-s"></i></span>
+          <span class="rs-paper-t"><b>Syllabus</b><span id="resSylSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('syllabus')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('syllabus')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span></button>
+      </div>
+    </div>
+    <div class="rs-side rs-cards">
     <button type="button" class="hm-tile rs-card" onclick="resOpenJbl()">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5.5v14c-3.2-1.8-6.5-1.8-9.5-.5zM21.5 5.5c-3-1.3-6.3-1.3-9.5.5v14c3.2-1.8 6.5-1.8 9.5-.5z"/></svg></span>
       <span class="hm-tile-t"><b>JB Learning</b><span>Digital textbook</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
-    <button type="button" class="hm-tile rs-card" id="resSchedCard" onclick="resOpenDoc('schedule')" disabled>
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg></span>
-      <span class="hm-tile-t"><b class="res-sched-title">Schedule</b><span id="resSchedSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('schedule')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('schedule')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
-    </button>
-    <button type="button" class="hm-tile rs-card" id="resSylCard" onclick="resOpenDoc('syllabus')" disabled>
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
-      <span class="hm-tile-t"><b>Syllabus</b><span id="resSylSub">Loading…</span></span><span class="rs-dl" role="button" tabindex="0" aria-label="Download" title="Download" onclick="event.stopPropagation(); downloadCohortDocument('syllabus')" onkeydown="if(event.key==='Enter'){event.stopPropagation(); downloadCohortDocument('syllabus')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg></span>
-    </button>
-    <a class="hm-tile rs-card is-off" id="resMeetCard" href="#" target="_blank" rel="noopener" aria-disabled="true" onclick="if(this.classList.contains('is-off')) return false;">
-      <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10l6-3.5v11l-6-3.5"/></svg></span>
-      <span class="hm-tile-t"><b>Virtual Class<i class="rs-link-w"> Link</i></b><span id="resMeetSub">Loading…</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
     <button type="button" class="hm-tile rs-card" onclick="resOpenTuition()">
       <span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
       <span class="hm-tile-t"><b class="rs-wide">Tuition</b><b class="rs-narrow">Payment Portal</b><span id="resTuitionSub">Make a tuition payment</span></span><svg class="hm-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
+    </div>
   </div>
-  <!-- Row 3 (panels, not cards): the Discussion Board's newest posts (discussion.js discRenderPanel; current students
-       only, so it starts hidden and the Review Sessions panel is full width until it shows) and the upcoming Review
-       Session dates (resReviewPanel_; any date or the button opens the Review Sessions pop-up). -->
   </div>
   <div class="rs-panels solo" id="rsPanels">
     <section class="rs-panel" id="reviewPanel" aria-label="Review Sessions">
@@ -7456,11 +7459,14 @@ function cdPaint_(){
   const awEnd = aw ? new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() + 4) : null;
   const awDates = aw ? cdFmt_(aw, { month: 'short', day: 'numeric' }) + '\u2013' + (awEnd.getMonth() === aw.getMonth() ? awEnd.getDate() : cdFmt_(awEnd, { month: 'short', day: 'numeric' })) : '';
   const place = String(c.awLocation || '').split(',')[0].trim();
-  const lock = typeof QZ !== 'undefined' && QZ && !QZ.off && !QZ.failed ? String(QZ.lockText || '') : '';
   box.innerHTML = row('Course start', first ? escapeHtml_(cdFmt_(first)) + (c.orientTime ? ' \u00b7 ' + escapeHtml_(c.orientTime) : '') : tba)
-    + row('Full CPR course', cpr ? escapeHtml_(cdFmt_(cpr)) + (c.cprTime ? ' \u00b7 ' + escapeHtml_(c.cprTime) : '') : tba, cpr ? "showAppTab('assignments'); showCprSignupPage()" : '')
-    + row('Academy Week', aw ? escapeHtml_(awDates) + (place ? ' \u00b7 ' + escapeHtml_(place) : '') : tba, aw ? 'cdAwOpen()' : '')
-    + (lock ? row(QZ.custom ? 'Final deadline' : 'All coursework due', escapeHtml_(lock.replace(' at ', ' \u00b7 '))) : '');
+    + row('Full CPR course', cpr ? escapeHtml_(cdFmt_(cpr)) + (c.cprTime ? ' \u00b7 ' + escapeHtml_(c.cprTime) : '') : tba, cpr ? "resClosePop(); showAppTab('assignments'); showCprSignupPage()" : '')
+    + row('Academy Week', aw ? escapeHtml_(awDates) + (place ? ' \u00b7 ' + escapeHtml_(place) : '') : tba, aw ? 'cdAwOpen()' : '');
+}
+// Phones: the card is one tappable line; the same rows open in the pop-up (CPR / Academy Week work the same from there).
+function cdPop(){
+  const box = document.getElementById('cdRows');
+  resOpenPop_('Course Details', '<div class="cd-rows cd-in-pop">' + (box ? box.innerHTML : '') + '</div>', '', '');
 }
 // Academy Week: the address to copy (and open in Maps) + the arrival / parking instructions.
 function cdAwOpen(){

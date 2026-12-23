@@ -237,3 +237,65 @@
 .cd-pop-dates{ margin:0 0 12px; font-weight:700; color:var(--navy); }
 .cd-pop-h{ margin:14px 0 4px; font-weight:800; font-size:13px; color:var(--navy); }
 .cd-pop-info{ margin:0; line-height:1.55; color:#3d4f5c; }
+
+/* Dec 23 (2nd pass): navy Course Details · Join Virtual Class over two paper sheets (Schedule, Syllabus) · JB Learning +
+   Tuition stacked on the right. Phones (700px and under): Course Details is one tappable navy card (cdPop). */
+.rs-top{ align-items:stretch; }
+.rs-right{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); gap:16px; min-width:0; }
+.rs-top .rs-side{ grid-template-columns:minmax(0, 1fr); grid-auto-rows:1fr; gap:12px; }
+.rs-top .rs-side .hm-tile.rs-card{ height:100%; }
+/* the navy card */
+.rs-course{ background:var(--navy); border-color:var(--navy); color:#fff; }
+.rs-course .rs-panel-head > b{ color:#fff; }
+.rs-course .hm-tile-ic, .cd-mini .hm-tile-ic{ background:rgba(255,255,255,.12); }
+.rs-course .hm-tile-ic svg, .cd-mini .hm-tile-ic svg{ stroke:var(--gold); }
+.rs-course .cd-row{ border-top-color:rgba(255,255,255,.16); }
+.rs-course .cd-l{ color:var(--gold); }
+.rs-course .cd-v{ color:#fff; }
+.rs-course .cd-v i{ color:rgba(255,255,255,.65); }
+.rs-course .cd-go{ stroke:#fff; }
+.rs-course .cd-tap:hover .cd-v{ color:var(--gold); }
+.cd-mini{ display:none; align-items:center; gap:12px; width:100%; padding:12px 14px; border:0; border-radius:14px; background:var(--navy); color:#fff; font:inherit; text-align:left; cursor:pointer; }
+.cd-mini b{ flex:1; font-size:15.5px; font-weight:800; }
+.cd-mini .cd-go{ stroke:#fff; }
+.cd-in-pop .cd-row:first-child{ border-top:0; }
+/* Join Virtual Class: one centered line (like phones had), greyed until the link is set */
+.rs-mid{ display:flex; flex-direction:column; align-items:center; gap:12px; min-width:0; }
+#resMeetCard.rs-meet{ order:0; grid-column:auto; display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; width:auto; height:auto;
+  background:none; border:0; box-shadow:none; padding:2px 0 0; text-align:center; }
+#resMeetCard.rs-meet:hover{ border:0; box-shadow:none; }
+#resMeetCard.rs-meet .hm-tile-ic{ width:30px; height:30px; background:var(--white); }
+#resMeetCard.rs-meet .hm-tile-t{ flex:0 1 auto; width:auto; }
+#resMeetCard.rs-meet .hm-tile-t b{ color:var(--hm-burnt, #c2611a); white-space:nowrap; }
+#resMeetCard.rs-meet .hm-tile-t span{ font-size:12px; }
+#resMeetCard.rs-meet .hm-tile-go{ display:none; }
+#resMeetCard.rs-meet.is-off .hm-tile-t b{ color:#9aa5ad; }
+#resMeetCard.rs-meet.is-off .hm-tile-ic svg{ stroke:#9aa5ad; }
+/* the two sheets of paper */
+.rs-papers{ display:flex; justify-content:center; gap:22px; width:100%; }
+.rs-paper{ display:flex; flex-direction:column; align-items:center; gap:8px; border:0; background:none; padding:4px 2px 0; font:inherit; color:inherit; cursor:pointer; position:relative; }
+.rs-paper:disabled{ cursor:default; }
+.rs-sheet{ position:relative; display:flex; flex-direction:column; gap:7px; width:96px; aspect-ratio:8.5 / 11; box-sizing:border-box; padding:16px 12px 0;
+  background:#fff linear-gradient(225deg, #f1ece4 0 12px, transparent 12px) no-repeat; border:1px solid #e6dfd4; border-radius:3px;
+  box-shadow:0 2px 6px rgba(2,39,61,.08); transition:transform .18s, box-shadow .18s; }
+.rs-sheet::after{ content:''; position:absolute; top:-1px; right:-1px; width:17px; height:17px; background:linear-gradient(225deg, var(--cream, #fdf8f1) 0 50%, #e9e1d5 50%); border-bottom-left-radius:3px; }
+.rs-sheet i{ display:block; height:3px; border-radius:2px; background:#ebe5dc; }
+.rs-sheet i.rs-sh-t{ height:5px; width:70%; background:var(--orange); opacity:.75; margin-bottom:3px; }
+.rs-sheet i.rs-sh-s{ width:62%; }
+.rs-paper:not(:disabled):hover .rs-sheet{ transform:translateY(-3px) rotate(-1.5deg); box-shadow:0 8px 16px rgba(2,39,61,.14); }
+.rs-paper:disabled .rs-sheet{ opacity:.55; }
+.rs-paper-t{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+.rs-paper-t b{ font-size:14.5px; font-weight:800; color:var(--navy); }
+.rs-paper-t span{ font-size:12px; color:#5a6b76; }
+.rs-paper:disabled .rs-paper-t span{ font-style:italic; }
+.rs-paper .rs-dl{ position:absolute; top:0; right:-12px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--white); border:1px solid #f4d3b6; }
+.rs-paper .rs-dl[hidden]{ display:none; }
+.rs-paper .rs-dl svg{ width:15px; height:15px; fill:none; stroke:#c2611a; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:1100px){ .rs-right{ grid-template-columns:minmax(0, 1fr); } .rs-top .rs-side{ grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:auto; } }
+@media(max-width:860px){ .rs-top .rs-side{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media(max-width:700px){
+  .cd-mini{ display:flex; }
+  .rs-top .rs-course{ display:none; }
+  .rs-top{ gap:14px; }
+  .rs-sheet{ width:84px; }
+}
