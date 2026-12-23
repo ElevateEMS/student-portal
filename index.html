@@ -1091,6 +1091,8 @@
   }
   .ai-status.done{background:#e6f4ea; color:#1e7e34;}
   .ai-status.pending{background:var(--cream-deep, #F7F3EA); color:#9a8a5e;}
+  .demo-sel{width:100%; max-width:320px; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-family:inherit; font-size:16px; background:#fff; color:var(--navy);}
+  .demo-tag{display:block; font-size:11px; font-weight:700; opacity:.85;}
 
   /* Completed cards collapse to just their header row — tap the header to
      expand. See markAssignmentDone / loadAssignmentStatus. */
@@ -1704,6 +1706,15 @@
       <div class="ai-desc" style="font-size:12px; margin-bottom:8px;">Tapping a date signs you up for that review session; tapping it again removes you. Changes save right away, and you can update your selections anytime.</div>
 
       <div id="reviewSessionDatesStatusMsg" class="ai-status-msg" style="margin-top:6px;"></div>
+
+      <div id="demoPopBox" style="display:none; margin-top:18px;">
+        <div style="font-weight:700; font-size:13.5px; color:var(--navy); margin-bottom:6px;">Patient Assessment Demonstration</div>
+        <div class="ai-desc" style="font-size:12.5px; margin-bottom:8px;">Pick the session where you'll demonstrate a patient assessment (required before your first clinical shift). This signs you up for that date too.</div>
+        <div data-demo-pick>
+          <select id="demoDatePop" class="demo-sel" aria-label="Review session for my patient assessment demonstration" onchange="saveDemoDate_(this.value, this)"></select>
+          <div class="ai-status-msg" data-status-msg data-demo-msg></div>
+        </div>
+      </div>
     </div>
 
     <div class="rs-sec">
@@ -1922,18 +1933,22 @@
     <div class="ai-desc" data-qz-ride-note style="display:none; margin:10px 0 0;">Quizzes are paused while your portal access is limited.</div>
   </div>
 
-  <!-- Review Session: Assessment (cohorts that require it: the server says so, reviewAssess). Attend a review session
-       and demonstrate a patient assessment before the first clinical shift. Bella/Nick mark it in the Admin app (roster AE);
-       status item "Review Session Assessment". Shows their next signed-up date (from the Review Session Sign-Up). -->
+  <!-- Patient Assessment Demonstration (Dec 22; was Review Session: Assessment). Cohorts that require it (the server says
+       so, reviewAssess). They pick the review session they'll demonstrate a patient assessment at (Not Scheduled → Pending),
+       and Bella/Nick confirm it in the Admin app (roster AE ticked → Attended). Status item stays "Review Session Assessment".
+       The date: column L of the Review Session Sign-Ups tab (demoPaint_). -->
   <div class="assignment-item" data-assignment="Review Session Assessment" data-type="review-assess" id="reviewAssessCard" style="display:none;">
     <div class="ai-head">
-      <div class="ai-title">Review Session: Assessment</div>
-      <span class="ai-status pending" data-status-label>Not Completed</span>
+      <div class="ai-title" data-demo-title>Sign Up for Patient Assessment Demonstration</div>
+      <span class="ai-status pending" data-status-label>Not Scheduled</span>
     </div>
     <div class="ai-due">Required before your first clinical shift.</div>
-    <div class="ai-desc">Attend a review session (Google Meet) and demonstrate a patient assessment. This is marked completed by your instructor after the session.</div>
+    <div class="ai-desc">At a review session (Google Meet), demonstrate a patient assessment. Pick the session you'll do it at below. Your instructor marks it attended after the session.</div>
     <div class="ai-roster-note" id="reviewAssessNext" style="display:none; margin:0 0 10px;"></div>
-    <button type="button" class="ai-btn" onclick="goToReviewSignup_()">Sign Up for a Session</button>
+    <div data-demo-pick>
+      <select id="demoDateCard" class="demo-sel" aria-label="Review session for my patient assessment demonstration" onchange="saveDemoDate_(this.value, this)"></select>
+      <div class="ai-status-msg" data-status-msg data-demo-msg></div>
+    </div>
   </div>
 
   <div class="assignment-item" data-assignment="Ride Along Readiness" data-type="attest">
@@ -5839,6 +5854,12 @@ function asNoteDone_(assignment, status){
   if(c){ c.items = c.items || {}; if(!c.items[assignment]) c.items[assignment] = item; asCacheSet_('status', c); }
 }
 
+// A successful submit inside the assignment pop-up: its message shows for a moment, then the pop-up closes. (Dec 22)
+function asDoneClose_(card){
+  if(!card || asOpenCard !== card) return;
+  setTimeout(() => { if(asOpenCard === card) asClose(); }, 1300);
+}
+
 function setAssignmentMsg(itemEl, ok, msg){
   const el = itemEl.querySelector('[data-status-msg]');
   el.className = 'ai-status-msg ' + (ok === null ? 'info' : (ok ? 'ok' : 'err'));
@@ -6126,7 +6147,7 @@ function closeRideAlongReadinessConfirm_(confirmed){
 
 function markAssignmentDone(itemEl, type, link){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link' || type === 'ra-schedule' || type === 'review-assess') ? 'Completed' : 'Submitted';
+  label.textContent = type === 'roster' ? 'Signed' : type === 'review-assess' ? 'Attended' : (type === 'attest' || type === 'link' || type === 'ra-schedule') ? 'Completed' : 'Submitted';
   label.classList.remove('pending');
   label.classList.add('done');
   itemEl.classList.add('ai-done'); // makes the card collapsible — see setAssignmentCollapsed_
@@ -6453,13 +6474,13 @@ function pcModStatus_(){
   return all ? { done: done === all, text: done === all ? 'Done' : done + ' of ' + all + ' done' } : null;
 }
 /* PRE-CLINICAL REQUIREMENTS before starting the forms (Dec 21): Add a Patient Contact / the Clinical Training Record stay closed
-   until Modules 1-2, the Clinical Readiness Quiz, the Review Session: Assessment and the Clinical Readiness Attestation are done
+   until Modules 1-2, the Clinical Readiness Quiz, the Patient Assessment Demonstration and the Clinical Readiness Attestation are done
    (only the ones their class has; the same live status as the checklist). Editing a saved contact, or a Training Record they've
    already started, isn't blocked; neither is a staff login. */
 function pcPreMissing_(){
   const out = [], m = pcModStatus_();
   if(m && !m.done) out.push('Complete Modules 1–2 (every quiz and both module exams)');
-  [['qz:ride', 'Pass the Clinical Readiness Quiz'], ['Review Session Assessment', 'Review Session: Assessment'], ['Ride Along Readiness', 'Clinical Readiness Attestation']].forEach(([k, t]) => {
+  [['qz:ride', 'Pass the Clinical Readiness Quiz'], ['Review Session Assessment', 'Patient Assessment Demonstration'], ['Ride Along Readiness', 'Clinical Readiness Attestation']].forEach(([k, t]) => {
     const el = pcPreCard_(k); if(el && el.style.display !== 'none' && !pcPreDone_(el)) out.push(t); });
   return out;
 }
@@ -6532,7 +6553,7 @@ function ccPreClin(){
     { k: 'vid', i: 'play', t: 'Watch the Patient Assessment and Vital Signs videos', s: 'Medical Assessment and How to Obtain Vital Signs (Chapter 10)', st: vids },
     { k: 'vs', i: 'upload', t: 'Vital Signs Practice Assignment', s: 'Or complete it at your first shift, before counting any contacts', st: cardRow('vs', 'Vital Signs Practice', 'Submitted') },
     { k: 'ride', i: 'steth', t: 'Pass the Clinical Readiness Quiz', s: '', st: cardRow('ride', 'qz:ride', 'Passed') },
-    { k: 'rev', i: 'cal', t: 'Review Session: Assessment', s: 'Demonstrate a patient assessment at a review session', st: cardRow('rev', 'Review Session Assessment', 'Completed') },
+    { k: 'rev', i: 'cal', t: 'Patient Assessment Demonstration', s: 'Demonstrate a patient assessment at a review session', st: cardRow('rev', 'Review Session Assessment', 'Attended') },
     { k: 'cpr', i: 'upload', t: 'Upload your CPR certification', s: 'If you’re scheduling clinicals through Elevate EMS', st: cardRow('cpr', 'CPR Card', 'Submitted') },
     { k: 'pci', i: 'doc', t: 'Read the Patient Contact Instructions', s: 'Before you fill out your paperwork', st: null },
   ].filter(r => r.st !== undefined);
@@ -6546,20 +6567,75 @@ function ccPreClin(){
 
 // REVIEW SESSION: ASSESSMENT — only for cohorts that require it (getAssignmentStatus says reviewAssess: their roster
 // has the column). Turns on the card and the extra line in the Clinical Readiness attestation + sign-up text.
+let rsReq_ = false; // (this class requires the Patient Assessment Demonstration)
 function setReviewAssessReq_(on){
+  rsReq_ = !!on;
   const card = document.getElementById('reviewAssessCard');
   if(card) card.style.display = on ? '' : 'none';
   document.querySelectorAll('.review-assess-line').forEach(el => { el.style.display = on ? '' : 'none'; });
   document.querySelectorAll('.review-assess-off').forEach(el => { el.style.display = on ? 'none' : ''; });
 }
-// "You're signed up for 1/16/2027" (their next upcoming date), from the Review Session Sign-Up.
-function showReviewAssessNext_(dates){
-  const el = document.getElementById('reviewAssessNext');
-  if(!el) return;
-  const toTime = d => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]).getTime() : NaN; };
-  const next = dates.filter(d => !isNaN(toTime(d))).sort((a, b) => toTime(a) - toTime(b))[0];
-  el.innerHTML = next ? 'You\u2019re signed up for <b>' + escapeHtml_(next) + '</b>.' : '';
-  el.style.display = next ? '' : 'none';
+// PATIENT ASSESSMENT DEMONSTRATION (Dec 22): which review session they'll do it at (rsDemo_, from the sign-up's column L),
+// on their card and in the Review Sessions pop-up. Not Scheduled → Pending (a date picked) → Attended (their instructor
+// confirmed it: the card is done). rsAvail_ = the upcoming session dates. Picking one signs them up for it too.
+let rsAvail_ = [], rsDemo_ = '';
+const rsDay_ = d => { const m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); return m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), m[1] - 1, m[2]) : null; };
+const rsLong_ = d => { const t = rsDay_(d); return t ? t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : d; };
+function demoPaint_(){
+  const card = document.getElementById('reviewAssessCard'); if(!card) return;
+  const done = card.classList.contains('ai-done'), label = card.querySelector('[data-status-label]'), note = document.getElementById('reviewAssessNext');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const day = rsDay_(rsDemo_), past = day && day < today;
+  card.querySelector('[data-demo-title]').textContent = done || rsDemo_ ? 'Patient Assessment Demonstration' : 'Sign Up for Patient Assessment Demonstration';
+  if(!done) label.textContent = rsDemo_ ? 'Pending' : 'Not Scheduled';
+  note.innerHTML = done ? (rsDemo_ ? 'Attended <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>.' : '')
+    : !rsDemo_ ? '' : past ? 'Your session was <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>. Your instructor will mark it attended. If you missed it, pick a new date.'
+    : 'Scheduled for <b>' + escapeHtml_(rsLong_(rsDemo_)) + '</b>.';
+  note.style.display = note.innerHTML ? '' : 'none';
+  // The dropdowns (card + pop-up): off once it's attended
+  card.querySelector('[data-demo-pick]').style.display = done ? 'none' : '';
+  const box = document.getElementById('demoPopBox'); if(box) box.style.display = rsReq_ && !done ? '' : 'none';
+  ['demoDateCard', 'demoDatePop'].forEach(id => {
+    const sel = document.getElementById(id); if(!sel || sel.dataset.busy) return;
+    sel.innerHTML = rsAvail_.length ? '<option value="">' + (rsDemo_ && !past ? 'Not scheduled' : 'Pick a review session…') + '</option>'
+        + rsAvail_.map(d => '<option value="' + escapeHtml_(d) + '">' + escapeHtml_(rsLong_(d)) + '</option>').join('')
+      : '<option value="">No review sessions scheduled yet</option>';
+    sel.disabled = !rsAvail_.length;
+    sel.value = rsAvail_.includes(rsDemo_) ? rsDemo_ : '';
+  });
+}
+async function saveDemoDate_(date, sel){
+  const msg = sel.parentElement.querySelector('[data-demo-msg]'), card = document.getElementById('reviewAssessCard');
+  const sels = ['demoDateCard', 'demoDatePop'].map(id => document.getElementById(id)).filter(Boolean);
+  sels.forEach(x => { x.disabled = true; x.dataset.busy = '1'; });
+  setAssignmentMsg(msg.parentElement, null, 'Please wait — saving…');
+  await queueReviewSessionSave_(async () => { // (one at a time with the date taps)
+    try{
+      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: 'reviewDemoDate', cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword, date }) });
+      const data = await res.json();
+      if(data.status === 'error') throw new Error(data.message || 'Server reported an error.');
+      rsDemo_ = data.demoDate || '';
+      const mine = new Set(data.selectedDates || []);
+      document.querySelectorAll('.review-date-btn').forEach(b => b.classList.toggle('selected', mine.has(b.dataset.date)));
+      rsTagDemo_();
+      resReviewSub_(rsAvail_, [...mine]);
+      setAssignmentMsg(msg.parentElement, true, rsDemo_ ? 'Saved! You\u2019re signed up for ' + rsLong_(rsDemo_) + '.' : 'Saved!');
+      if(rsDemo_ && card) asDoneClose_(card);
+    }catch(err){
+      console.error('saveDemoDate_ error:', err);
+      setAssignmentMsg(msg.parentElement, false, err.message && !/server reported/i.test(err.message) ? err.message : 'Something went wrong saving that. Please try again.');
+    }
+  });
+  sels.forEach(x => { delete x.dataset.busy; });
+  demoPaint_();
+}
+// The sign-up date they picked for it says so.
+function rsTagDemo_(){
+  document.querySelectorAll('.review-date-btn').forEach(b => {
+    const t = b.querySelector('.demo-tag');
+    if(b.dataset.date === rsDemo_ && !t) b.insertAdjacentHTML('beforeend', '<span class="demo-tag">Demonstration</span>');
+    else if(b.dataset.date !== rsDemo_ && t) t.remove();
+  });
 }
 function goToReviewSignup_(){
   showAppTab('links');
@@ -6657,6 +6733,7 @@ async function submitSelfScheduled_(){
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
     markRideAlongsScheduled_({ how: 'Self Scheduled', agency: agency });
+    asDoneClose_(document.getElementById('raScheduleCard'));
   }catch(err){
     console.error(err);
     setStatus(msg, false, "Something went wrong. Please try again.");
@@ -6667,7 +6744,7 @@ async function submitSelfScheduled_(){
 
 function resetAssignmentCardToPending(itemEl, type){
   const label = itemEl.querySelector('[data-status-label]');
-  label.textContent = type === 'roster' ? 'Not Signed' : (type === 'upload' || type === 'upload-multi' || type === 'upload-fcp') ? 'Not Submitted' : 'Not Completed';
+  label.textContent = type === 'roster' ? 'Not Signed' : type === 'review-assess' ? 'Not Scheduled' : (type === 'upload' || type === 'upload-multi' || type === 'upload-fcp') ? 'Not Submitted' : 'Not Completed';
   label.classList.remove('done');
   label.classList.add('pending');
   itemEl.classList.remove('ai-done');
@@ -6761,7 +6838,7 @@ function resetInProgressForms(){
       const data = await res.json();
       if(data.status === "error") throw new Error(data.message || "Server reported an error.");
       setAssignmentMsg(card, true, "Submitted!");
-      markAssignmentDone(card, 'upload-fcp'); asNoteDone_(assignment);
+      markAssignmentDone(card, 'upload-fcp'); asNoteDone_(assignment); asDoneClose_(card);
       inputs.forEach(inp => { inp.value = ''; });
     }catch(err){
       console.error(err);
@@ -6843,7 +6920,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         const data = await res.json();
         if(data.status === "error") throw new Error(data.message || "Server reported an error.");
         setAssignmentMsg(itemEl, true, "Submitted!");
-        markAssignmentDone(itemEl, type); asNoteDone_(assignment);
+        markAssignmentDone(itemEl, type); asNoteDone_(assignment); asDoneClose_(itemEl);
       }catch(err){
         console.error(err);
         setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
@@ -6900,7 +6977,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         const data = await res.json();
         if(data.status === "error") throw new Error(data.message || "Server reported an error.");
         setAssignmentMsg(itemEl, true, "Submitted!");
-        markAssignmentDone(itemEl, type); asNoteDone_(assignment);
+        markAssignmentDone(itemEl, type); asNoteDone_(assignment); asDoneClose_(itemEl);
         pendingFiles = [];
         renderFileList();
       }catch(err){
@@ -6933,7 +7010,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         const data = await res.json();
         if(data.status === "error") throw new Error(data.message || "Server reported an error.");
         setAssignmentMsg(itemEl, true, "Saved!");
-        markAssignmentDone(itemEl, type); asNoteDone_(assignment, 'Attested');
+        markAssignmentDone(itemEl, type); asNoteDone_(assignment, 'Attested'); asDoneClose_(itemEl);
       }catch(err){
         console.error(err);
         checkbox.checked = false; checkbox.disabled = false;
@@ -7001,6 +7078,7 @@ async function loadAssignmentStatus(pre){ // (pre: what this device saved last t
     renderPwReview_(data.pwReview);
     fcStatusIn = true; if(typeof asPaintSoon_ === 'function') asPaintSoon_();
     setReviewAssessReq_(!!data.reviewAssess);
+    demoPaint_();
 
     document.getElementById('agreementLinkCard').style.display = '';
     document.getElementById('agreementSignedSummary').style.display = 'none';
@@ -7627,6 +7705,7 @@ async function loadReviewSessionInfo(){
     const grid = document.getElementById('reviewSessionDateGrid');
     const emptyMsg = document.getElementById('reviewSessionDatesEmpty');
     const availableDates = info.availableDates || [];
+    rsAvail_ = availableDates; rsDemo_ = info.demoDate || '';
 
     resReviewSub_(availableDates, info.selectedDates || []);
     if(!availableDates.length){
@@ -7635,7 +7714,6 @@ async function loadReviewSessionInfo(){
     }else{
       emptyMsg.style.display = 'none';
       const selected = new Set(info.selectedDates || []);
-      showReviewAssessNext_([...selected].filter(d => availableDates.includes(d)));
       grid.innerHTML = availableDates.map(d => `
         <button type="button" class="review-date-btn${selected.has(d) ? ' selected' : ''}" data-date="${d}" onclick="toggleReviewSessionDate(this)">${d}</button>
       `).join('');
@@ -7643,6 +7721,7 @@ async function loadReviewSessionInfo(){
 
     fillReviewQuestionDates_(availableDates, info.selectedDates || []);
     renderMyReviewQuestions_(info.questions || []);
+    rsTagDemo_(); demoPaint_();
   }catch(err){
     console.error("loadReviewSessionInfo error:", err);
     // fails silently — the card just stays empty until it loads
@@ -7663,6 +7742,7 @@ function queueReviewSessionSave_(fn){
 // at all — see handleReviewSessionDatesUpdate in Code.gs.
 function toggleReviewSessionDate(btn){
   btn.classList.toggle('selected');
+  if(btn.dataset.date === rsDemo_ && !btn.classList.contains('selected')){ rsDemo_ = ''; rsTagDemo_(); demoPaint_(); }
   resReviewSub_(Array.from(document.querySelectorAll('.review-date-btn')).map(b => b.dataset.date), getSelectedReviewDates());
   queueReviewSessionSave_(saveReviewSessionDates);
 }
