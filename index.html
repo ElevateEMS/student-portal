@@ -4040,6 +4040,7 @@ async function pcCheckSavedProgress(cohort, name, email, adminPassword){
       trRecord = data.draft.trainingRecord || null;
       pcLocked = !!data.draft.locked; pcLockedAt = Number(data.draft.lockedAt) || 0;
       pcDraftIn_ = true;
+      if(pcReview_) setTimeout(() => renderPwReview_(pcReview_), 0); // (resubmitted since the review? pcResub_)
       pcReopened = false;
       status.style.display = 'none';
       pcShowDashboard();
@@ -4092,6 +4093,9 @@ function pcShowDashboard(){
 // The "Submitted" summary instead of the page: after they submit, until they reopen. Not while a Needs revisions review is waiting
 // on them (they haven't submitted since it): then the page is simply open to fix (Dec 21).
 const pcRevOpen_ = () => !!(pcReview_ && pcReview_.status === 'revisions' && pcLockedAt <= (Number(pcReview_.at) || 0));
+// Submitted again since a Needs revisions review (Dec 22): it's back with staff, so the notes and the red go until the next review.
+const pcResub_ = () => !!(pcReview_ && pcReview_.status === 'revisions' && pcLocked && pcLockedAt > (Number(pcReview_.at) || 0));
+const pcResubDay_ = () => new Date(pcLockedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const pcShut_ = () => pcLocked && !pcReopened && !pcRevOpen_();
 function pcUpdateDashboardView(){
   const showSummary = pcShut_();
@@ -4102,6 +4106,8 @@ function pcUpdateDashboardView(){
       pcTotal_() + ' contact' + (pcTotal_() === 1 ? '' : 's') + (trRecord ? ' and your Clinical Training Record are' : pcTotal_() === 1 ? ' is' : ' are') + ' with staff for review.';
     // The paperwork review (Admin app), when there is one.
     const rv = pcReview_, el = document.getElementById('ccReview');
+    if(pcResub_()){ el.className = 'cc-review'; el.textContent = 'Resubmitted ' + pcResubDay_() + ' \u00b7 pending review.';
+      const re = document.querySelector('#pc-submitted-summary .cc-reopen'); if(re) re.textContent = 'Reopen to add or edit'; return; }
     el.className = 'cc-review' + (rv && rv.status ? ' ' + rv.status : '');
     const fixN = pcFixCount_();
     el.textContent = !rv || !rv.status ? '' : rv.status === 'approved' ? 'Reviewed and approved.'
@@ -5047,6 +5053,7 @@ async function pcConfirmSubmit(){
     if(data.status === "error") throw new Error(data.message || "Server reported an error.");
     pcLocked = true; pcLockedAt = Date.now();
     pcContacts.forEach(c => { c.pending = false; }); trPending = false;
+    if(pcReview_) renderPwReview_(pcReview_); // (after Needs revisions: back to Submitted, pending review)
     // Collapse back to the summary view — an explicit reopen is required
     // again to keep editing/resubmitting, so it's always clear when
     // they're actively making a change vs. just done.
@@ -6150,12 +6157,17 @@ function closeRideAlongReadinessConfirm_(confirmed){
   }
 }
 
+// Upload cards (Dec 22): once submitted, the button offers a replacement ("Upload a new file"); the script marks it Resubmitted.
+const UP_TYPES = ['upload', 'upload-multi', 'upload-fcp'];
+const upBtnOf_ = itemEl => itemEl.querySelector('[data-submit-btn]') || (itemEl.id === 'fcpCard' || itemEl.dataset.type === 'upload-fcp' ? document.getElementById('fcpSubmitBtn') : null);
+const upBtnText_ = itemEl => itemEl.classList.contains('ai-done') ? 'Upload a new file' : 'Submit';
 function markAssignmentDone(itemEl, type, link){
   const label = itemEl.querySelector('[data-status-label]');
   label.textContent = type === 'roster' ? 'Signed' : (type === 'attest' || type === 'link' || type === 'ra-schedule' || type === 'review-assess') ? 'Completed' : 'Submitted';
   label.classList.remove('pending');
   label.classList.add('done');
   itemEl.classList.add('ai-done'); // makes the card collapsible — see setAssignmentCollapsed_
+  if(UP_TYPES.includes(type)){ const b = upBtnOf_(itemEl); if(b && !b.disabled) b.textContent = 'Upload a new file'; }
   setAssignmentCollapsed_(itemEl, itemEl.classList.contains('ai-collapsed'));
 
   if(type === 'link'){
@@ -6661,6 +6673,7 @@ function ccNotesPaint_(){
   const box = document.getElementById('ccNotes');
   if(!box) return;
   const rv = pcReview_;
+  if(pcResub_()){ box.hidden = true; box.innerHTML = ''; return; } // (resubmitted: the notes stay on each form)
   const fixes = rv && rv.status === 'revisions' ? [
     ...(pcTrFix_() ? [{ name: 'Clinical Training Record', f: pcTrFix_(), go: "ccNotesGo('tr')" }] : []),
     ...pcContacts.filter(c => pcFix_(c)).map(c => ({ name: pcName_(c), f: pcFix_(c), go: 'ccNotesGo(' + c.index + ')' }))] : [];
@@ -6695,6 +6708,7 @@ function renderPwReview_(rv){
   setTimeout(pcRevAsk_, 0); // (Needs revisions: the pop-up, once their contacts are in too)
   if(typeof pcUpdateDashboardView === 'function' && document.getElementById('pc-summary-counts')){ pcUpdateDashboardView(); pcRenderContactsList(); pcRenderProgress(); } // (feedback on each item)
   if(!rv || !rv.status){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  if(pcResub_()){ box.className = 'ai-pw-review'; box.innerHTML = '<b>Resubmitted ' + pcResubDay_() + '.</b> Your instructor will review it again.'; box.style.display = ''; return; } // (the card stays Submitted)
   const note = rv.note ? '<span class="pw-note">' + escapeHtml_(rv.note) + '</span>' : '';
   box.className = 'ai-pw-review ' + rv.status;
   box.innerHTML = rv.status === 'approved' ? '✓ <b>Your paperwork was reviewed and approved.</b>' + (rv.note ? '<span class="pw-note"><b>Note from ' + escapeHtml_(rv.from || 'your instructor') + ':</b> ' + escapeHtml_(rv.note) + '</span>' : '')
@@ -6761,6 +6775,7 @@ function resetAssignmentCardToPending(itemEl, type){
   label.classList.add('pending');
   itemEl.classList.remove('ai-done');
   setAssignmentCollapsed_(itemEl, false);
+  if(UP_TYPES.includes(type)){ const b = upBtnOf_(itemEl); if(b && !b.disabled) b.textContent = 'Submit'; }
 
   const msgEl = itemEl.querySelector('[data-status-msg]');
   if(msgEl){ msgEl.textContent = ''; msgEl.className = 'ai-status-msg'; }
@@ -6825,7 +6840,7 @@ function resetInProgressForms(){
       .filter(x => x.file);
 
     const missingRequired = requiredInputs.filter(inp => inp && !inp.files[0]);
-    if(missingRequired.length){
+    if(missingRequired.length && !card.classList.contains('ai-done')){ // (a new file for one already submitted: just that one is fine)
       const missingLabels = missingRequired.map(inp => inp.dataset.fcpLabel).join(' and ');
       setAssignmentMsg(card, false, `Please upload both required files before submitting — missing: ${missingLabels}.`);
       return;
@@ -6836,6 +6851,7 @@ function resetInProgressForms(){
       return;
     }
 
+    const resubmit = card.classList.contains('ai-done');
     btn.disabled = true; btn.textContent = "Submitting…";
     setAssignmentMsg(card, null, "Please wait — uploading, please don't close this page.");
     try{
@@ -6843,7 +6859,7 @@ function resetInProgressForms(){
       const payload = {
         type: "assignmentUpload",
         cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
-        assignment: assignment,
+        assignment: assignment, resubmit: resubmit,
         files: files
       };
       const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
@@ -6856,7 +6872,7 @@ function resetInProgressForms(){
       console.error(err);
       setAssignmentMsg(card, false, "Something went wrong. Please try again.");
     }finally{
-      btn.disabled = false; btn.textContent = "Submit";
+      btn.disabled = false; btn.textContent = upBtnText_(card);
     }
   });
 })();
@@ -6919,13 +6935,14 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         setAssignmentMsg(itemEl, false, "Please choose a file first.");
         return;
       }
+      const resubmit = itemEl.classList.contains('ai-done');
       btn.disabled = true; btn.textContent = "Submitting…";
       setAssignmentMsg(itemEl, null, "Please wait — uploading, please don't close this page.");
       try{
         const payload = {
           type: "assignmentUpload",
           cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
-          assignment: assignment,
+          assignment: assignment, resubmit: resubmit,
           files: [await assignmentFilePrep_(file)]
         };
         const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
@@ -6937,7 +6954,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         console.error(err);
         setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
       }finally{
-        btn.disabled = false; btn.textContent = "Submit";
+        btn.disabled = false; btn.textContent = upBtnText_(itemEl);
       }
     });
   }
@@ -6975,6 +6992,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         setAssignmentMsg(itemEl, false, "Please choose at least one file first.");
         return;
       }
+      const resubmit = itemEl.classList.contains('ai-done');
       btn.disabled = true; btn.textContent = "Submitting…";
       setAssignmentMsg(itemEl, null, "Please wait — uploading, please don't close this page.");
       try{
@@ -6982,7 +7000,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         const payload = {
           type: "assignmentUpload",
           cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
-          assignment: assignment,
+          assignment: assignment, resubmit: resubmit,
           files: files
         };
         const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
@@ -6996,7 +7014,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         console.error(err);
         setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
       }finally{
-        btn.disabled = false; btn.textContent = "Submit";
+        btn.disabled = false; btn.textContent = upBtnText_(itemEl);
       }
     });
   }
