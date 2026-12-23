@@ -1096,6 +1096,22 @@
   }
   .ai-status.done{background:#e6f4ea; color:#1e7e34;}
   .ai-status.pending{background:var(--cream-deep, #F7F3EA); color:#9a8a5e;}
+  /* Report a problem (Dec 23): pale and small in the right margin, only where there's room beside the page (1160px+);
+     narrower screens get "Report a problem" in the menu and the footer instead. Hidden during quizzes / exams and pop-ups. */
+  .rp-fab{position:fixed; right:22px; bottom:22px; z-index:40; width:34px; height:34px; border-radius:50%; border:1px solid #d9dde2; background:#fff;
+    color:#8a97a3; display:none; align-items:center; justify-content:center; padding:0; cursor:pointer; opacity:.7; box-shadow:0 1px 3px rgba(2,39,61,.08);
+    transition:opacity .2s, color .2s, border-color .2s;}
+  .rp-fab svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round;}
+  .rp-fab:hover, .rp-fab:focus-visible{opacity:1; color:var(--navy); border-color:var(--navy);}
+  .rp-narrow{display:inline;}
+  .nav-menu-dropdown button.rp-narrow{display:block;}
+  @media (min-width:1160px){ .rp-fab{display:flex;} .rp-narrow, .nav-menu-dropdown button.rp-narrow{display:none;} }
+  body.xp-open .rp-fab, body.rp-hide .rp-fab{display:none;}
+  .rp-pop .ai-modal{max-width:460px;}
+  .rp-pop label{display:block; font-weight:700; font-size:13px; color:var(--navy); margin:12px 0 6px;}
+  .rp-pop textarea{min-height:96px; resize:vertical;}
+  .rp-pop .rp-mail{font-size:12.5px; color:#5a6b76; margin:16px 0 0; line-height:1.5;}
+  .rp-pop .rp-mail a{color:var(--orange); font-weight:700;}
   .demo-sel{width:100%; max-width:320px; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-family:inherit; font-size:16px; background:#fff; color:var(--navy);}
   .demo-tag{display:block; font-size:11px; font-weight:700; opacity:.85;}
 
@@ -1393,6 +1409,7 @@
         <button type="button" id="navBtnLinks" data-tab="links" onclick="showAppTab('links')">Resources</button>
         <button type="button" id="navBtnAssignments" data-tab="assignments" onclick="showAppTab('assignments')">Assignments</button>
         <button type="button" id="navBtnRideAlong" data-tab="ridealong" onclick="showAppTab('ridealong')">Patient Contacts</button>
+        <button type="button" class="rp-narrow" onclick="closeNavMenu(); rpOpen()">Report a problem</button>
         <div class="nav-menu-dropdown-who" id="navMenuDropdownWho">
           <div class="nav-menu-dropdown-divider"></div>
           <div class="nav-menu-dropdown-name">Signed in as <span id="site-who-name-mobile"></span></div>
@@ -2758,9 +2775,11 @@
   </section>
 
   <footer>
-    <div class="footer-note">Elevate EMS Academy &middot; For Elevate EMS students only.</div>
+    <div class="footer-note">Elevate EMS Academy &middot; For Elevate EMS students only.<span class="rp-narrow"> &middot; <a href="#" onclick="rpOpen(); return false;">Report a problem</a></span></div>
   </footer>
 
+  <!-- Report a problem (Dec 23): a small pale ? in the right margin when there's room for it (rpOpen); phones: the menu. -->
+  <button type="button" class="rp-fab" id="rpFab" onclick="rpOpen()" title="Report a problem" aria-label="Report a problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4.3"/><circle cx="12" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></button>
 </div>
 
 
@@ -5438,8 +5457,64 @@ function siteDevice_(){
   const home = navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   return os + ' · ' + br + (home ? ' (home screen)' : '');
 }
-let siteActQ = [], siteActTimer = null;
+let siteActQ = [], siteActTimer = null, siteRecent_ = [];
+
+/* REPORT A PROBLEM (Dec 23): something not working (a lecture, a file, a quiz, a page). The page they're on, the last
+   few things they opened and their device go with it; the script saves it for the Admin app and emails Bella and Nick.
+   Questions about their own coursework go to email instead (the line at the bottom). */
+function rpOpen(){
+  let ov = document.getElementById('rpPop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'rpPop'; ov.className = 'ai-modal-overlay rp-pop'; ov.style.display = 'none';
+    ov.innerHTML = '<div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><button type="button" class="as-x" onclick="rpClose()" aria-label="Close">&times;</button>'
+      + '<h3 id="rpTitle" style="margin:0 0 4px; color:var(--navy);">Report a problem</h3>'
+      + '<div class="ai-desc" style="margin:0;">Something not working, like a lecture, file, quiz or page? Let us know and we\u2019ll fix it.</div>'
+      + '<label for="rpKind">What\u2019s not working?</label><select id="rpKind"><option>Lecture or video</option><option>File or download</option><option>Quiz or exam</option><option>Page or button</option><option>Something else</option></select>'
+      + '<label for="rpText">What happened?</label><textarea id="rpText" maxlength="2000" placeholder="For example: the Chapter 12 lecture stops after 5 minutes."></textarea>'
+      + '<label for="rpShot">Screenshot <span style="font-weight:400; color:#5a6b76;">(optional)</span></label><div class="ai-file-field"><input type="file" id="rpShot" accept="image/*"></div>'
+      + '<div class="ai-status-msg" id="rpMsg"></div>'
+      + '<button type="button" class="ai-btn" id="rpSend" onclick="rpSend()" style="margin-top:14px;">Send</button>'
+      + '<p class="rp-mail">Questions about your grades, coursework or deadlines? Email us at <a href="mailto:gbrown@elevateemsacademy.com">gbrown@elevateemsacademy.com</a>.</p></div>';
+    ov.addEventListener('click', e => { if(e.target === ov) rpClose(); });
+    document.body.appendChild(ov);
+  }
+  document.getElementById('rpText').value = ''; document.getElementById('rpShot').value = '';
+  const m = document.getElementById('rpMsg'); m.className = 'ai-status-msg'; m.textContent = '';
+  const b = document.getElementById('rpSend'); b.disabled = false; b.textContent = 'Send';
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('rpText').focus(), 50);
+}
+function rpClose(){ const ov = document.getElementById('rpPop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }
+// Where they are: the tab, and the page inside it (Patient Contacts' Clinical Prep / Clinical Requests / My Contacts).
+function rpWhere_(){
+  const tab = (document.getElementById('navMenuCurrentLabel') || {}).textContent || '';
+  const sub = document.querySelector('#tab-ridealong.active #navTabs button.active, .app-tab.active #navTabs button.active');
+  return (tab + (sub ? ' \u203a ' + sub.textContent : '')).trim();
+}
+async function rpSend(){
+  const text = document.getElementById('rpText').value.trim(), msg = document.getElementById('rpMsg'), btn = document.getElementById('rpSend');
+  if(!text){ msg.className = 'ai-status-msg err'; msg.textContent = 'Please say what isn\u2019t working.'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…'; msg.className = 'ai-status-msg info'; msg.textContent = 'Please wait — sending…';
+  try{
+    const f = document.getElementById('rpShot').files[0];
+    const payload = { type: 'problemReport', cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
+      kind: document.getElementById('rpKind').value, text, page: rpWhere_(), recent: siteRecent_.slice(0, 5), device: siteDevice_(),
+      shot: f ? await assignmentFilePrep_(f) : undefined };
+    const data = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })).json();
+    if(data.status === 'error') throw new Error(data.message || 'Server reported an error.');
+    msg.className = 'ai-status-msg ok'; msg.textContent = 'Sent! Thank you, we\u2019ll take a look.'; btn.textContent = 'Sent';
+    setTimeout(() => { if(btn.textContent === 'Sent') rpClose(); }, 2000);
+  }catch(err){
+    console.error('rpSend error:', err);
+    msg.className = 'ai-status-msg err'; msg.textContent = err.message && !/server reported/i.test(err.message) ? err.message : 'Something went wrong. Please try again.';
+    btn.disabled = false; btn.textContent = 'Send';
+  }
+}
+// The ? steps aside while a pop-up is open (they all lock the page's scrolling) — and during a quiz / exam (body.xp-open).
+new MutationObserver(() => { document.body.classList.toggle('rp-hide', document.body.style.overflow === 'hidden'); })
+  .observe(document.body, { attributes: true, attributeFilter: ['style'] });
 function siteAct(type, detail){
+  if(type) { siteRecent_.unshift(type + (detail ? ': ' + String(detail).slice(0, 120) : '')); siteRecent_.length = Math.min(siteRecent_.length, 5); } // (Report a problem: the last few things they opened)
   if(!siteLoginToken || !type) return;
   siteActQ.push({ at: Date.now(), type, detail: String(detail || '').slice(0, 300) });
   clearTimeout(siteActTimer); siteActTimer = setTimeout(() => siteFlushAct_(), 10e3);
