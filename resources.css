@@ -299,3 +299,15 @@
   .rs-top{ gap:14px; }
   .rs-sheet{ width:84px; }
 }
+
+/* Dec 23 (3rd pass): the middle (Join Virtual Class + the papers) centered on the screen — Course Details and the
+   JB Learning / Tuition column the same width (the Review Sessions panel's, so the columns below still line up);
+   Course Details rows on one line (label, then the date); the papers show just their name. */
+@media(min-width:1101px){
+  .rs-top{ grid-template-columns:calc((100% - 16px) / 3) minmax(0, 1fr) calc((100% - 16px) / 3); }
+  .rs-right{ display:contents; }
+}
+.cd-row{ grid-template-columns:136px minmax(0, 1fr) auto; grid-template-areas:"l v go"; align-items:baseline; column-gap:10px; padding:10px 0; }
+.cd-row .cd-go{ align-self:center; }
+.cd-l{ line-height:1.35; white-space:nowrap; }
+.rs-paper-t span:empty{ display:none; }

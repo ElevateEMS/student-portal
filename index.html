@@ -1298,7 +1298,7 @@
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=36">
-<link rel="stylesheet" href="resources.css?v=18">
+<link rel="stylesheet" href="resources.css?v=19">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -7402,7 +7402,7 @@ function resDocCard_(cardId, subId, ok, line){
   const card = document.getElementById(cardId), sub = document.getElementById(subId);
   if(!card) return;
   card.disabled = !ok;
-  sub.textContent = ok ? line : 'Not uploaded yet';
+  sub.textContent = ok ? (card.classList.contains('rs-paper') ? '' : line) : 'Not uploaded yet'; // (the paper sheets: just their name, Dec 23)
   const dl = card.querySelector('.rs-dl'); if(dl) dl.hidden = !ok;
 }
 function resMeetCard_(link){
