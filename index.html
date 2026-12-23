@@ -1107,7 +1107,8 @@
   .nav-menu-dropdown button.rp-narrow{display:block;}
   @media (min-width:1160px){ .rp-fab{display:flex;} .rp-narrow, .nav-menu-dropdown button.rp-narrow{display:none;} }
   body.xp-open .rp-fab, body.rp-hide .rp-fab{display:none;}
-  .rp-pop .ai-modal{max-width:460px;}
+  .rp-pop .ai-modal{max-width:460px; position:relative;} /* (the × sits in its top-right corner) */
+  .rp-pop #rpTitle{margin-right:44px !important;}
   .rp-pop label{display:block; font-weight:700; font-size:13px; color:var(--navy); margin:12px 0 6px;}
   .rp-pop textarea{min-height:96px; resize:vertical;}
   .rp-pop .rp-mail{font-size:12.5px; color:#5a6b76; margin:16px 0 0; line-height:1.5;}
@@ -5482,7 +5483,7 @@ function rpOpen(){
       + '<h3 id="rpTitle" style="margin:0 0 4px; color:var(--navy);">Report a problem</h3>'
       + '<div class="ai-desc" style="margin:0;">Something not working, like a lecture, file, quiz or page? Let us know and we\u2019ll fix it.</div>'
       + '<label for="rpKind">What\u2019s not working?</label><select id="rpKind"><option>Lecture or video</option><option>File or download</option><option>Quiz or exam</option><option>Page or button</option><option>Something else</option></select>'
-      + '<label for="rpText">What happened?</label><textarea id="rpText" maxlength="2000" placeholder="For example: the Chapter 12 lecture stops after 5 minutes."></textarea>'
+      + '<label for="rpText">What happened?</label><textarea id="rpText" maxlength="2000"></textarea>'
       + '<label for="rpShot">Screenshot <span style="font-weight:400; color:#5a6b76;">(optional)</span></label><div class="ai-file-field"><input type="file" id="rpShot" accept="image/*"></div>'
       + '<div class="ai-status-msg" id="rpMsg"></div>'
       + '<button type="button" class="ai-btn" id="rpSend" onclick="rpSend()" style="margin-top:14px;">Send</button>'
