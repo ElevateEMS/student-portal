@@ -1107,6 +1107,10 @@
   .nav-menu-dropdown button.rp-narrow{display:block;}
   @media (min-width:1160px){ .rp-fab{display:flex;} .rp-narrow, .nav-menu-dropdown button.rp-narrow{display:none;} }
   body.xp-open .rp-fab, body.rp-hide .rp-fab{display:none;}
+  .nav-menu-dropdown button.nav-menu-help{ display:flex; align-items:center; gap:7px; width:auto; padding:6px 14px 4px; background:none; font-size:12px; font-weight:600; color:#cfe0ea; }
+  .nav-menu-dropdown button.nav-menu-help:hover{ background:none; color:#fff; }
+  .nav-help-q{ display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; border:1px solid currentColor; font-size:10px; font-weight:800; line-height:1; }
+  @media (min-width:1160px){ .nav-menu-dropdown button.nav-menu-help{ display:none; } }
   .rp-pop .ai-modal{max-width:460px; position:relative;} /* (the × sits in its top-right corner) */
   .rp-pop #rpTitle{margin-right:44px !important;}
   .rp-pop label{display:block; font-weight:700; font-size:13px; color:var(--navy); margin:12px 0 6px;}
@@ -1299,7 +1303,7 @@
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=37">
-<link rel="stylesheet" href="resources.css?v=24">
+<link rel="stylesheet" href="resources.css?v=25">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -1410,9 +1414,9 @@
         <button type="button" id="navBtnLinks" data-tab="links" onclick="showAppTab('links')">Resources</button>
         <button type="button" id="navBtnAssignments" data-tab="assignments" onclick="showAppTab('assignments')">Assignments</button>
         <button type="button" id="navBtnRideAlong" data-tab="ridealong" onclick="showAppTab('ridealong')">Patient Contacts</button>
-        <button type="button" class="rp-narrow" onclick="closeNavMenu(); rpOpen()">Report a problem</button>
         <div class="nav-menu-dropdown-who" id="navMenuDropdownWho">
           <div class="nav-menu-dropdown-divider"></div>
+          <button type="button" class="rp-narrow nav-menu-help" onclick="closeNavMenu(); rpOpen()"><span class="nav-help-q" aria-hidden="true">?</span>Report a problem</button>
           <div class="nav-menu-dropdown-name">Signed in as <span id="site-who-name-mobile"></span></div>
           <button type="button" onclick="siteLogout()">Log Out</button>
         </div>
@@ -5364,13 +5368,17 @@ function forceReturnToLogin(){
 // real action taken in them. adminPassword, if supplied and correct on
 // the backend, always returns 'full' — see checkStudentAccess_ in Code.gs.
 // The line under the header during an Admin Login preview of a real class.
+// Staff logins (Admin Login: a preview of a real class, or a test login; Dec 23): no line under the header any more —
+// the welcome says it instead, "Welcome, Staff · Spring 2027" (+ " · Limited" / " · Former" for those previews), and
+// the phone menu "Signed in as Staff · Spring 2027". Students' welcome is unchanged.
 function sitePreviewBar_(){
   const bar = document.getElementById('previewBar');
-  if(!bar) return;
-  bar.style.display = sitePreview ? '' : 'none';
-  if(!sitePreview) return;
-  const as = { full: 'a current student', limited: 'a Limited student (Assignments only)', resources: 'a Former student (course content only)' }[siteAccess] || 'a student';
-  bar.innerHTML = 'Previewing <b>' + escapeHtml_(siteCohortName || siteCohort) + '</b> as ' + as + ' \u00b7 view only, nothing is saved';
+  if(bar) bar.style.display = 'none';
+  if(!siteAdminPassword && !sitePreview) return;
+  const cls = String(siteCohortName || siteCohort || '').trim(), as = { limited: 'Limited', resources: 'Former' }[siteAccess] || '';
+  const who = 'Staff' + (cls ? ' \u00b7 ' + cls : '') + (as ? ' \u00b7 ' + as : '');
+  document.getElementById('siteWelcome').textContent = 'Welcome, ' + who;
+  document.getElementById('site-who-name-mobile').textContent = who;
 }
 async function checkSiteAccess(){
   try{

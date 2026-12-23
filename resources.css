@@ -444,3 +444,13 @@
   /* Review Sessions: its button on the right */
   #reviewPanel .rs-panel-btns{ margin-left:auto; width:auto; }
 }
+
+/* Dec 23 (8th pass), phones: Course Details sits in the right column above Course Links; the two pages fill the left
+   column, so both columns end at the same line. */
+@media(max-width:700px){
+  .rs-top{ align-items:stretch; }
+  .cd-mini{ grid-column:2; grid-row:1; }
+  .rs-papers{ grid-column:1; grid-row:1 / span 2; justify-content:space-between; }
+  .rs-top .rs-side{ grid-column:2; grid-row:2; }
+  .cd-mini b{ font-size:15px; }
+}
