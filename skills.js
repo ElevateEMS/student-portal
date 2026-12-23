@@ -250,8 +250,7 @@ function svNext_(){
 function svPaintFoot_(){
   if(!SVP) return;
   const st = svState(SVP.id), prog = document.getElementById('svProg'), list = document.getElementById('svList');
-  if(prog) prog.innerHTML = !svTracked() ? '' : st.done ? '<span class="ok">✓ Watched</span><span class="sv-tip">Rewatch anytime.</span>'
-    : `<span><b>${st.pct}%</b> watched</span><span class="hm-bar navy"><i style="width:${st.pct}%"></i></span>`;
+  if(prog) prog.innerHTML = ''; // (Dec 22: no watched % / bar under the player; the chapter rows and progress card show it)
   if(list) list.innerHTML = SVP.list.length < 2 ? '' : SVP.list.map(id => { const v = vidOf(id);
     return `<button type="button" class="sv-chip ${id === SVP.id ? 'on' : ''} ${svState(id).done ? 'done' : ''}" onclick="svSwitch('${id}')" title="${svEsc(v.title)}">${svEsc(v.chip)}</button>`; }).join('');
   // (the library's one long row: bring the playing one into view)

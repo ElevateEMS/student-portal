@@ -418,3 +418,6 @@ body.fc-gate .hm-tiles .hm-tile{ opacity:.45; pointer-events:none; }
 .sv-list{ position:relative; }
 .sv-list.scroll{ flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; scroll-behavior:smooth; -webkit-overflow-scrolling:touch; }
 .sv-list.scroll .sv-chip{ flex:none; white-space:nowrap; }
+/* (Dec 22) No watched bar under the player: the empty pieces take no space, and with no buttons either the strip goes. */
+.sv-prog:empty, .sv-list:empty, .sv-tip:empty{ display:none; }
+.sv-foot:not(:has(.sv-chip)){ display:none; }
