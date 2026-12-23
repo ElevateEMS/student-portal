@@ -5519,7 +5519,7 @@ async function rpSend(){
   try{
     const f = document.getElementById('rpShot').files[0];
     const payload = { type: 'problemReport', cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
-      kind: document.getElementById('rpKind').value, text, page: rpWhere_(), recent: siteRecent_.slice(0, 5), device: siteDevice_(),
+      kind: document.getElementById('rpKind').value, text, page: rpWhere_(), recent: siteRecent_.filter(x => !/^Page:/.test(x)).slice(0, 5), device: siteDevice_(), // (page switches left out: the Page line says where they are)
       shot: f ? await assignmentFilePrep_(f) : undefined };
     const data = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })).json();
     if(data.status === 'error') throw new Error(data.message || 'Server reported an error.');
