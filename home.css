@@ -432,3 +432,9 @@ body.qz-loading .hm-progress .hm-stat-v{ max-width:110px; }
 body.qz-loading .hm-progress .hm-stat-v *{ visibility:hidden; }
 body.qz-loading .hm-mod-sum:empty, body.qz-loading .hm-exam-r:empty{ display:inline-block; width:64px; height:12px; }
 body.qz-loading .hm-progress .hm-bar i{ width:0 !important; }
+
+/* Dec 23: where Coursework due runs across the whole card (860px and under), it's centered: the card's heading. */
+@media (max-width: 860px){
+  #hmLockBox{ justify-items:center; text-align:center; }
+  #hmLockBox .hm-stat-l, #hmLockBox .hm-stat-v{ justify-self:center; text-align:center; }
+}
