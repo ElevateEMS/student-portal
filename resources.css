@@ -214,3 +214,26 @@
   .rs-review .rs-sec.rs-shut .rs-h::after{ transform:rotate(-45deg); }
   .rs-review .rs-sec.rs-shut > :not(.rs-h){ display:none !important; }
 }
+
+/* Dec 23: Course Details beside the five cards (rs-top), Review Sessions under it and the Discussion Board beside that —
+   the same two columns top and bottom. Phones / narrow (860px and under): one column, Course Details first. */
+.rs-top{ width:100%; max-width:1200px; margin:22px auto 0; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:16px; align-items:start; }
+.rs-top .rs-cards{ width:auto; max-width:none; margin:0; grid-template-columns:repeat(3, minmax(0, 1fr)); align-content:start; }
+.rs-panels{ grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); }
+.rs-panels.solo{ grid-template-columns:minmax(0, 1fr); }
+@media(max-width:1100px){ .rs-top .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media(max-width:860px){ .rs-top{ grid-template-columns:minmax(0, 1fr); } .rs-top .rs-cards{ grid-template-columns:repeat(3, minmax(0, 1fr)); } .rs-panels{ grid-template-columns:minmax(0, 1fr); } }
+@media(max-width:700px){ .rs-top .rs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.rs-course{ gap:6px; }
+.cd-rows{ display:flex; flex-direction:column; }
+.cd-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"l go" "v go"; align-items:center; column-gap:8px; padding:8px 0; border-top:1px solid var(--line); text-align:left; background:none; border-left:0; border-right:0; border-bottom:0; width:100%; font:inherit; color:inherit; }
+.cd-row:first-child{ border-top:0; }
+.cd-l{ grid-area:l; font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#8a97a3; }
+.cd-v{ grid-area:v; font-size:14.5px; font-weight:700; color:var(--navy); line-height:1.35; }
+.cd-v i{ font-weight:600; color:#8a97a3; }
+.cd-go{ grid-area:go; width:16px; height:16px; fill:none; stroke:#c2611a; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.cd-tap{ cursor:pointer; border-radius:8px; }
+.cd-tap:hover .cd-v{ color:#c2611a; }
+.cd-pop-dates{ margin:0 0 12px; font-weight:700; color:var(--navy); }
+.cd-pop-h{ margin:14px 0 4px; font-weight:800; font-size:13px; color:var(--navy); }
+.cd-pop-info{ margin:0; line-height:1.55; color:#3d4f5c; }

@@ -269,6 +269,7 @@ function qzPaintProgress_(){
   const lock = String(next ? next.dueText : QZ.lockText || '');
   const at = lock.indexOf(' at ');
   set('hmLockL', !QZ.custom ? 'All coursework due' : next ? 'Upcoming coursework due' : 'Final deadline');
+  if(typeof cdPaint_ === 'function') cdPaint_(); // (the Resources page's Course Details shows the same date)
   set('hmLock', lock ? (at > 0 ? `<b>${qzEsc(lock.slice(0, at))}</b> at ${qzEsc(lock.slice(at + 4))}` : `<b>${qzEsc(lock)}</b>`) : '<b>TBD</b>');
   const box = document.getElementById('hmLockBox');
   if(box){
