@@ -5350,6 +5350,12 @@ async function logLoginEvent(){
     // here shouldn't interrupt anything they're doing.
   }
 }
+// Also in the background at sign-in: the script finds (or makes) their Drive folder now and remembers it, so their first
+// submission goes straight there instead of looking through every student's folder. (Dec 22)
+function prepStudentFolder_(){
+  fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: "prepFolder", cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword }) })
+    .catch(err => console.error("prepStudentFolder_ error:", err)); // (nothing shown: a submission still finds it the old way)
+}
 
 // Sends the session-end beacon — shared by the pagehide listener below
 // (tab closed/backgrounded) and forceReturnToLogin (explicit "Log Out"
@@ -5556,6 +5562,7 @@ async function enterAppShell(){
   // they stay. Covers both full and resources-only logins; denied
   // attempts already returned above and aren't logged.
   logLoginEvent();
+  if(access !== 'resources') prepStudentFolder_();
   qzFromCache(); // the last load first (no jump on a reload), then the fresh one
   qzLoad(); // quiz / exam scores: Course Content rows, Grades card, Clinical Readiness Quiz
 
@@ -5797,6 +5804,39 @@ function assignmentFileToBase64(file){
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+// Phone photos go up at most 2400 px on the long side (JPEG), about 1 MB instead of 3–8 MB: still sharp for names and
+// signatures, and much quicker over a cell signal. PDFs and small pictures go as they are. (Dec 22)
+const AS_PHOTO_MAX = 2400;
+async function assignmentFilePrep_(file){
+  const keep = async () => ({ base64: await assignmentFileToBase64(file), mimeType: file.type, name: file.name });
+  if(!/^image\/(jpeg|png|heic|heif|webp)$/i.test(file.type || '')) return keep();
+  try{
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = url; }).finally(() => URL.revokeObjectURL(url));
+    const w = img.naturalWidth, h = img.naturalHeight, scale = Math.min(1, AS_PHOTO_MAX / Math.max(w, h));
+    if(!w || !h || (scale === 1 && file.size < 1.5e6)) return keep();
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // (a see-through PNG turns white, not black)
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    c.width = c.height = 0;
+    if(!blob || blob.size >= file.size) return keep();
+    return { base64: await assignmentFileToBase64(blob), mimeType: 'image/jpeg', name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
+  }catch(e){ return keep(); }
+}
+
+// Just submitted on this device: the saved copy (asCache_) says so too, and the saved copy shown first or a status check
+// that was already on its way can't turn the card back to Not Submitted while the script catches up. (Dec 22)
+const asJustDone = {};
+function asNoteDone_(assignment, status){
+  const item = { status: status || 'Submitted', timestamp: '', link: '' };
+  asJustDone[siteEmail + '|' + assignment] = { item, at: Date.now() };
+  const c = asCacheGet_('status');
+  if(c){ c.items = c.items || {}; if(!c.items[assignment]) c.items[assignment] = item; asCacheSet_('status', c); }
 }
 
 function setAssignmentMsg(itemEl, ok, msg){
@@ -6710,12 +6750,7 @@ function resetInProgressForms(){
     btn.disabled = true; btn.textContent = "Submitting…";
     setAssignmentMsg(card, null, "Please wait — uploading, please don't close this page.");
     try{
-      const files = await Promise.all(chosen.map(async c => ({
-        base64: await assignmentFileToBase64(c.file),
-        mimeType: c.file.type,
-        name: c.file.name,
-        label: c.label
-      })));
+      const files = await Promise.all(chosen.map(async c => ({ ...(await assignmentFilePrep_(c.file)), label: c.label })));
       const payload = {
         type: "assignmentUpload",
         cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
@@ -6726,7 +6761,7 @@ function resetInProgressForms(){
       const data = await res.json();
       if(data.status === "error") throw new Error(data.message || "Server reported an error.");
       setAssignmentMsg(card, true, "Submitted!");
-      markAssignmentDone(card, 'upload-fcp');
+      markAssignmentDone(card, 'upload-fcp'); asNoteDone_(assignment);
       inputs.forEach(inp => { inp.value = ''; });
     }catch(err){
       console.error(err);
@@ -6798,18 +6833,17 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
       btn.disabled = true; btn.textContent = "Submitting…";
       setAssignmentMsg(itemEl, null, "Please wait — uploading, please don't close this page.");
       try{
-        const base64 = await assignmentFileToBase64(file);
         const payload = {
           type: "assignmentUpload",
           cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
           assignment: assignment,
-          files: [{ base64: base64, mimeType: file.type, name: file.name }]
+          files: [await assignmentFilePrep_(file)]
         };
         const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
         const data = await res.json();
         if(data.status === "error") throw new Error(data.message || "Server reported an error.");
         setAssignmentMsg(itemEl, true, "Submitted!");
-        markAssignmentDone(itemEl, type);
+        markAssignmentDone(itemEl, type); asNoteDone_(assignment);
       }catch(err){
         console.error(err);
         setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
@@ -6855,11 +6889,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
       btn.disabled = true; btn.textContent = "Submitting…";
       setAssignmentMsg(itemEl, null, "Please wait — uploading, please don't close this page.");
       try{
-        const files = await Promise.all(pendingFiles.map(async f => ({
-          base64: await assignmentFileToBase64(f),
-          mimeType: f.type,
-          name: f.name
-        })));
+        const files = await Promise.all(pendingFiles.map(assignmentFilePrep_));
         const payload = {
           type: "assignmentUpload",
           cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword,
@@ -6870,7 +6900,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         const data = await res.json();
         if(data.status === "error") throw new Error(data.message || "Server reported an error.");
         setAssignmentMsg(itemEl, true, "Submitted!");
-        markAssignmentDone(itemEl, type);
+        markAssignmentDone(itemEl, type); asNoteDone_(assignment);
         pendingFiles = [];
         renderFileList();
       }catch(err){
@@ -6903,7 +6933,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         const data = await res.json();
         if(data.status === "error") throw new Error(data.message || "Server reported an error.");
         setAssignmentMsg(itemEl, true, "Saved!");
-        markAssignmentDone(itemEl, type);
+        markAssignmentDone(itemEl, type); asNoteDone_(assignment, 'Attested');
       }catch(err){
         console.error(err);
         checkbox.checked = false; checkbox.disabled = false;
@@ -6933,6 +6963,10 @@ async function loadAssignmentStatus(pre){ // (pre: what this device saved last t
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
     const items = data.items || {};
+    Object.keys(asJustDone).forEach(k => { // (just submitted here: done, even if this copy is older than that)
+      const j = asJustDone[k], a = k.slice(siteEmail.length + 1);
+      if(k.startsWith(siteEmail + '|') && !items[a] && j.at > Date.now() - 10 * 60e3) items[a] = j.item;
+    });
 
     document.querySelectorAll('.assignment-item').forEach(itemEl => {
       const assignment = itemEl.dataset.assignment;
