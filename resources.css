@@ -378,3 +378,29 @@
   #resSchedCard.rs-paper, #resSylCard.rs-paper{ order:3; } /* (an older phone rule ordered them by id) */
   .rs-paper-ic{ background:none; width:auto; height:auto; }
 }
+
+/* Dec 23 (6th pass). Computers: Course Links = Google Meet Link · JB Learning · Tuition (its title orange, lightly
+   underlined, no icon); the middle is just the two papers, a little bigger and spaced out, centered top to bottom.
+   Phones: Course Details is a white card. */
+.rs-meet-row{ display:none !important; }
+@media(min-width:1101px){
+  .rs-meet-row{ display:flex !important; }
+  #resMeetCard.rs-meet{ display:none; }
+  .rs-links-head .hm-tile-ic{ display:none; }
+  .rs-links-head > b{ color:#c2611a; text-decoration:underline; text-decoration-color:rgba(194, 97, 26, .3); text-decoration-thickness:1px; text-underline-offset:5px; }
+  .rs-top .rs-side .hm-tile.rs-card{ padding:10px 0; }
+  .rs-meet-row .hm-tile-t span:empty{ display:none; }
+  .rs-meet-row.is-off .hm-tile-t b{ color:#9aa5ad; }
+  .rs-meet-row.is-off .hm-tile-ic svg{ stroke:#9aa5ad; }
+  .rs-meet-row.is-off .hm-tile-go{ visibility:hidden; }
+  .rs-meet-row.is-off{ cursor:default; }
+  .rs-mid{ justify-content:center; }
+  .rs-papers{ gap:40px; }
+  .rs-sheet{ width:120px; padding:20px 15px 0; gap:9px; }
+}
+@media(max-width:700px){
+  .cd-mini{ background:var(--white); border:1px solid var(--line); color:var(--navy); }
+  .cd-mini .hm-tile-ic{ background:var(--hm-peach, #fdf1e7); }
+  .cd-mini .hm-tile-ic svg{ stroke:#c2611a; }
+  .cd-mini .cd-go{ stroke:var(--navy); }
+}
