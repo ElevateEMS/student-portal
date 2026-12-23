@@ -395,3 +395,21 @@ body.fc-gate .hm-mod .hm-mod-body, body.fc-gate .sv-lib > div{ display:none !imp
 body.fc-gate .hm-mod .hm-mod-head{ border-radius:13px; }
 body.fc-gate .hm-tiles .hm-tile{ opacity:.45; pointer-events:none; }
 @media (max-width: 560px){ .syl-ticker{ padding:3px 3px 3px 0; gap:8px; } .syl-tick-copy span{ font-size:12.5px; } .syl-tick-copy span::before{ padding:0 16px; } .syl-tick-go{ height:30px; padding:0 10px; font-size:12px; border-radius:7px; } } /* (phones: slimmer, Dec 22) */
+
+/* Lectures (Dec 22, Bunny): a fifth progress section, and the Lecture buttons show a check once watched / n% part-way. */
+.hm-progress{ grid-template-columns:repeat(5, minmax(0, 1fr)); }
+@media (max-width: 860px){
+  /* Coursework due across the top, then Lectures · Skills videos, then Quizzes · Module exams */
+  .hm-progress{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .hm-stat:nth-child(1){ grid-column:1 / -1; order:0; }
+  .hm-stat:nth-child(4){ order:1; border-left:0; border-top:1px solid var(--hm-peach-line); }
+  .hm-stat:nth-child(5){ order:2; border-top:1px solid var(--hm-peach-line); }
+  .hm-stat:nth-child(2){ order:3; border-left:0; border-top:1px solid var(--hm-peach-line); }
+  .hm-stat:nth-child(3){ order:4; border-left:1px solid var(--hm-peach-line); border-top:1px solid var(--hm-peach-line); }
+}
+.lc-ok{ display:none; }
+.lc-ok svg{ width:12px; height:12px; fill:none; stroke:var(--hm-ok); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
+.lc-done .lc-ok{ display:inline-flex; }
+.lc-done svg.fill{ fill:var(--hm-ok); }
+.lc-pct{ font-size:11px; font-weight:700; color:var(--hm-muted); }
+.lc-pct:empty{ display:none; }

@@ -1274,16 +1274,16 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=33">
+<link rel="stylesheet" href="home.css?v=34">
 <link rel="stylesheet" href="resources.css?v=16">
 <link rel="stylesheet" href="assignments.css?v=15">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=41"></script>
+<script src="quizzes.js?v=42"></script>
 <script src="discussion.js?v=9"></script>
-<script src="skills.js?v=7"></script>
+<script src="skills.js?v=11"></script>
 </head>
 <body>
 
@@ -1487,6 +1487,7 @@
   <div class="hm-stat" id="hmLockBox"><div class="hm-stat-l" id="hmLockL">All coursework due</div><div class="hm-stat-v" id="hmLock">–</div></div>
   <div class="hm-stat"><div class="hm-stat-l">Quizzes</div><div class="hm-stat-v"><b id="hmQz">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmQzT">39</span></div><div class="hm-bar"><i id="hmQzBar"></i></div></div>
   <div class="hm-stat"><div class="hm-stat-l">Module exams</div><div class="hm-stat-v"><b id="hmEx">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span>5</div><div class="hm-bar gold"><i id="hmExBar"></i></div></div>
+  <div class="hm-stat"><div class="hm-stat-l">Lectures</div><div class="hm-stat-v"><b id="hmLc">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmLcT">44</span></div><div class="hm-bar navy"><i id="hmLcBar"></i></div></div>
   <div class="hm-stat hm-stat-go" role="button" tabindex="0" title="Go to the Skills Video Library" onclick="svJumpToLib()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();svJumpToLib();}"><div class="hm-stat-l">Skills videos</div><div class="hm-stat-v"><b id="hmSv">0</b><span class="hm-of"> of </span><span class="hm-sl">/</span><span id="hmSvT">19</span></div><div class="hm-bar navy"><i id="hmSvBar"></i></div></div>
 </section>
 <div class="hm-tiles">
@@ -1801,7 +1802,7 @@
     <div class="ai-fcp-slot">
       <div class="ai-fcp-slot-head">
         <label class="ai-fcp-slot-label" for="fcp-file-syllabus">Syllabus Signature Page <span class="ai-fcp-required">*</span></label>
-        <button type="button" class="ai-fcp-download-link" onclick="downloadFcpForm('forms/1_Syllabus_Signature_Page.pdf', 'Syllabus Signature Page.pdf')">Download blank form</button>
+        <button type="button" class="ai-fcp-download-link" onclick="downloadFcpForm('forms/1_Syllabus_Signature_Page.pdf?v=2', 'Syllabus Signature Page.pdf')">Download blank form</button>
       </div>
       <div class="ai-file-field"><input type="file" id="fcp-file-syllabus" accept=".pdf,.jpg,.jpeg,.png" data-fcp-input data-fcp-label="Syllabus Signature Page"></div>
     </div>
@@ -2759,8 +2760,8 @@ const chapters = [
   {n:3, name:"Medical, Legal, and Ethical Issues", lectures:[{label:"Lecture", url:"https://youtu.be/HddCiz9V7kY"}]},
   {n:4, name:"Communications and Documentation", lectures:[{label:"Lecture", url:"https://youtu.be/l2veViD9BiU"}]},
   {n:5, name:"Medical Terminology", lectures:[{label:"Lecture", url:"https://youtu.be/F5CjiuspW5g"}]},
-  {n:6, name:"The Human Body", lectures:[{label:"Lecture", url:"https://youtu.be/X0e7Hn_ps70"}], extras:[{label:"Blood Flow of the Heart", url:"https://www.youtube.com/watch?v=jBt5jZSWhMI"},{label:"Oxygenation", url:"https://www.youtube.com/watch?v=8NUxvJS-_0k"},{label:"The Bones Song", url:"https://www.youtube.com/watch?v=h5dYvPruBFY"}]},
-  {n:7, name:"Life Span Development", lectures:[{label:"Lecture", url:"https://youtu.be/A0FGEK7n6zI"}]},
+  {n:6, name:"The Human Body", lectures:[{label:"Lecture", url:"https://youtu.be/QD_7ptEbTXM"}], extras:[{label:"Blood Flow of the Heart", url:"https://www.youtube.com/watch?v=jBt5jZSWhMI"},{label:"Oxygenation", url:"https://www.youtube.com/watch?v=8NUxvJS-_0k"},{label:"The Bones Song", url:"https://www.youtube.com/watch?v=h5dYvPruBFY"}]},
+  {n:7, name:"Life Span Development", lectures:[{label:"Lecture", url:"https://youtu.be/wFdRIRDbc1g"}]},
   {n:8, name:"Lifting and Moving Patients", lectures:[{label:"Lecture", url:"https://youtu.be/orfVgoLqSU8"}], extras:[{label:"Stretcher", url:"https://youtu.be/W_GdnvB934M"},{label:"Reeves Sleeve", url:"https://youtu.be/PMEEp97zrP4"}]},
   {n:9, name:"Team Approach", lectures:[{label:"Lecture", url:"https://youtu.be/mcamMEbmU7k"}]},
   {n:10, name:"Patient Assessment", lectures:[{label:"Lecture", url:"https://youtu.be/7B3aZeG1WVk"},{label:"Pearls", url:"https://youtu.be/4iHanvDKNWI"}], extras:[{label:"How to Obtain Vital Signs", url:"https://youtu.be/MMZPEmha0uE"},{label:"Medical Assessment", url:"https://youtu.be/kPFUUgDqwRA"},{label:"Assessment Skill Sheet", type:"pdf", filename:"Assessment_Skill_Sheet.pdf", url:"forms/Assessment_Skill_Sheet.pdf"}]},
@@ -3079,8 +3080,11 @@ const hmL_ = (svg, full, short, n) => `<span class="hm-ic">${svg}${n ? `<i class
 function hmLinks_(ch, mat, extras, infoKey){
   const out = [];
   const lect = ch.lectures || [];
-  const lectLink = (l, label, cls) => { const embed = youtubeEmbedUrl_(l.url);
+  const lectLink = (l, label, cls) => { const embed = youtubeEmbedUrl_(l.url), id = hmYtId(l.url);
     const inner = cls === 'hm-link' ? hmL_(HM_SVG.play, hmEsc(label), 'Lecture') : HM_SVG.play + hmEsc(label);
+    // Her own lectures open the tracked player (skills.js svOpenLecture: Bunny, with the module's other lectures).
+    if(typeof LECTURE_SECS !== 'undefined' && LECTURE_SECS[id])
+      return `<button type="button" class="${cls}" data-lc="${id}" onclick="svOpenLecture('${id}')">${inner}<span class="lc-ok">${HM_SVG.check}</span><span class="lc-pct"></span></button>`;
     return embed ? `<button type="button" class="${cls}" data-vid="${embed}" data-label="${hmEsc(l.label)}" onclick="hmPlay(this)">${inner}</button>`
       : `<a class="${cls}" href="${l.url}" target="_blank" rel="noopener">${inner}</a>`; };
   if(lect.length === 1){

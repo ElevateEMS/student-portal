@@ -258,7 +258,7 @@ function qzPaintHome_(){
   }
   qzPaintProgress_();
 }
-// The peach progress card: coursework lock date, chapter quizzes, module exams, skills videos (skills.js counts).
+// The peach progress card: coursework lock date, chapter quizzes, module exams, lectures + skills videos (skills.js counts).
 function qzPaintProgress_(){
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.innerHTML = v; };
   const bar = (id, a, b) => { const el = document.getElementById(id); if(!el) return; const p = b ? Math.round(a / b * 100) : 0;
@@ -280,6 +280,8 @@ function qzPaintProgress_(){
   const ch = Object.keys(QZ.quizzes).filter(k => qzIsQuiz_(k)), qd = ch.filter(k => QZ.quizzes[k].best != null).length;
   const ed = Object.values(QZ.exams || {}).filter(e => e.score != null).length;
   const sv = typeof svCounts === 'function' ? svCounts() : { done: 0, total: 19 };
+  const lc = typeof lcCounts === 'function' ? lcCounts() : { done: 0, total: 44 };
+  set('hmLc', lc.done); set('hmLcT', lc.total); bar('hmLcBar', lc.done, lc.total); // (Lectures: Course Content only)
   // The same three on Course Content (hm…) and the Assignments grades bar (agb…).
   ['hm', 'agb'].forEach(p => {
     set(p + 'Qz', qd); set(p + 'QzT', ch.length); bar(p + 'QzBar', qd, ch.length);
