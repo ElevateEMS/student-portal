@@ -217,7 +217,7 @@ function svStart_(id){
   svPaintFoot_();
   if(BUNNY[id]){
     SVP.kind = 'bunny';
-    box.innerHTML = `<iframe id="svBunny" src="https://player.mediadelivery.net/embed/${BUNNY_LIB}/${BUNNY[id]}?autoplay=true&preload=true&rememberPosition=false"
+    box.innerHTML = `<iframe id="svBunny" src="https://player.mediadelivery.net/embed/${BUNNY_LIB}/${BUNNY[id]}?autoplay=true&preload=true&rememberPosition=true"
       title="${svEsc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     svLoadBunnyApi_(() => {
       if(!SVP || SVP.id !== id) return;
