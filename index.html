@@ -5239,7 +5239,7 @@ async function siteSendCode_(resend){
     console.error("siteSendCode_ error:", err);
     siteSetStatus(false, /notfound/i.test(err.message)
       ? "We couldn't find that email on a class roster. Please contact Elevate EMS staff."
-      : /locked/i.test(err.message) ? "Too many wrong codes today. Please try again tomorrow, or contact Elevate EMS staff."
+      : /locked/i.test(err.message) ? "Too many wrong codes. Please wait 15 minutes and try again, or contact Elevate EMS staff."
       : "We couldn't send a code right now. Please try again in a moment.");
   }finally{ btn.disabled = false; }
 }
@@ -5255,7 +5255,7 @@ async function siteVerifyCode_(){
     enterAppShell();
   }catch(err){
     console.error("siteVerifyCode_ error:", err);
-    siteSetStatus(false, /locked/i.test(err.message) ? "Too many wrong codes today. Please try again tomorrow, or contact Elevate EMS staff."
+    siteSetStatus(false, /locked/i.test(err.message) ? "Too many wrong codes. Please wait 15 minutes and try again, or contact Elevate EMS staff."
       : /expired/i.test(err.message) ? "That code has expired. Tap \u201cSend a new code\u201d below."
       : /badcode/i.test(err.message) ? "That code isn't right. Please check it and try again."
       : "We couldn't sign you in right now. Please try again in a moment.");
@@ -5727,8 +5727,7 @@ async function enterAppShell(){
   // there's a record of how often students log in and roughly how long
   // they stay. Covers both full and resources-only logins; denied
   // attempts already returned above and aren't logged.
-  logLoginEvent();
-  if(access !== 'resources') prepStudentFolder_();
+  if(!sitePreview){ logLoginEvent(); if(access !== 'resources') prepStudentFolder_(); } // (a look-only preview saves nothing, Dec 23)
   qzFromCache(); // the last load first (no jump on a reload), then the fresh one
   if(typeof qzLoadingShow_ === 'function') qzLoadingShow_(); // (nothing saved yet: placeholders instead of a pop-in)
   qzLoad(); // quiz / exam scores: Course Content rows, Grades card, Clinical Readiness Quiz
@@ -5976,6 +5975,12 @@ function assignmentFileToBase64(file){
 // Phone photos go up at most 2400 px on the long side (JPEG), about 1 MB instead of 3–8 MB: still sharp for names and
 // signatures, and much quicker over a cell signal. PDFs and small pictures go as they are. (Dec 22)
 const AS_PHOTO_MAX = 2400;
+// An upload / checkbox card's error: the script's own messages as they are (wrong file type, too big, deadline passed,
+// preview), anything else the plain "Something went wrong". (Dec 23)
+function asErrText_(err){
+  const m = String((err && err.message) || '');
+  return /^(Please upload|That file is too big|The coursework deadline|Previews are view only|You're going a little fast)/.test(m) ? m : "Something went wrong. Please try again.";
+}
 async function assignmentFilePrep_(file){
   // PDFs and photos only; a photo is made smaller below, so only a huge file is turned away (the script checks too).
   const isPhoto = /^image\//i.test(file.type || '') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(file.name || '');
@@ -7014,7 +7019,7 @@ function resetInProgressForms(){
       inputs.forEach(inp => { inp.value = ''; });
     }catch(err){
       console.error(err);
-      setAssignmentMsg(card, false, "Something went wrong. Please try again.");
+      setAssignmentMsg(card, false, asErrText_(err));
     }finally{
       btn.disabled = false; btn.textContent = upBtnText_(card);
     }
@@ -7096,7 +7101,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         markAssignmentDone(itemEl, type); asNoteDone_(assignment); asDoneClose_(itemEl);
       }catch(err){
         console.error(err);
-        setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
+        setAssignmentMsg(itemEl, false, asErrText_(err));
       }finally{
         btn.disabled = false; btn.textContent = upBtnText_(itemEl);
       }
@@ -7156,7 +7161,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
         renderFileList();
       }catch(err){
         console.error(err);
-        setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
+        setAssignmentMsg(itemEl, false, asErrText_(err));
       }finally{
         btn.disabled = false; btn.textContent = upBtnText_(itemEl);
       }
@@ -7188,7 +7193,7 @@ document.querySelectorAll('.assignment-item').forEach(itemEl => {
       }catch(err){
         console.error(err);
         checkbox.checked = false; checkbox.disabled = false;
-        setAssignmentMsg(itemEl, false, "Something went wrong. Please try again.");
+        setAssignmentMsg(itemEl, false, asErrText_(err));
       }
     });
   }
@@ -8016,7 +8021,7 @@ function renderMyReviewQuestions_(questions){
   const order = Object.keys(byDate).sort((a, b) => new Date(a) - new Date(b));
   box.innerHTML = '<h4>Your questions</h4>' + order.map(d => `<div class="rs-myq-date">Session on ${escapeHtml_(d)}</div><ul>${
     byDate[d].sort((a, b) => String(b.at).localeCompare(String(a.at))).map(q => `<li><span>${escapeHtml_(q.question || '')}${
-      q.shotLink ? `${q.question ? ' · ' : ''}<a href="${escapeHtml_(q.shotLink)}" target="_blank" rel="noopener">Screenshot</a>` : ''}</span>
+      q.shotLink ? `${q.question ? ' · ' : ''}<a href="#" data-shot="${escapeHtml_(q.shotLink)}" onclick="event.preventDefault(); siteOpenOwnFile_(this.dataset.shot)">Screenshot</a>` : ''}</span>
       <button type="button" onclick="deleteReviewQuestion_('${escapeHtml_(q.id)}')" aria-label="Remove this question" title="Remove">×</button></li>`).join('')}</ul>`).join('');
   box.style.display = '';
 }
