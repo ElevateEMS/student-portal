@@ -3759,7 +3759,7 @@ document.getElementById('agreementForm').addEventListener('submit', async functi
     if(raAssignmentCard) markAssignmentDone(raAssignmentCard, 'link', data.pdfUrl);
   }catch(err){
     console.error(err);
-    setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
+    setStatus(status, false, /^(Please upload|That file is too big)/.test(err.message || '') ? err.message : "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
     btn.disabled = false; btn.textContent = "Submit Clinical Agreement";
   }
@@ -3785,15 +3785,14 @@ document.getElementById('rideAlongLocalForm').addEventListener('submit', async f
     const cprFile = document.getElementById('rl_cprFile').files[0];
     const idFile = document.getElementById('rl_idFile').files[0];
 
-    const [agreementB64, hipaaB64, cprB64, idB64] = await Promise.all([
-      fileToBase64(agreementFile), fileToBase64(hipaaFile), fileToBase64(cprFile), fileToBase64(idFile)
-    ]);
+    // Photos made smaller first, the same as the upload cards (assignmentFilePrep_); PDFs as they are. (Dec 23)
+    const [agreement, hipaa, cpr, id] = await Promise.all([agreementFile, hipaaFile, cprFile, idFile].map(assignmentFilePrep_));
 
     const files = [
-      { field:"Ride-Along Agreement", name: agreementFile.name, mimeType: agreementFile.type, base64: agreementB64 },
-      { field:"HIPAA Agreement", name: hipaaFile.name, mimeType: hipaaFile.type, base64: hipaaB64 },
-      { field:"CPR Card", name: cprFile.name, mimeType: cprFile.type, base64: cprB64 },
-      { field:"ID", name: idFile.name, mimeType: idFile.type, base64: idB64 }
+      { field:"Ride-Along Agreement", ...agreement },
+      { field:"HIPAA Agreement", ...hipaa },
+      { field:"CPR Card", ...cpr },
+      { field:"ID", ...id }
     ];
 
     const payload = {
@@ -3820,7 +3819,7 @@ document.getElementById('rideAlongLocalForm').addEventListener('submit', async f
     clearRegionSelection();
   }catch(err){
     console.error(err);
-    setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
+    setStatus(status, false, /^(Please upload|That file is too big)/.test(err.message || '') ? err.message : "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
     btn.disabled = false; btn.textContent = "Submit Clinical Request";
   }
@@ -3837,13 +3836,11 @@ document.getElementById('rideAlongOosForm').addEventListener('submit', async fun
     const cprFile = document.getElementById('roos_cprFile').files[0];
     const idFile = document.getElementById('roos_idFile').files[0];
 
-    const [cprB64, idB64] = await Promise.all([
-      fileToBase64(cprFile), fileToBase64(idFile)
-    ]);
+    const [cpr, id] = await Promise.all([cprFile, idFile].map(assignmentFilePrep_)); // (photos made smaller first, Dec 23)
 
     const files = [
-      { field:"CPR Card", name: cprFile.name, mimeType: cprFile.type, base64: cprB64 },
-      { field:"ID", name: idFile.name, mimeType: idFile.type, base64: idB64 }
+      { field:"CPR Card", ...cpr },
+      { field:"ID", ...id }
     ];
 
     const payload = {
@@ -3868,7 +3865,7 @@ document.getElementById('rideAlongOosForm').addEventListener('submit', async fun
     this.reset();
   }catch(err){
     console.error(err);
-    setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
+    setStatus(status, false, /^(Please upload|That file is too big)/.test(err.message || '') ? err.message : "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
     btn.disabled = false; btn.textContent = "Submit Clinical Request";
   }
@@ -5901,7 +5898,7 @@ async function submitAcademyWeekAttestation(){
     if(card) markAssignmentDone(card, 'link', data.pdfUrl);
   }catch(err){
     console.error(err);
-    setStatus(status, false, "Something went wrong submitting this form. Please try again or email us directly.");
+    setStatus(status, false, /^(Please upload|That file is too big)/.test(err.message || '') ? err.message : "Something went wrong submitting this form. Please try again or email us directly.");
   }finally{
     btn.disabled = false; btn.textContent = "Submit Attestation";
   }
