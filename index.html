@@ -1344,8 +1344,9 @@
 </div>
 
 <div class="ai-modal-overlay" id="admin-login-modal" style="display:none;">
-  <div class="ai-modal">
-    <h3>Admin Login</h3>
+  <div class="ai-modal" style="position:relative;">
+    <button type="button" class="as-x" onclick="closeAdminLoginModal()" aria-label="Close" style="top:14px; right:14px;">&times;</button>
+    <h3 style="margin-right:44px;">Admin Login</h3>
     <div style="margin-bottom:14px;">Sign in with your Elevate Google account. Pick "Test cohort" to safely try submitting things as a fake student, or pick a real class to see the portal the way most of its students see it right now. Previews are view only: nothing is saved.</div>
     <form id="admin-login-form" onsubmit="submitAdminLogin(); return false;">
       <label for="admin-login-cohort" style="display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:4px;">Log in as</label>
@@ -1357,9 +1358,8 @@
         <option value="Custom">Custom — preview real cohort (view only)</option>
       </select>
       <div class="status-msg" id="admin-login-status"></div>
-      <div style="display:flex; gap:10px; margin-top:6px;">
-        <button type="button" class="ai-modal-close-btn" onclick="closeAdminLoginModal()" style="flex:1; background:#eceef1; color:var(--navy);">Cancel</button>
-        <button type="submit" class="ai-modal-close-btn" id="admin-login-submit-btn" style="flex:1;">Sign in with Google</button>
+      <div style="display:flex; justify-content:center; margin-top:6px;">
+        <button type="submit" class="ai-modal-close-btn" id="admin-login-submit-btn" style="min-width:160px;">Sign In</button>
       </div>
     </form>
   </div>
@@ -5348,7 +5348,7 @@ async function submitAdminLogin(){
     console.error("submitAdminLogin error:", err);
     setStatus(status, false, isPreview ? "That account can't use Admin Login, or that cohort isn't set up on the Config sheet yet." : "That account can't use Admin Login, or the Test cohort isn't set up yet.");
   }finally{
-    btn.disabled = false; btn.textContent = "Sign in with Google";
+    btn.disabled = false; btn.textContent = "Sign In";
   }
 }
 
