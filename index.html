@@ -25,8 +25,8 @@
 <meta name="theme-color" content="#02273D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ==" crossorigin="anonymous"></script>
 <style>
 
   :root{
@@ -1309,9 +1309,9 @@
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=44"></script>
+<script src="quizzes.js?v=45"></script>
 <script src="discussion.js?v=9"></script>
-<script src="skills.js?v=15"></script>
+<script src="skills.js?v=16"></script>
 </head>
 <body>
 
@@ -1346,7 +1346,7 @@
 <div class="ai-modal-overlay" id="admin-login-modal" style="display:none;">
   <div class="ai-modal">
     <h3>Admin Login</h3>
-    <div style="margin-bottom:14px;">Enter the staff password. Pick "Test cohort" to safely try submitting things as a fake student, or pick a real class to see the portal the way most of its students see it right now. Previews are view only: nothing is saved.</div>
+    <div style="margin-bottom:14px;">Sign in with your Elevate Google account. Pick "Test cohort" to safely try submitting things as a fake student, or pick a real class to see the portal the way most of its students see it right now. Previews are view only: nothing is saved.</div>
     <form id="admin-login-form" onsubmit="submitAdminLogin(); return false;">
       <label for="admin-login-cohort" style="display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:4px;">Log in as</label>
       <select id="admin-login-cohort" style="width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-size:16px; margin-bottom:10px;">
@@ -1356,11 +1356,10 @@
         <option value="Fall">Fall — preview real cohort (view only)</option>
         <option value="Custom">Custom — preview real cohort (view only)</option>
       </select>
-      <input type="password" id="admin-login-password" autocomplete="off" style="width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-size:16px; margin-bottom:10px;" placeholder="Staff password">
       <div class="status-msg" id="admin-login-status"></div>
       <div style="display:flex; gap:10px; margin-top:6px;">
         <button type="button" class="ai-modal-close-btn" onclick="closeAdminLoginModal()" style="flex:1; background:#eceef1; color:var(--navy);">Cancel</button>
-        <button type="submit" class="ai-modal-close-btn" id="admin-login-submit-btn" style="flex:1;">Log In</button>
+        <button type="submit" class="ai-modal-close-btn" id="admin-login-submit-btn" style="flex:1;">Sign in with Google</button>
       </div>
     </form>
   </div>
@@ -3293,17 +3292,19 @@ renderChapters();
    ========================================================= */
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8vtwTbhn3iYnFBRPtz4PUYtEexZdGzD4X2izm9diTaBK6VzULTkARZfMoeNzN9g8W6g/exec";
 // Every call to the script carries their sign-in pass (Dec 2026): the script works out who they are and which class
-// from it, not from what the page sends, and checks their access again each time. (Staff preview uses the password.)
+// from it, not from what the page sends, and checks their access again each time. Staff (Admin Login, Dec 23 2026):
+// the staff pass from their Google sign-in, the same way.
 (function(){
   const realFetch = window.fetch.bind(window);
   window.fetch = function(url, init){
     try{
-      if(typeof siteLoginToken === 'string' && siteLoginToken && String(url).indexOf(APPS_SCRIPT_URL) === 0){
+      const pass = (typeof siteLoginToken === 'string' && siteLoginToken) || (typeof siteStaffPass === 'string' && siteStaffPass) || '';
+      if(pass && String(url).indexOf(APPS_SCRIPT_URL) === 0){
         if(init && typeof init.body === 'string'){
           const b = JSON.parse(init.body);
-          if(b && typeof b === 'object' && !b.token){ b.token = siteLoginToken; init = Object.assign({}, init, { body: JSON.stringify(b) }); }
+          if(b && typeof b === 'object' && !b.token){ b.token = pass; init = Object.assign({}, init, { body: JSON.stringify(b) }); }
         }else if(!init || !init.method || /^get$/i.test(init.method)){
-          if(!/[?&]token=/.test(url)) url = url + (String(url).indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(siteLoginToken);
+          if(!/[?&]token=/.test(url)) url = url + (String(url).indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(pass);
         }
       }
     }catch(err){ console.error("token add error:", err); }
@@ -3335,7 +3336,27 @@ function showAgreementSignedSummary(pdfUrl){
   document.getElementById('agreementLinkCard').style.display = 'none';
   const summary = document.getElementById('agreementSignedSummary');
   summary.style.display = 'block';
-  if(pdfUrl) document.getElementById('agreementSignedPdfLink').href = pdfUrl;
+  const a = document.getElementById('agreementSignedPdfLink');
+  if(pdfUrl){ a.style.display = ''; a.onclick = ev => { ev.preventDefault(); siteOpenOwnFile_(pdfUrl); }; }
+}
+// Their signed PDFs are private in Drive (Dec 23 2026): the script sends the file (only from their own folder) and it
+// opens in a new tab. The tab opens right away (from the tap) so Safari doesn't block it, then gets the file.
+async function siteOpenOwnFile_(driveUrl){
+  const win = window.open('', '_blank');
+  if(win){ try{ win.document.title = 'Opening…'; win.document.body.innerHTML = '<p style="font:16px -apple-system,Arial,sans-serif;color:#02273D;padding:24px">Opening your file…</p>'; }catch(e){} }
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + "?action=ownFile&id=" + encodeURIComponent(driveUrl) + "&cohort=" + encodeURIComponent(siteCohort) + "&fullName=" + encodeURIComponent(siteName) + "&email=" + encodeURIComponent(siteEmail));
+    const data = await res.json();
+    if(data.status === "error") throw new Error(data.message);
+    const bytes = Uint8Array.from(atob(data.base64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: data.mimeType || 'application/pdf' }));
+    if(win) win.location.href = url; else window.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60e3);
+  }catch(err){
+    console.error("siteOpenOwnFile_ error:", err);
+    if(win) win.close();
+    alert("Couldn't open that file right now. Please try again in a moment.");
+  }
 }
 
 // Dedicated Clinical Agreement page — reached from the summary card on
@@ -4277,7 +4298,7 @@ function sizeInkToMatch_(pdfCanvasEl, inkCanvasEl){
 }
 
 async function renderPdfIntoCanvases_(pdfUrl, pdfCanvasEl, inkCanvasEl, pageNum){
-  const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+  const pdf = await pdfjsLib.getDocument({ url: pdfUrl, isEvalSupported: false }).promise; // (isEvalSupported off: pdf.js's known font bug, CVE-2024-4367)
   const page = await pdf.getPage(pageNum || 1);
   const ratio = window.devicePixelRatio || 1;
   const containerWidth = pdfCanvasEl.parentElement.clientWidth;
@@ -4304,7 +4325,7 @@ async function renderPdfIntoCanvases_(pdfUrl, pdfCanvasEl, inkCanvasEl, pageNum)
 // at all, just images that are always exactly as wide as their container,
 // same as everything else on the page.
 async function renderPdfIntoContainer_(pdfUrl, containerEl){
-  const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+  const pdf = await pdfjsLib.getDocument({ url: pdfUrl, isEvalSupported: false }).promise; // (isEvalSupported off: pdf.js's known font bug, CVE-2024-4367)
   const ratio = window.devicePixelRatio || 1;
   const containerWidth = containerEl.clientWidth;
 
@@ -5118,7 +5139,9 @@ async function pcConfirmSubmit(){
    Ride Along all share this one login)
    ========================================================= */
 const SITE_LOGIN_KEY = "elevateEmsSiteLogin";
-let siteCohort = "", siteName = "", siteEmail = "", siteAdminPassword = "";
+// siteAdminPassword: just "staff" while signed in through Admin Login (the page's own on/off; the script ignores it and
+// goes by siteStaffPass, the signed staff pass it handed back after the Google sign-in).
+let siteCohort = "", siteName = "", siteEmail = "", siteAdminPassword = "", siteStaffPass = "";
 let siteLoginLogRow = null, siteLoginStartTime = null;
 // Bumped on every logout and every new login attempt. Logging out doesn't
 // reload the page, so if a student logs out and a different student logs
@@ -5173,7 +5196,7 @@ function siteApplySession_(d){
   siteLoginToken = d.token || ""; siteEmail = d.email || siteEmail; siteName = d.fullName || "";
   siteCohort = d.cohort || ""; siteCohortName = d.cohortName || d.cohort || ""; siteAccess = d.access || "full";
   siteQzPass = d.qzPass || "";
-  siteAdminPassword = ""; sitePreview = false;
+  siteAdminPassword = ""; siteStaffPass = ""; sitePreview = false;
   siteQzSchedule_(d.qzPassExp);
 }
 // The quiz pass lasts an hour (see quizzes.js): a fresh one 5 minutes before it runs out, behind the scenes, so a
@@ -5219,6 +5242,7 @@ async function siteSendCode_(resend){
     console.error("siteSendCode_ error:", err);
     siteSetStatus(false, /notfound/i.test(err.message)
       ? "We couldn't find that email on a class roster. Please contact Elevate EMS staff."
+      : /locked/i.test(err.message) ? "Too many wrong codes today. Please try again tomorrow, or contact Elevate EMS staff."
       : "We couldn't send a code right now. Please try again in a moment.");
   }finally{ btn.disabled = false; }
 }
@@ -5234,7 +5258,8 @@ async function siteVerifyCode_(){
     enterAppShell();
   }catch(err){
     console.error("siteVerifyCode_ error:", err);
-    siteSetStatus(false, /expired/i.test(err.message) ? "That code has expired. Tap \u201cSend a new code\u201d below."
+    siteSetStatus(false, /locked/i.test(err.message) ? "Too many wrong codes today. Please try again tomorrow, or contact Elevate EMS staff."
+      : /expired/i.test(err.message) ? "That code has expired. Tap \u201cSend a new code\u201d below."
       : /badcode/i.test(err.message) ? "That code isn't right. Please check it and try again."
       : "We couldn't sign you in right now. Please try again in a moment.");
   }finally{ btn.disabled = false; }
@@ -5247,7 +5272,7 @@ function siteLoginBack(){
 }
 
 /* ---------------------------------------------------------
-   ADMIN LOGIN — password-only popup. On success, the backend
+   ADMIN LOGIN — "Sign in with Google" (Bella / Nick only; Firebase Auth, the Admin app's project). On success, the backend
    generates a brand-new "Admin Test <timestamp>" identity in the
    dedicated Test cohort and adds it to that cohort's Roster on the
    spot, so checkboxes/status behave exactly like a real student —
@@ -5256,43 +5281,64 @@ function siteLoginBack(){
    same as any cohort) to already exist on the Config sheet — set
    that up once, the same way as any other cohort.
    --------------------------------------------------------- */
+// Firebase (only loaded once the pop-up opens, so students never download it), ready before the button is tapped:
+// the Google window has to open straight from the tap or Safari blocks it.
+const STAFF_FIREBASE = { apiKey: 'AIzaSyC9c_eEtHzCsu0g591dV7nhzkLfGPL56aw', authDomain: 'academy-week-5k7tx.firebaseapp.com', projectId: 'academy-week-5k7tx' };
+let staffAuthP = null;
+function staffAuth_(){
+  if(staffAuthP) return staffAuthP;
+  const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('load')); document.head.appendChild(el); });
+  staffAuthP = load('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
+    .then(() => load('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'))
+    .then(() => (firebase.apps.find(a => a.name === 'staff') || firebase.initializeApp(STAFF_FIREBASE, 'staff')).auth())
+    .catch(err => { staffAuthP = null; throw err; });
+  return staffAuthP;
+}
+let staffAuthReady = null;
 function openAdminLoginModal(){
   document.getElementById('admin-login-modal').style.display = 'flex';
   document.getElementById('admin-login-cohort').value = 'Test';
-  document.getElementById('admin-login-password').value = '';
   document.getElementById('admin-login-status').textContent = '';
-  document.getElementById('admin-login-password').focus();
+  staffAuth_().then(a => { staffAuthReady = a; }).catch(() => {});
 }
 
 function closeAdminLoginModal(){
   document.getElementById('admin-login-modal').style.display = 'none';
-  document.getElementById('admin-login-password').value = '';
 }
 
 async function submitAdminLogin(){
   const cohortChoice = document.getElementById('admin-login-cohort').value;
-  const password = document.getElementById('admin-login-password').value;
   const status = document.getElementById('admin-login-status');
   const btn = document.getElementById('admin-login-submit-btn');
+  const isPreview = cohortChoice !== 'Test';
 
-  if(!password){
-    setStatus(status, false, "Please enter the staff password.");
+  let idToken = '';
+  try{
+    const auth = staffAuthReady || await staffAuth_();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account', hd: 'elevateemsacademy.com' });
+    const cred = await auth.signInWithPopup(provider);
+    idToken = await cred.user.getIdToken();
+    auth.signOut().catch(() => {}); // (only needed for this one check: the staff pass below is what the portal uses)
+  }catch(err){
+    console.error("submitAdminLogin Google error:", err);
+    if(!/popup-closed|cancelled-popup/i.test(String(err && (err.code || err.message))))
+      setStatus(status, false, /unauthorized-domain/i.test(String(err && err.code)) ? "Google sign-in isn't set up for this site yet." : "Google sign-in didn't finish. Please try again.");
     return;
   }
 
-  const isPreview = cohortChoice !== 'Test';
   btn.disabled = true; btn.textContent = "Logging in…";
   setStatusInfo(status, isPreview ? "Please wait — loading that cohort…" : "Please wait — setting up a fresh test login…");
 
   try{
     const res = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      body: JSON.stringify({ type: "adminTestLogin", adminPassword: password, cohortChoice: cohortChoice })
+      body: JSON.stringify({ type: "adminTestLogin", idToken: idToken, cohortChoice: cohortChoice })
     });
     const data = await res.json();
     if(data.status === "error") throw new Error(data.message);
 
-    siteCohort = data.cohort; siteName = data.fullName; siteEmail = data.email; siteAdminPassword = password;
+    siteCohort = data.cohort; siteName = data.fullName; siteEmail = data.email; siteAdminPassword = "staff"; siteStaffPass = data.staffPass || "";
     // A real class: the script says which view most of its students get (Full / Limited / Former) and gives a
     // look-only quiz pass, so the quiz and NREMT Practice tiles show when that class would have them.
     sitePreview = !!data.preview;
@@ -5303,9 +5349,9 @@ async function submitAdminLogin(){
     enterAppShell();
   }catch(err){
     console.error("submitAdminLogin error:", err);
-    setStatus(status, false, isPreview ? "Wrong password, or that cohort isn't set up on the Config sheet yet." : "Wrong password, or the Test cohort isn't set up yet.");
+    setStatus(status, false, isPreview ? "That account can't use Admin Login, or that cohort isn't set up on the Config sheet yet." : "That account can't use Admin Login, or the Test cohort isn't set up yet.");
   }finally{
-    btn.disabled = false; btn.textContent = "Log In";
+    btn.disabled = false; btn.textContent = "Sign in with Google";
   }
 }
 
@@ -5325,10 +5371,10 @@ function forceReturnToLogin(){
   if(typeof ccClose === 'function') ccClose();
   siteLoginGeneration++; // invalidate any still-in-flight fetches from this session
   sendSessionEndBeacon();
-  if(siteLoginToken) sitePost_({ type: "endSession", token: siteLoginToken }).catch(() => {}); // (the script forgets this device)
+  if(siteLoginToken || siteStaffPass) sitePost_({ type: "endSession", token: siteLoginToken || siteStaffPass }).catch(() => {}); // (the script forgets this device / staff pass)
   siteClearLogin();
   asCacheClear_(); // (the saved Assignments statuses: not for the next person)
-  siteCohort = ""; siteName = ""; siteEmail = ""; siteAdminPassword = "";
+  siteCohort = ""; siteName = ""; siteEmail = ""; siteAdminPassword = ""; siteStaffPass = "";
   siteLoginToken = ""; siteCohortName = ""; siteAccess = "full"; siteQzPass = ""; clearTimeout(siteQzTimer);
   sitePreview = false; sitePreviewBar_();
   document.getElementById('site-login-email').value = '';
@@ -5433,7 +5479,7 @@ function prepStudentFolder_(){
 function sendSessionEndBeacon(){
   if(!siteLoginLogRow || !siteLoginStartTime) return;
   const durationMinutes = Math.round((Date.now() - siteLoginStartTime) / 60000);
-  const payload = JSON.stringify({ type: "logSessionEnd", cohort: siteCohort, row: siteLoginLogRow, durationMinutes: durationMinutes });
+  const payload = JSON.stringify({ type: "logSessionEnd", token: siteLoginToken || siteStaffPass, cohort: siteCohort, row: siteLoginLogRow, durationMinutes: durationMinutes }); // (a beacon skips the fetch wrapper: the pass goes in by hand)
   if(navigator.sendBeacon){
     navigator.sendBeacon(APPS_SCRIPT_URL, payload);
   }
@@ -5543,7 +5589,7 @@ function siteAct(type, detail){
 function siteFlushAct_(beacon){
   clearTimeout(siteActTimer);
   if(!siteActQ.length || !siteCohort) return;
-  const body = JSON.stringify({ type: 'logActivity', cohort: siteCohort, fullName: siteName, email: siteEmail, device: siteDevice_(), events: siteActQ.splice(0) });
+  const body = JSON.stringify({ type: 'logActivity', token: siteLoginToken || siteStaffPass, cohort: siteCohort, fullName: siteName, email: siteEmail, device: siteDevice_(), events: siteActQ.splice(0) });
   if(beacon && navigator.sendBeacon) navigator.sendBeacon(APPS_SCRIPT_URL, body);
   else fetch(APPS_SCRIPT_URL, { method: 'POST', body }).catch(() => {}); // (best effort)
 }
@@ -5934,6 +5980,10 @@ function assignmentFileToBase64(file){
 // signatures, and much quicker over a cell signal. PDFs and small pictures go as they are. (Dec 22)
 const AS_PHOTO_MAX = 2400;
 async function assignmentFilePrep_(file){
+  // PDFs and photos only; a photo is made smaller below, so only a huge file is turned away (the script checks too).
+  const isPhoto = /^image\//i.test(file.type || '') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(file.name || '');
+  if(!isPhoto && !/^application\/pdf$/i.test(file.type || '') && !/\.pdf$/i.test(file.name || '')) throw new Error('Please upload a PDF or a photo (JPG or PNG).');
+  if(!isPhoto && file.size > 25 * 1024 * 1024) throw new Error('That file is too big. Please upload one under 25 MB.');
   const keep = async () => ({ base64: await assignmentFileToBase64(file), mimeType: file.type, name: file.name });
   if(!/^image\/(jpeg|png|heic|heif|webp)$/i.test(file.type || '')) return keep();
   try{
@@ -6272,7 +6322,7 @@ function markAssignmentDone(itemEl, type, link){
     if(btn){
       if(link){
         btn.textContent = 'View Signed PDF';
-        btn.onclick = () => window.open(link, '_blank');
+        btn.onclick = () => siteOpenOwnFile_(link);
       }else{
         btn.style.display = 'none';
       }

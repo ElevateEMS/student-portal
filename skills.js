@@ -196,7 +196,8 @@ function svLoadBunnyApi_(then){
   if(window.playerjs) return then();
   (window.svBunnyWaiting = window.svBunnyWaiting || []).push(then);
   if(document.getElementById('svBunnyApi')) return;
-  const s = document.createElement('script'); s.id = 'svBunnyApi'; s.src = 'https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js';
+  const s = document.createElement('script'); s.id = 'svBunnyApi'; s.src = 'https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js'; // (a fixed version, not "latest", with its tamper check)
+  s.integrity = 'sha384-FzNVGZdy6ImmE/3LFewUFSxAVlmjM0wP4aKlUJYalPvzGkIEva94s2WZgmeQPVvC'; s.crossOrigin = 'anonymous';
   s.onload = () => (window.svBunnyWaiting || []).splice(0).forEach(f => f());
   document.head.appendChild(s);
 }

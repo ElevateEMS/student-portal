@@ -45,6 +45,7 @@ const QZ_ERRORS = {
   expired: 'That try has expired. Please start the quiz again.',
   alreadySubmitted: 'That try was already turned in.',
   notYet: 'That isn’t open yet.',
+  slow: 'You’re going a little fast. Please wait a minute and try again.',
   pass: 'Please sign in again.',
   cap: 'You’ve reached today’s practice limit (300 questions). It resets at midnight.',
   sessionEnded: 'This practice session ended because a newer one was started (one at a time). Start a new one from NREMT Practice.',
