@@ -215,7 +215,7 @@ function stPaint_(){
       </ol>
       <div class="st-opt"${i.loading ? ' hidden' : ''}><span class="st-opt-label st-phone">Optional</span><ol class="st-list">
         ${row(!!a.home, '', '<span class="st-desk"><span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)</span><span class="st-phone">Add to your home screen</span>',
-          '<span class="st-phone">Use the portal like an app on your phone or tablet</span>', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`, 'stHomePop()')}
+          '<span class="st-phone">To use the portal as an app on your phone/tablet</span>', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`, 'stHomePop()')}
       </ol></div>
     </section>
     <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>
