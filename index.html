@@ -5361,7 +5361,7 @@ async function submitAdminLogin(){
 // Logs out on purpose (person clicked "Log Out") — confirms first, then
 // hands off to forceReturnToLogin for the actual reset.
 function siteLogout(){
-  if(!confirm("Log out? Your saved work isn't lost — sign back in with your email any time to pick up where you left off.")) return;
+  if(!confirm("Log out of the Student Portal?")) return;
   forceReturnToLogin();
 }
 
