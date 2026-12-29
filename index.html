@@ -2584,6 +2584,7 @@
 
     <div class="clin-ack" data-ack="rl"></div>
     <button type="submit" class="submit-btn" id="rideAlongLocalSubmitBtn">Submit Clinical Request</button>
+    <p class="ess-hint clin-hint" id="rlHint">Fill in everything above and tick the box to submit.</p>
     <div class="status-msg" id="rideAlongLocalStatus"></div>
   </form>
 
@@ -2723,6 +2724,7 @@
 
     <div class="clin-ack" data-ack="roos"></div>
     <button type="submit" class="submit-btn" id="rideAlongOosSubmitBtn">Submit Clinical Request</button>
+    <p class="ess-hint clin-hint" id="roosHint">Fill in everything above and tick the box to submit.</p>
     <div class="status-msg" id="rideAlongOosStatus"></div>
   </form>
 
@@ -3486,7 +3488,7 @@ function showRideAlongLocalPage(){
   document.getElementById('ra-main').style.display = 'none';
   document.getElementById('navTabs').style.display = 'none';
   document.getElementById('rideAlongLocalPage').style.display = 'block';
-  clinAckPaint_('rl');
+  clinAckPaint_('rl'); clinGate_('rl');
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -3662,7 +3664,7 @@ function showRideAlongOutOfStatePage(){
   document.getElementById('ra-main').style.display = 'none';
   document.getElementById('navTabs').style.display = 'none';
   document.getElementById('rideAlongOutOfStatePage').style.display = 'block';
-  clinAckPaint_('roos');
+  clinAckPaint_('roos'); clinGate_('roos');
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -7088,10 +7090,23 @@ function clinAckPaint_(k){
     <p>If you go to a shift without finishing it, <b>your contacts from that shift won’t count</b>, and you <b>risk not being able to schedule future shifts with Elevate EMS partner sites</b>. Every shift you sign up for is a spot another student can’t have.</p>
     <label class="clin-tick"><input type="checkbox" ${was ? 'checked' : ''} onchange="clinAckSet_('${k}', this)"> <span>I understand. I’ll finish all of my clinical prep before my first shift, and I know that if I don’t, my contacts may not count and I may lose the ability to schedule with Elevate EMS partner sites.</span></label></div>`;
 }
+// (Dec 29) The LifeCare / out-of-state Submit stays gray until every required box is filled in, the first choice is picked
+// and the "Before your first shift" box is ticked (like ESS's buttons). The submit checks stay as a backup.
+const CLIN_FORMS = { rl: ['rideAlongLocalForm', 'rideAlongLocalSubmitBtn', 'rlHint', () => !!document.getElementById('rl_priorityRegion').value],
+  roos: ['rideAlongOosForm', 'rideAlongOosSubmitBtn', 'roosHint', () => true] };
+function clinGate_(k){
+  const [f, b, h, extra] = CLIN_FORMS[k], form = document.getElementById(f), btn = document.getElementById(b), hint = document.getElementById(h);
+  if(!form || !btn || btn.textContent !== 'Submit Clinical Request') return; // (mid-submit: leave it alone)
+  const ok = form.checkValidity() && extra() && clinAckOk_(k);
+  btn.disabled = !ok; if(hint) hint.hidden = ok;
+}
+Object.keys(CLIN_FORMS).forEach(k => { const form = document.getElementById(CLIN_FORMS[k][0]); if(!form) return;
+  ['input', 'change', 'click', 'reset'].forEach(ev => form.addEventListener(ev, () => setTimeout(() => clinGate_(k), 0))); });
 function clinAckOk_(k){ const box = document.querySelector(`.clin-ack[data-ack="${k}"]`); if(!box || box.dataset.done === '1') return true; const cb = box.querySelector('input'); return !!(cb && cb.checked); }
 function clinAckSet_(k, cb){
   if(cb.checked) siteAct('Clinical', 'Prep acknowledged (' + ({ rl: 'LifeCare', roos: 'Out-of-State', ess: 'ESS' }[k] || k) + ')');
   if(k === 'ess' && typeof essRefresh_ === 'function') essRefresh_();
+  if(CLIN_FORMS[k]) clinGate_(k);
 }
 function ccPreClin(){
   const box = document.getElementById('ccPre'); if(!box) return;
