@@ -1307,7 +1307,7 @@
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
-<link rel="stylesheet" href="contacts.css?v=37">
+<link rel="stylesheet" href="contacts.css?v=38">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -3533,21 +3533,29 @@ function hideEssPage(){
 }
 // The shift picker (Dec 29): station → its usual hours fill in; they can shorten them inside that window (ESS doesn't need
 // them there the whole shift). Dates from 1 week out (ESS's shortest notice). Lines like Julie's example: "Powhatan on 3/15 0800-1800".
-const ESS_STATIONS = [['Powhatan', 'Powhatan', '06:00', '18:00'], ['Amelia', 'Amelia', '06:00', '18:00'], ['Urbanna', 'Middlesex · Urbanna', '06:00', '18:00'],
-  ['Hartfield', 'Middlesex · Hartfield', '06:00', '18:00'], ['Deltaville', 'Middlesex · Deltaville', '06:00', '18:00']];
+const ESS_STATIONS = [['Powhatan', 'Powhatan', '06:00', '18:00', '0600–1800 every day · 0700–1800 Mon–Fri'], ['Amelia', 'Amelia', '06:00', '18:00', '0600–1800 every day'],
+  ['Urbanna', 'Middlesex · Urbanna', '06:00', '18:00', '0600–1800'], ['Hartfield', 'Middlesex · Hartfield', '06:00', '18:00', 'Available intermittently · 0600–1800'],
+  ['Deltaville', 'Middlesex · Deltaville', '06:00', '18:00', 'Available intermittently · 0600–1800']];
 const essIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function essAddShift(){
   const box = document.getElementById('essShifts'); if(!box || box.children.length >= 8) return;
   const min = new Date(); min.setDate(min.getDate() + 7);
   const row = document.createElement('div'); row.className = 'ess-row';
-  row.innerHTML = `<select aria-label="Station" onchange="essStation_(this)"><option value="">Station</option>${ESS_STATIONS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+  row.innerHTML = `<button type="button" class="pk-f pk-loc empty" data-v="" onclick="pkLoc(this)">Pick a location</button>
     <button type="button" class="pk-f pk-date empty" data-min="${essIso_(min)}" data-v="" onclick="pkDate(this)">Pick a date</button>
     <span class="ess-times"><button type="button" class="pk-f pk-time empty" data-v="" onclick="pkTime(this, 'Start time')">Start</button><i>to</i><button type="button" class="pk-f pk-time empty" data-v="" onclick="pkTime(this, 'End time')">End</button></span>
     <button type="button" class="ess-rm" aria-label="Remove this shift" onclick="this.parentNode.remove(); essRefresh_()">×</button>`;
   box.appendChild(row); essRefresh_();
 }
+// (Dec 29) The location: our own picker card too (each location with its area and hours).
+function pkLoc(btn){
+  pk_ = { el: btn };
+  pkShow_(`<p class="pk-title">Pick a location</p><div class="pk-locs">${ESS_STATIONS.map(([k, l, , , hrs]) => `<button type="button" class="${btn.dataset.v === k ? 'on' : ''}" onclick="pkPickLoc('${k}')"><b>${l}</b><span>${hrs}</span></button>`).join('')}</div>
+    <div class="pk-foot"><span></span><button type="button" class="link" onclick="pkClose_()">Cancel</button></div>`);
+}
+function pkPickLoc(k){ const b = pk_.el, st = ESS_STATIONS.find(x => x[0] === k); b.dataset.v = k; b.textContent = st[1]; b.classList.remove('empty'); pkClose_(); essStation_(b); }
 function essStation_(sel){
-  const st = ESS_STATIONS.find(x => x[0] === sel.value), [a, b] = sel.parentNode.querySelectorAll('.pk-time');
+  const st = ESS_STATIONS.find(x => x[0] === sel.dataset.v), [a, b] = sel.parentNode.querySelectorAll('.pk-time');
   if(st) [[a, st[2]], [b, st[3]]].forEach(([el, dflt]) => { el.dataset.min = st[2]; el.dataset.max = st[3]; const v = el.dataset.v; pkSetTime_(el, !v || v < st[2] || v > st[3] ? dflt : v); });
   essRefresh_();
 }
@@ -3555,7 +3563,7 @@ function essStation_(sel){
 function essShifts_(){
   const min = essIso_(new Date(Date.now() + 7 * 864e5));
   return [...document.querySelectorAll('#essShifts .ess-row')].map(r => {
-    const st = ESS_STATIONS.find(x => x[0] === r.querySelector('select').value), d = r.querySelector('.pk-date').dataset.v, [a, b] = [...r.querySelectorAll('.pk-time')].map(x => x.dataset.v);
+    const st = ESS_STATIONS.find(x => x[0] === r.querySelector('.pk-loc').dataset.v), d = r.querySelector('.pk-date').dataset.v, [a, b] = [...r.querySelectorAll('.pk-time')].map(x => x.dataset.v);
     if(!st || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < min || !a || !b || a >= b || a < st[2] || b > st[3]) return null;
     const [, m, day] = d.split('-').map(Number), name = st[1].startsWith('Middlesex') ? st[0] + ' (Middlesex)' : st[0];
     return name + ' on ' + m + '/' + day + ' ' + a.replace(':', '') + '-' + b.replace(':', '');
@@ -3588,7 +3596,7 @@ function pkPickDate(iso){ const b = pk_.el; b.dataset.v = iso; b.textContent = p
 function pkSetTime_(el, t){ el.dataset.v = t || ''; el.textContent = t ? pkTimeFmt_(t) : (/Start/.test(el.getAttribute('onclick')) ? 'Start' : 'End'); el.classList.toggle('empty', !t); }
 function pkTime(btn, title){
   const mn = btn.dataset.min, mx = btn.dataset.max;
-  if(!mn){ pkShow_('<p class="pk-msg">Pick a station first, and its hours will fill in.</p><div class="pk-foot"><span></span><button type="button" class="link" onclick="pkClose_()">OK</button></div>'); return; }
+  if(!mn){ pkShow_('<p class="pk-msg">Pick a location first, and its hours will fill in.</p><div class="pk-foot"><span></span><button type="button" class="link" onclick="pkClose_()">OK</button></div>'); return; }
   pk_ = { el: btn }; const list = [];
   for(let t = +mn.slice(0, 2) * 60 + +mn.slice(3); t <= +mx.slice(0, 2) * 60 + +mx.slice(3); t += 30) list.push(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'));
   pkShow_(`<p class="pk-title">${title}</p><div class="pk-times">${list.map(t => `<button type="button" class="${t === btn.dataset.v ? 'on' : ''}" onclick="pkPickTime('${t}')">${pkTimeFmt_(t)}</button>`).join('')}</div>
