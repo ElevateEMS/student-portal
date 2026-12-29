@@ -136,13 +136,18 @@ async function loadGettingStarted(){
   const el = document.getElementById('stBody'); if(!el || stLoading) return;
   stLoading = true;
   const gen = typeof siteLoginGeneration === 'number' ? siteLoginGeneration : 0;
-  if(!stInfo) el.innerHTML = '<p class="rs-panel-empty">Loading…</p>';
+  // (Dec 28: shown at once: the last copy on this device, else the orientation from the sign-in with the checklist loading)
+  const ck = 'elevGS:' + siteEmail + '|' + siteCohort;
+  if(!stInfo){ try{ const c = JSON.parse(localStorage.getItem(ck) || 'null'); if(c && c.orientAt) { stInfo = c; stAnswers = Object.assign({}, c.answers || {}); } }catch(e){} }
+  if(!stInfo && siteOrientAt) stInfo = { orientAt: siteOrientAt, orientText: siteOrientText, loading: true, answers: {} };
+  if(stInfo) stPaint_(); else el.innerHTML = '<p class="rs-panel-empty">Loading…</p>';
   try{
     const res = await fetch(APPS_SCRIPT_URL + '?action=getGettingStarted&cohort=' + encodeURIComponent(siteCohort) + '&email=' + encodeURIComponent(siteEmail));
     const data = await res.json();
     if(typeof siteLoginGeneration === 'number' && gen !== siteLoginGeneration) return; // (someone else signed in meanwhile)
     if(data.status === 'error') throw new Error(data.message);
     stInfo = data; stAnswers = Object.assign({}, data.answers || {});
+    try{ localStorage.setItem(ck, JSON.stringify(data)); }catch(e){}
     stPaint_();
     stScheduleSwitch_(data.orientAt);
   }catch(err){
@@ -157,7 +162,7 @@ function stScheduleSwitch_(at){
   if(!at) return;
   const go = () => { if(siteAccess !== 'starting' || !siteLoginToken) return; clearInterval(window.stSwitchI);
     sitePost_({ type: 'resumeSession', token: siteLoginToken, email: siteEmail }).then(d => { siteApplySession_(d); if(siteAccess !== 'starting') enterAppShell(); else stScheduleSwitch_(at + 60e3); }).catch(() => {}); };
-  const wait = at - Date.now() + 5e3;
+  const wait = at - Date.now() + 5e3 + Math.floor(Math.random() * 55e3); // (a random 0-55 s more, so a whole class doesn't arrive in the same second)
   if(wait <= 0) { go(); return; }
   stSwitchT = setTimeout(go, Math.min(wait, 2147483000));
   window.stSwitchI = setInterval(() => { if(Date.now() >= at + 5e3) go(); }, 60e3);
@@ -199,7 +204,7 @@ function stPaint_(){
     </section>
     <section class="rs-panel st-check">
       <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
-      <ol class="st-list">
+      ${i.loading ? '<p class="rs-panel-empty">Loading your checklist…</p>' : ''}<ol class="st-list"${i.loading ? ' hidden' : ''}>
         ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()')}
         ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()')}
         ${row(d.va, 3, 'VAOEMS account', vaStatus + change, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
