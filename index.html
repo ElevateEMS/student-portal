@@ -1304,6 +1304,7 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=38">
 <link rel="stylesheet" href="resources.css?v=27">
+<link rel="stylesheet" href="starting.css?v=1">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -1312,6 +1313,7 @@
 <script src="quizzes.js?v=45"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=16"></script>
+<script src="starting.js?v=1"></script>
 </head>
 <body>
 
@@ -1482,6 +1484,9 @@
       <div id="standaloneFileViewerBody" style="flex:1; overflow-y:auto; padding:16px;"></div>
     </div>
   </div>
+
+  <!-- GETTING STARTED (Dec 28 2026): the only page before a student's orientation starts (starting.js fills #stBody). -->
+  <section id="tab-starting" class="app-tab"><main><div id="stBody"></div></main></section>
 
   <section id="tab-resources" class="app-tab active">
 <!-- First Class Assignments not all in yet (body.fc-gate, fcPaint_): a slow running banner in the announcement style
@@ -1777,6 +1782,8 @@
     </div>
     </div>
   </div>
+  <!-- FAQs + Quick Links (Dec 28 2026; starting.js rsInfoPaint), the same as the Getting Started page -->
+  <div class="rs-info" id="rsInfo"></div>
 </main>
   </section>
 
@@ -5723,6 +5730,15 @@ async function enterAppShell(){
   // it now that the shell (and the canvas inside it) is actually visible.
   if (typeof resizeCanvas === 'function') resizeCanvas();
 
+  // Before their orientation: only the Getting Started page (starting.js). Its sign-in is "Getting Started" in the Login Log.
+  if(access === 'starting'){
+    if(!sitePreview){ siteLoginKind = 'Getting Started'; logLoginEvent(); }
+    showStartingPage_(); loadGettingStarted();
+    return;
+  }
+  if(siteLoginKind === 'Getting Started') siteLoginKind = 'Signed in'; // (their orientation started while the page was open)
+  if(typeof rsInfoPaint === 'function') rsInfoPaint(); // (the Resources page's FAQs + Quick Links)
+
   // Log this login (fire-and-forget — doesn't block entry either way) so
   // there's a record of how often students log in and roughly how long
   // they stay. Covers both full and resources-only logins; denied
@@ -5809,6 +5825,7 @@ document.addEventListener('DOMContentLoaded', siteResumeSession_);
    TOP-LEVEL TAB SWITCHING (Resources / Assignments / Ride Along)
    ========================================================= */
 function showAppTab(tab){
+  if(siteAccess === 'starting' && siteLoginToken){ showStartingPage_(); return; } // (before orientation: Getting Started only)
   // Limited: Assignments only; Former: Course Content only — whatever was clicked (the logo, a "Go to…" button).
   if((siteLoginToken || sitePreview) && siteAccess === 'limited' && tab !== 'assignments') tab = 'assignments';
   if((siteLoginToken || sitePreview) && siteAccess === 'resources' && tab !== 'resources') tab = 'resources';
@@ -7570,7 +7587,8 @@ function cdCopyAddr(btn){
 function resOpenJbl(){
   const code = jblCourseCodeValue ? `<div class="rs-code"><span>Course code</span><b id="rsCodeVal">${escapeHtml_(jblCourseCodeValue)}</b><button type="button" class="rs-btn small ghost" onclick="resCopyCode(this)">Copy</button></div>` : '';
   const steps = ASSIGNMENT_INFO.jblCourseCode.body.replace('(course code found below)', jblCourseCodeValue ? '(the course code above)' : '(your instructor will share it)');
-  resOpenPop_('JB Learning', code + steps, 'Open JB Learning', 'https://www2.jblearning.com//my-account/login');
+  const book = typeof bookButtonsHtml_ === 'function' ? '<div class="rs-book-sec"><h4>Need the textbook?</h4>' + bookButtonsHtml_() + '</div>' : ''; // (Dec 28: starting.js)
+  resOpenPop_('JB Learning', code + steps + book, 'Open JB Learning', 'https://www2.jblearning.com//my-account/login');
 }
 function resCopyCode(btn){
   const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
@@ -7578,7 +7596,8 @@ function resCopyCode(btn){
 }
 function resOpenTuition(){
   const t = resTuition;
-  if(t && t.paidInFull){ resOpenPop_('Tuition', '<p class="rs-due rs-paid-box"><b>You’ve paid your tuition in full. Thank you!</b></p>', '', ''); return; }
+  const refund = typeof REFUND_HTML === 'string' ? '<div class="rs-refund-sec"><h4>Refund policy</h4>' + REFUND_HTML + '</div>' : ''; // (Dec 28: starting.js)
+  if(t && t.paidInFull){ resOpenPop_('Tuition', '<p class="rs-due rs-paid-box"><b>You’ve paid your tuition in full. Thank you!</b></p>' + refund, '', ''); return; }
   let top;
   if(t){
     const row = (label, x) => `<div class="rs-inst"><span>${label}</span><b>${resUsd_(x.amount)}</b><span class="rs-inst-d">${x.due ? (x.extended ? 'extended to ' : 'due ') + escapeHtml_(x.due) : ''}</span>${x.paid ? '<span class="rs-paid">Paid ✓</span>' : '<span></span>'}</div>`; // (no word until it's paid)
@@ -7587,7 +7606,7 @@ function resOpenTuition(){
   }else top = resTuitionDue ? `<p class="rs-due">Final payments due: <b>${escapeHtml_(resTuitionDue)} at 11:59 PM</b></p>` : '';
   // (with their own status shown, the "disregard if you've paid in full" line isn't needed)
   const policy = t ? ASSIGNMENT_INFO.tuitionLatePolicy.body.replace(/<p>You can disregard[\s\S]*?<\/p>/, '') : ASSIGNMENT_INFO.tuitionLatePolicy.body;
-  resOpenPop_('Tuition Payment Portal', top + policy, 'Make a payment', 'https://tally.so/r/RGZ8A9');
+  resOpenPop_('Tuition Payment Portal', top + policy + refund, 'Make a payment', 'https://tally.so/r/RGZ8A9');
 }
 // Phones (Dec 21): the Review Sessions pop-up's two sections fold (rs-shut; only applied ≤700 by resources.css). Opens with
 // Sign up open and Questions folded.

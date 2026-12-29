@@ -1,0 +1,68 @@
+/* Getting Started (Dec 28 2026: before a student's orientation; starting.js) + the shared FAQs / Quick Links (also on the
+   Resources page, #rsInfo) and the textbook buttons in the JB Learning pop-up. Uses resources.css's .rs-panel / .rs-btn. */
+#tab-starting main{ max-width:860px; margin:0 auto; padding:26px 16px 60px; display:flex; flex-direction:column; gap:16px; }
+.st-hero{ background:var(--navy); color:#fff; border-radius:16px; padding:24px 24px 22px; }
+.st-hero h2{ margin:0 0 10px; font-size:24px; line-height:1.2; color:#fff; }
+.st-hero .st-when{ margin:0 0 12px; font-size:16px; color:#e8eef2; }
+.st-hero .st-when b{ color:#fff; }
+.st-hero .st-sub{ margin:12px 0 0; font-size:14px; line-height:1.5; color:#c9d6de; }
+.st-hero .rs-btn{ background:var(--orange); border-color:var(--orange); gap:8px; }
+.st-hero .rs-btn svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.st-btns{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
+.st-check .rs-panel-head{ justify-content:space-between; }
+.st-count{ font-size:12.5px; font-weight:800; color:var(--navy); background:var(--cream-deep); border-radius:8px; padding:4px 10px; }
+.st-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.st-item{ padding:14px 0; border-top:1px solid var(--line); }
+.st-item:first-child{ border-top:0; padding-top:4px; }
+.st-item-h{ display:flex; align-items:center; gap:10px; font-size:15.5px; color:var(--navy); }
+.st-item-b{ padding-left:34px; font-size:14px; line-height:1.55; color:var(--navy); }
+.st-item-b p{ margin:8px 0; }
+.st-mark{ flex:none; width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:inline-flex; align-items:center; justify-content:center; background:#fff; }
+.st-mark.on{ background:#2f855a; border-color:#2f855a; }
+.st-mark svg{ width:15px; height:15px; fill:none; stroke:#fff; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.st-ok{ color:#2f6b4a; font-weight:600; }
+.st-book-note{ background:var(--cream-deep); border-radius:10px; padding:10px 12px; }
+.st-tick{ display:flex; align-items:flex-start; gap:8px; margin:10px 0 2px; font-size:14px; color:var(--navy); cursor:pointer; line-height:1.45; }
+.st-tick input{ width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--navy); }
+.st-picks{ display:flex; gap:8px; }
+.st-pick{ font:inherit; font-size:14px; font-weight:700; height:36px; min-width:72px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--navy); cursor:pointer; }
+.st-pick.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+.st-mini{ margin-top:10px; font-size:13.5px; }
+.st-mini summary{ cursor:pointer; color:var(--orange); font-weight:700; }
+.st-mini > div{ margin-top:6px; padding:10px 12px; background:var(--cream-deep); border-radius:10px; }
+.st-mini > div p{ margin:4px 0; }
+.st-opt{ border-top:1px solid var(--line); padding-top:12px; font-size:14px; color:var(--navy); }
+.st-opt .muted{ color:#7a8590; font-weight:400; }
+.st-link{ font:inherit; padding:0; border:0; background:none; color:var(--orange); font-weight:700; cursor:pointer; text-align:left; }
+/* FAQs: tap a question to open it */
+.st-faqs{ display:flex; flex-direction:column; }
+.st-faq{ border-top:1px solid var(--line); }
+.st-faq:first-child{ border-top:0; }
+.st-faq summary{ list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; font-size:15px; font-weight:700; color:var(--navy); line-height:1.35; }
+.st-faq summary::-webkit-details-marker{ display:none; }
+.st-faq summary::after{ content:'+'; position:absolute; right:4px; top:10px; font-size:22px; font-weight:400; color:var(--orange); }
+.st-faq[open] summary::after{ content:'\2013'; }
+.st-faq-a{ padding:0 0 14px; font-size:14px; line-height:1.6; color:var(--navy); }
+.st-faq-a p{ margin:0 0 8px; }
+.st-faq-a ul{ margin:0 0 8px; padding-left:20px; }
+.st-faq-a a{ color:var(--orange); font-weight:700; }
+/* Quick Links: one row each */
+.st-links, .st-info-links{ gap:10px; }
+.st-links .hm-tile.rs-card, .st-info-links .hm-tile.rs-card{ flex-direction:row; align-items:center; height:auto; padding:13px 44px 13px 14px; text-decoration:none; }
+.st-links .rs-card .hm-tile-go, .st-info-links .rs-card .hm-tile-go{ top:50%; transform:translateY(-50%); }
+.st-steps-img{ display:block; width:100%; height:auto; border-radius:10px; }
+/* Resources page: FAQs (wide) + Quick Links */
+.rs-info{ display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:16px; align-items:start; }
+@media (max-width:900px){ .rs-info{ grid-template-columns:1fr; } }
+/* JB Learning pop-up: "Need the textbook?" under a divider */
+.rs-book-sec{ border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+.rs-book-sec h4{ margin:0 0 6px; font-size:15px; color:var(--navy); }
+.rs-refund-sec{ border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+.rs-refund-sec h4{ margin:0 0 6px; font-size:15px; color:var(--navy); }
+@media (max-width:700px){
+  #tab-starting main{ padding:16px 12px 48px; }
+  .st-hero{ padding:20px 18px; }
+  .st-hero h2{ font-size:21px; }
+  .st-item-b{ padding-left:0; }
+  .st-btns .rs-btn{ flex:1 1 auto; }
+}
