@@ -78,6 +78,7 @@ const STUDENT_FAQS = [
 
 const stEsc_ = s => (typeof escapeHtml_ === 'function' ? escapeHtml_(s) : String(s == null ? '' : s));
 const ST_ICONS = {
+  chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5.5v14c-3.2-1.8-6.5-1.8-9.5-.5zM21.5 5.5c-3-1.3-6.3-1.3-9.5.5v14c3.2-1.8 6.5-1.8 9.5-.5z"/></svg>',
   steps: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M4 4v16"/></svg>',
   id: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.7 1.8-2.5 3.2-2.5s2.6.8 3.2 2.5M14.5 10h4M14.5 13h3"/></svg>',
@@ -178,7 +179,7 @@ function stPaint_(){
   const done = label => `<span class="st-done">${label || 'Done'}</span>`;
   const btn = (label, fn, ghost) => `<button type="button" class="rs-btn small${ghost ? ' ghost' : ''}" onclick="${fn}">${label}</button>`;
   // 1 Tuition
-  const payStatus = t && t.paidInFull ? 'Paid in full' : d.pay ? 'Next payment paid' : t && t.next ? `Next payment $${Number(t.next.amount).toLocaleString('en-US')} due ${stEsc_(t.next.due)}` : 'Due by 11:59 PM the night before orientation';
+  const payStatus = t && t.paidInFull ? 'Paid in full' : d.pay ? 'Next payment paid' : t && t.next ? `<span class="st-desk">Next payment </span>$${Number(t.next.amount).toLocaleString('en-US')} due ${stEsc_(t.next.due)}` : 'Due by 11:59 PM the night before orientation';
   // 2 Textbook
   const bookStatus = i.bookUs ? 'Bought through Elevate EMS' : a.pub ? 'Bought elsewhere' : `13th edition with the ${BOOK_PACKAGE}`;
   // 3 VAOEMS
@@ -190,10 +191,11 @@ function stPaint_(){
   else vaStatus = 'Have you ever had a VAOEMS login (from a prior EMT class or an agency)?';
   const seg = v => `<button type="button" class="${a.vaoems === v ? 'on' : ''}" aria-pressed="${a.vaoems === v}" onclick="stSet('vaoems', '${a.vaoems === v ? '' : v}')">${v === 'yes' ? 'Yes' : 'No'}</button>`;
   const vaAct = `<div class="st-seg" role="group" aria-label="Have you ever had a VAOEMS login?">${seg('yes')}${seg('no')}</div>`;
-  const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}">
-      <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
+  // (Dec 28, phones: no buttons; the whole row opens its pop-up, with a › on the right. Desktop keeps the buttons.)
+  const row = (on, num, title, status, act, markFn, tapFn) => `<li class="st-item ${on ? 'done' : ''}" onclick="if(stPhone_()) ${tapFn}">
+      <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<span class="st-phone">.*?<\/span>/g, '').replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
       <div class="st-main"><b>${num ? num + '. ' : ''}${title}</b></div>
-      <div class="st-act">${act}</div>${status ? `<span class="st-status">${status}</span>` : ''}</li>`; // (Dec 28: the description runs under the button too)
+      <div class="st-act">${act}</div>${status ? `<span class="st-status">${status}</span>` : ''}<span class="st-chev" aria-hidden="true">${ST_ICONS.chev}</span></li>`; // (Dec 28: the description runs under the button too)
   el.innerHTML = `
     <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
       ${i.orientAt ? `<div class="st-date">${stTile_(i.orientAt)}<p class="st-count-down">${stCountdown_(i.orientAt)}</p></div>` : ''}
@@ -207,12 +209,13 @@ function stPaint_(){
     <section class="rs-panel st-check">
       <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
       ${i.loading ? '<p class="rs-panel-empty">Loading your checklist…</p>' : ''}<ol class="st-list"${i.loading ? ' hidden' : ''}>
-        ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()')}
-        ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()')}
-        ${row(d.va, 3, 'VAOEMS account', vaStatus, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
+        ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()', 'stPayPop()')}
+        ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()', 'stBookPop()')}
+        ${row(d.va, 3, 'VAOEMS account', vaStatus, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '', 'stVaPop()')}
       </ol>
-      <div class="st-opt"${i.loading ? ' hidden' : ''}><ol class="st-list">
-        ${row(!!a.home, '', '<span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)', '', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`)}
+      <div class="st-opt"${i.loading ? ' hidden' : ''}><span class="st-opt-label st-phone">Optional</span><ol class="st-list">
+        ${row(!!a.home, '', '<span class="st-desk"><span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)</span><span class="st-phone">Add to your home screen</span>',
+          '<span class="st-phone">Use the portal like an app on your phone or tablet</span>', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`, 'stHomePop()')}
       </ol></div>
     </section>
     <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>
@@ -244,18 +247,30 @@ function stBookPop(){
       <label class="st-tick"><input type="checkbox" ${a.pub ? 'checked' : ''} onchange="stSet('pub', this.checked)"> <span>I bought the 13th edition EMT book with an unredeemed Advantage Access code elsewhere (ex. directly through the publisher)</span></label>`;
   resOpenPop_('Buy your textbook', bookButtonsHtml_() + '<div class="rs-book-sec">' + tick + '</div>', '', '');
 }
-// VAOEMS (they've had an account): confirm the login works.
+// VAOEMS: the Yes | No question (phones answer it here), then for Yes: confirm the login works.
 function stVaPop(){
   const a = stAnswers;
-  resOpenPop_('VAOEMS account', `<p>Please make sure you can log in before orientation, so we can register you with the class during the meeting. If you’ve forgotten your login or are locked out, you must resolve that beforehand.</p>
-    <label class="st-tick"><input type="checkbox" ${a.vaoemsOk ? 'checked' : ''} onchange="stSet('vaoemsOk', this.checked)"> <span>I confirmed I can log in</span></label>`, 'Open VAOEMS', VAOEMS_URL);
+  const seg = v => `<button type="button" class="${a.vaoems === v ? 'on' : ''}" aria-pressed="${a.vaoems === v}" onclick="stSet('vaoems', '${a.vaoems === v ? '' : v}')">${v === 'yes' ? 'Yes' : 'No'}</button>`;
+  const more = a.vaoems === 'yes' ? `<p>Please make sure you can log in before orientation, so we can register you with the class during the meeting. If you’ve forgotten your login or are locked out, you must resolve that beforehand.</p>
+    <label class="st-tick"><input type="checkbox" ${a.vaoemsOk ? 'checked' : ''} onchange="stSet('vaoemsOk', this.checked)"> <span>I confirmed I can log in</span></label>`
+    : a.vaoems === 'no' ? '<p>Don’t create an account beforehand. We’ll walk you through it during orientation.</p>' : '';
+  resOpenPop_('VAOEMS account', `<div class="st-va-q"><p>Have you ever had a VAOEMS login (from a prior EMT class or an agency)?</p><div class="st-seg" role="group" aria-label="Have you ever had a VAOEMS login?">${seg('yes')}${seg('no')}</div></div>${more}`,
+    a.vaoems === 'yes' ? 'Open VAOEMS' : '', VAOEMS_URL);
 }
+// Home screen (phones): the instructions, and a tick for "I added it".
+function stHomePop(){
+  const info = typeof ASSIGNMENT_INFO === 'object' && ASSIGNMENT_INFO.addToHomeScreen;
+  resOpenPop_('Add to your home screen', (info ? info.body : '') + `<label class="st-tick"><input type="checkbox" ${stAnswers.home ? 'checked' : ''} onchange="stSet('home', this.checked)"> <span>I added it to my home screen</span></label>`, '', '');
+}
+const stPhone_ = () => window.matchMedia('(max-width:700px)').matches;
 // A tick or answer: shown at once, saved a moment later (Code.gs gsSave_).
 function stSet(key, val){
   if(stAnswers[key] === val) return;
   stAnswers[key] = val;
   if(key === 'vaoems' && val !== 'yes') stAnswers.vaoemsOk = false;
   stPaint_();
+  const pop = document.getElementById('resPop'); // (the VAOEMS pop-up open: shown again with the new answer)
+  if(key === 'vaoems' && pop && pop.style.display === 'flex') stVaPop();
   clearTimeout(stSaveT);
   stSaveT = setTimeout(() => sitePost_({ type: 'gsSave', cohort: siteCohort, email: siteEmail, answers: stAnswers }).catch(err => console.error('gsSave error:', err)), 600);
 }

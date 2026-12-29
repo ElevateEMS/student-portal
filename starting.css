@@ -51,6 +51,10 @@
 .st-opt{ border-top:1px solid var(--line); }
 .st-opt[hidden]{ display:none; }
 .st-opt-h{ font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; margin-right:2px; }
+.st-chev, .st-phone{ display:none; }
+.st-va-q{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.st-va-q p{ margin:0; }
+.st-va-q .st-seg{ flex:none; }
 .st-link{ font:inherit; padding:0; border:0; background:none; color:var(--orange); font-weight:700; cursor:pointer; text-align:left; }
 /* FAQs: tap a question to open it */
 .st-faqs{ display:flex; flex-direction:column; gap:8px; }
@@ -80,8 +84,21 @@
 .rs-refund-sec h4{ margin:0 0 6px; font-size:15px; color:var(--navy); }
 @media (max-width:700px){
   #tab-starting main{ padding:16px 12px 48px; }
-  .st-item{ gap:3px 12px; }
-  .st-act .rs-btn{ min-width:72px; }
+  /* (Dec 28) Phones: tappable rows (circle | title + description | ›), no buttons; each row opens its pop-up */
+  .st-desk, .st-item > .st-act{ display:none; }
+  .st-phone{ display:inline; }
+  .st-item{ grid-template-columns:auto 1fr auto; align-items:center; gap:2px 12px; padding:11px 0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .st-item > .st-mark{ grid-row:1 / span 2; align-self:center; margin-top:0; width:22px; height:22px; pointer-events:none; }
+  .st-item > .st-mark svg{ width:13px; height:13px; }
+  .st-item > .st-main{ grid-column:2; grid-row:1; }
+  .st-item > .st-status{ grid-column:2; grid-row:2; font-size:12.5px; }
+  .st-item.done > .st-status{ color:#2f6b4a; font-weight:600; }
+  .st-main > b{ font-size:14.5px; line-height:1.3; }
+  .st-chev{ display:block; grid-column:3; grid-row:1 / span 2; align-self:center; }
+  .st-chev svg{ width:16px; height:16px; fill:none; stroke:#b8ab93; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; display:block; }
+  .st-opt-label{ display:block; padding-top:12px; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; }
+  .st-opt .st-item{ padding-top:6px; }
+  .st-va-q{ flex-direction:column; align-items:flex-start; gap:10px; }
   .st-btns .rs-btn{ flex:1 1 auto; }
 }
 /* The shared pop-up's button beside the × (index.html #resPopAct: the Steps graphic's Download) */
