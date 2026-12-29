@@ -114,7 +114,8 @@ function faqPopOpen(){ if(typeof resOpenPop_ === 'function') resOpenPop_('FAQs',
 function rsInfoPaint(){
   const el = document.getElementById('rsInfo'); if(!el || el.dataset.done) return;
   el.dataset.done = '1';
-  el.innerHTML = `<section class="rs-panel st-info-faq" aria-label="FAQs"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg></span><b>FAQs</b></div>${faqHtml_()}</section>`;
+  el.innerHTML = `<section class="rs-panel st-info-faq" aria-label="FAQs"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg></span><b>FAQs</b></div>${faqHtml_()}</section>
+    <p class="st-closing">Please don’t hesitate to reach out if you need anything throughout this process. We look forward to having a great course!</p>`;
 }
 
 // The shared pop-up (#resPop) sits inside the Resources tab; moved to the page itself so it also opens from Getting
@@ -194,11 +195,11 @@ function stPaint_(){
       <div class="st-act">${act}</div></li>`;
   el.innerHTML = `
     <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
-      ${i.orientAt ? stTile_(i.orientAt) : ''}
+      ${i.orientAt ? `<div class="st-date">${stTile_(i.orientAt)}<p class="st-count-down">${stCountdown_(i.orientAt)}</p></div>` : ''}
       <div class="st-hero-t">
         <h2>Welcome to Elevate EMS!</h2>
-        ${i.orientText ? `<p class="st-when">Your orientation is <b>${stEsc_(i.orientText)}</b></p><p class="st-count-down">${stCountdown_(i.orientAt)}</p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
-        <p class="st-sub">Your full Student Portal access opens at the start of your orientation. Until then, here’s what to do to get ready.</p>
+        ${i.orientText ? `<p class="st-when">Your orientation is <b>${stEsc_(i.orientText)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
+        <p class="st-sub">Full Student Portal access opens during orientation. Until then, here’s how to get ready.</p>
         ${i.meet ? `<div class="st-btns"><a class="rs-btn" href="${stEsc_(i.meet)}" target="_blank" rel="noopener">${ST_ICONS.video} Google Meet link</a></div>` : ''}
       </div>
     </section>

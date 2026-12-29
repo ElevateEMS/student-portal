@@ -4,17 +4,18 @@
 .rs-pop, #tab-starting{ --hm-peach:#fdf1e7; --hm-muted:#5a6b76; --hm-soft:#f4efe6; --hm-burnt:#c2611a; }
 #tab-starting main{ max-width:860px; margin:0 auto; padding:26px 16px 60px; }
 #stBody{ display:flex; flex-direction:column; gap:20px; } /* (the space between the welcome, the checklist and the FAQs) */
-.st-hero{ display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:center; background:var(--navy); color:#fff; border-radius:16px; padding:24px 26px; }
+.st-hero{ display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:center; background:var(--navy); color:#fff; border-radius:16px; padding:18px 24px; }
 .st-hero.no-date{ grid-template-columns:1fr; }
 .st-tile{ width:96px; border-radius:14px; background:#fff; overflow:hidden; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.18); }
 .st-tile-m{ display:block; background:var(--orange); color:#fff; font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:6px 0 5px; }
 .st-tile-d{ display:block; font-size:40px; font-weight:800; line-height:1; color:var(--navy); padding:10px 0 2px; }
 .st-tile-w{ display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; padding:0 0 10px; }
-.st-hero h2{ margin:0 0 8px; font-size:24px; line-height:1.2; color:#fff; }
+.st-hero h2{ margin:0 0 6px; font-size:24px; line-height:1.2; color:#fff; }
 .st-hero .st-when{ margin:0; font-size:16px; color:#e8eef2; }
 .st-hero .st-when b{ color:#fff; }
-.st-count-down{ margin:4px 0 0; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--orange); }
-.st-hero .st-sub{ margin:12px 0 0; font-size:14px; line-height:1.5; color:#b9c8d1; }
+.st-date{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+.st-count-down{ margin:0; text-align:center; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--orange); }
+.st-hero .st-sub{ margin:6px 0 0; font-size:14px; line-height:1.5; color:#b9c8d1; }
 .st-hero .rs-btn{ background:var(--orange); border-color:var(--orange); gap:8px; }
 .st-hero .rs-btn svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .st-btns{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
@@ -58,6 +59,8 @@
 .st-steps-img{ display:block; width:100%; height:auto; border-radius:10px; }
 /* Resources page: FAQs (wide) + Quick Links */
 .rs-info{ margin-top:16px; }
+/* Getting Started: the encouraging line under the FAQs */
+.st-closing{ margin:4px auto 0; max-width:640px; text-align:center; font-size:15px; line-height:1.5; color:var(--navy); }
 /* JB Learning pop-up: "Need the textbook?" under a divider */
 .rs-book-sec{ border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
 .rs-book-sec h4{ margin:0 0 6px; font-size:15px; color:var(--navy); }
