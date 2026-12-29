@@ -25,11 +25,11 @@ const REFUND_HTML = '<p>If you withdraw within one week of the course start date
 
 // The FAQs (from the website's Student Resources page, Dec 2026; Student Portal + JB Learning reworded to match the syllabus).
 const STUDENT_FAQS = [
-  ['What are the steps to become a certified EMT?',
+  ['What are the steps to become an EMT?',
     '<p>To earn your EMT certification, you’ll complete three main steps:</p>'
-    + '<p><b>Step 1: Pass the Course</b><br>You must finish all online coursework, meet all deadlines, and score at least 80% on your final exam to pass the course.</p>'
-    + '<p><b>Step 2: Pass the Psychomotor (Skills) Exam</b><br>During Academy Week, you’ll complete hands-on skill testing in both Medical and Trauma scenarios. You must pass all required skills to move on to Step 3.</p>'
-    + '<p><b>Step 3: Pass the NREMT Cognitive Exam</b><br>Once you’ve completed the course and passed your psychomotor exam, you’ll be eligible to self-schedule your NREMT written exam (cognitive exam) through the National Registry of EMTs. Our course/exams prepare you for this!</p>'
+    + '<p><b>Step 1: Pass the Course</b><br>You must finish all online coursework, meet all deadlines, score at least 80% on your final exam and at least 80% in the course overall, and pass your Academy Week skills sign-offs.</p>'
+    + '<p><b>Step 2: Pass the Psychomotor (Skills) Exam</b><br>On the last day of Academy Week, you’ll take the VAOEMS psychomotor exam, where you must pass one Medical scenario and one Trauma scenario. You must pass both to move on to Step 3.</p>'
+    + '<p><b>Step 3: Pass the NREMT Cognitive Exam</b><br>Once you’ve completed the course and passed your psychomotor exam, you’ll be eligible to self-schedule your NREMT written (cognitive) exam at a Pearson VUE testing site. Our course prepares you for this exam!</p>'
     , 'steps'],
   ['What do I use this Student Portal for?',
     '<p>Before orientation, this portal is where you’ll complete your Getting Started checklist (tuition, textbook, and VAOEMS) and find answers to common questions. Once your orientation begins, it becomes your online classroom (Learning Management System), where you’ll:</p>'
