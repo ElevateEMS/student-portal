@@ -48,7 +48,7 @@
 .st-book-note{ background:var(--cream-deep); border-radius:10px; padding:10px 12px; }
 .st-tick{ display:flex; align-items:flex-start; gap:8px; margin:10px 0 2px; font-size:14px; font-weight:600; color:var(--navy); cursor:pointer; line-height:1.45; }
 .st-tick input{ width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--navy); }
-.st-opt{ border-top:1px solid var(--line); }
+.st-opt{ border-top:1px solid var(--line); margin-top:-12px; } /* (cancels the panel's 12px gap: same space under VAOEMS as under the other rows) */
 .st-opt[hidden]{ display:none; }
 .st-opt-h{ font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; margin-right:2px; }
 .st-chev, .st-phone{ display:none; }
