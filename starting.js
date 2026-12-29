@@ -78,6 +78,7 @@ const STUDENT_FAQS = [
 
 const stEsc_ = s => (typeof escapeHtml_ === 'function' ? escapeHtml_(s) : String(s == null ? '' : s));
 const ST_ICONS = {
+  cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>',
   chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.3-1.3 9.5.5v14c-3.2-1.8-6.5-1.8-9.5-.5zM21.5 5.5c-3-1.3-6.3-1.3-9.5.5v14c3.2-1.8 6.5-1.8 9.5-.5z"/></svg>',
   steps: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M4 4v16"/></svg>',
@@ -202,9 +203,9 @@ function stPaint_(){
       <div class="st-hero-t">
         <h2>Welcome to Elevate EMS!</h2>
         ${i.orientAt ? `<p class="st-when">Your orientation is <b>${stCountdown_(i.orientAt)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
-        <p class="st-sub">Full Student Portal access opens during orientation. Until then, here’s how to get ready.</p>
-        ${i.meet ? `<div class="st-btns"><a class="rs-btn" href="${stEsc_(i.meet)}" target="_blank" rel="noopener">${ST_ICONS.video} Google Meet link</a></div>` : ''}
+        <p class="st-sub">Full Student Portal access opens during orientation. Until then, here’s how to get ready.${i.orientAt ? ' <button type="button" class="st-link st-phone" onclick="stCalendar()">Add to calendar</button>' : ''}</p>
       </div>
+      ${i.orientAt ? `<button type="button" class="rs-btn st-cal-btn" onclick="stCalendar()">${ST_ICONS.cal} Add to calendar</button>` : ''}
     </section>
     <section class="rs-panel st-check">
       <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
@@ -230,6 +231,18 @@ function stCountdown_(at){
   const day = x => { const d = new Date(x); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
   const n = Math.round((day(at) - day(Date.now())) / 864e5);
   return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+}
+// Add to calendar (Dec 29): their orientation as a calendar event (.ics), 4 hours. No Meet link (shared only once they've paid).
+function stCalendar(){
+  const at = (stInfo || {}).orientAt; if(!at) return;
+  const f = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Elevate EMS//Student Portal//EN', 'BEGIN:VEVENT',
+    'UID:orientation-' + at + '@elevateemsacademy.com', 'DTSTAMP:' + f(Date.now()), 'DTSTART:' + f(at), 'DTEND:' + f(at + 4 * 36e5),
+    'SUMMARY:Elevate EMS Orientation', 'DESCRIPTION:Your Elevate EMS orientation (virtual). Full Student Portal access opens at the start. Portal: https://student.elevateemsacademy.com',
+    'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Elevate EMS Orientation', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'Elevate EMS Orientation.ics';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60e3);
 }
 // The time under the date tile (Dec 28): from the orientation text ("… at 6:30 PM"), else from the start time (Eastern).
 function stTime_(i){
