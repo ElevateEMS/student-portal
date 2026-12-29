@@ -3627,13 +3627,21 @@ function essRefresh_(){
 const essReady_ = () => !!document.getElementById('essAgree') && document.getElementById('essAgree').checked && clinAckOk_('ess') && essCount_() > 0 && essShifts_().length >= essCount_();
 function essMail(){
   if(!essReady_()) return;
-  const s = essEmail_(); siteAct('Clinical', 'ESS email (opened)');
+  const s = essEmail_(); siteAct('Clinical', 'ESS email (opened)'); essRecord_();
   window.location.href = 'mailto:' + s.to + '?cc=' + encodeURIComponent(s.cc) + '&subject=' + encodeURIComponent(s.subject) + '&body=' + encodeURIComponent(s.body);
 }
 function essGmail(){
   if(!essReady_()) return;
-  const s = essEmail_(); siteAct('Clinical', 'ESS email (Gmail)');
+  const s = essEmail_(); siteAct('Clinical', 'ESS email (Gmail)'); essRecord_();
   window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(s.to) + '&cc=' + encodeURIComponent(s.cc) + '&su=' + encodeURIComponent(s.subject) + '&body=' + encodeURIComponent(s.body), '_blank', 'noopener');
+}
+// (Dec 29) Writing the ESS email = their Clinical Request: once per visit to the page, the script marks Clinicals Scheduled
+// (Requested) and the Admin app's Clinical site "ESS".
+let essRecorded_ = false;
+function essRecord_(){
+  if(essRecorded_ || sitePreview) return; essRecorded_ = true;
+  sitePost_({ type: 'essRequested', cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword })
+    .then(() => markRideAlongsScheduled_({ how: 'Requested', agency: 'ESS' })).catch(err => { essRecorded_ = false; console.error('essRecord_ error:', err); });
 }
 async function essCopyPart(k, btn){
   const v = essEmail_()[k];
@@ -7241,6 +7249,7 @@ function markRideAlongsScheduled_(info){
   const done = document.getElementById('raScheduleDone');
   done.innerHTML = info.how === 'Self Scheduled'
     ? '✓ Self-scheduled' + (info.agency ? ' with <b>' + escapeHtml_(info.agency) + '</b>' : '') + ' on ' + escapeHtml_(when) + '.'
+    : info.agency === 'ESS' ? '✓ ESS email written on ' + escapeHtml_(when) + '. Wait for Julie\u2019s confirmation email before going to a shift.'
     : '✓ Clinical Request submitted on ' + escapeHtml_(when) + '. We\u2019ll reach out by email with your clinical site.';
   done.style.display = '';
   document.getElementById('raScheduleForm').style.display = 'none';
