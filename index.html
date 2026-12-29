@@ -1307,7 +1307,7 @@
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
-<link rel="stylesheet" href="contacts.css?v=36">
+<link rel="stylesheet" href="contacts.css?v=37">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -2648,7 +2648,7 @@
     <label class="ess-sub" for="essCount">Number of shifts you’d like</label>
     <span class="opt-note">Suggested: 2-3 to start.</span>
     <input type="number" id="essCount" class="ess-count" min="1" max="5" placeholder="e.g. 2" oninput="essRefresh_()">
-    <p class="ess-sub">Dates/times you’re available <span>(list more options than the number of shifts you want, so ESS can fit you in; times fill in from the station’s hours, and you can shorten them)</span></p>
+    <p class="ess-sub">Dates/times you’re available <span>(we suggest you list more options than the number of shifts you want, so ESS can fit you in; times fill in from the station’s hours, and you can shorten them)</span></p>
     <div class="ess-shifts" id="essShifts"></div>
     <button type="button" class="ess-add" onclick="essAddShift()">+ Add another shift</button>
     <div class="ess-mail-btns">
@@ -3541,26 +3541,60 @@ function essAddShift(){
   const min = new Date(); min.setDate(min.getDate() + 7);
   const row = document.createElement('div'); row.className = 'ess-row';
   row.innerHTML = `<select aria-label="Station" onchange="essStation_(this)"><option value="">Station</option>${ESS_STATIONS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
-    <input type="date" aria-label="Date" min="${essIso_(min)}" onchange="essRefresh_()">
-    <span class="ess-times"><input type="time" aria-label="Start time" step="900" onchange="essRefresh_()"><i>to</i><input type="time" aria-label="End time" step="900" onchange="essRefresh_()"></span>
+    <button type="button" class="pk-f pk-date empty" data-min="${essIso_(min)}" data-v="" onclick="pkDate(this)">Pick a date</button>
+    <span class="ess-times"><button type="button" class="pk-f pk-time empty" data-v="" onclick="pkTime(this, 'Start time')">Start</button><i>to</i><button type="button" class="pk-f pk-time empty" data-v="" onclick="pkTime(this, 'End time')">End</button></span>
     <button type="button" class="ess-rm" aria-label="Remove this shift" onclick="this.parentNode.remove(); essRefresh_()">×</button>`;
   box.appendChild(row); essRefresh_();
 }
 function essStation_(sel){
-  const st = ESS_STATIONS.find(x => x[0] === sel.value), [a, b] = sel.parentNode.querySelectorAll('input[type=time]');
-  if(st){ a.min = b.min = st[2]; a.max = b.max = st[3]; if(!a.value || a.value < st[2] || a.value > st[3]) a.value = st[2]; if(!b.value || b.value < st[2] || b.value > st[3]) b.value = st[3]; }
+  const st = ESS_STATIONS.find(x => x[0] === sel.value), [a, b] = sel.parentNode.querySelectorAll('.pk-time');
+  if(st) [[a, st[2]], [b, st[3]]].forEach(([el, dflt]) => { el.dataset.min = st[2]; el.dataset.max = st[3]; const v = el.dataset.v; pkSetTime_(el, !v || v < st[2] || v > st[3] ? dflt : v); });
   essRefresh_();
 }
 // The filled-in shifts (station, date, a start before the end, inside the station's hours, not sooner than a week out).
 function essShifts_(){
   const min = essIso_(new Date(Date.now() + 7 * 864e5));
   return [...document.querySelectorAll('#essShifts .ess-row')].map(r => {
-    const st = ESS_STATIONS.find(x => x[0] === r.querySelector('select').value), d = r.querySelector('input[type=date]').value, [a, b] = [...r.querySelectorAll('input[type=time]')].map(x => x.value);
+    const st = ESS_STATIONS.find(x => x[0] === r.querySelector('select').value), d = r.querySelector('.pk-date').dataset.v, [a, b] = [...r.querySelectorAll('.pk-time')].map(x => x.dataset.v);
     if(!st || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < min || !a || !b || a >= b || a < st[2] || b > st[3]) return null;
     const [, m, day] = d.split('-').map(Number), name = st[1].startsWith('Middlesex') ? st[0] + ' (Middlesex)' : st[0];
     return name + ' on ' + m + '/' + day + ' ' + a.replace(':', '') + '-' + b.replace(':', '');
   }).filter(Boolean);
 }
+// (Dec 29) Our own date and time pickers: a small card over the page instead of the phone's / browser's own picker.
+let pk_ = null;
+function pkShow_(html){
+  let o = document.getElementById('pkPop');
+  if(!o){ o = document.createElement('div'); o.id = 'pkPop'; o.className = 'ai-modal-overlay pk-pop'; o.addEventListener('click', e => { if(e.target === o) pkClose_(); }); document.body.appendChild(o); }
+  o.innerHTML = '<div class="pk-card" role="dialog" aria-modal="true">' + html + '</div>'; o.style.display = 'flex'; document.body.style.overflow = 'hidden';
+}
+function pkClose_(){ const o = document.getElementById('pkPop'); if(o) o.style.display = 'none'; document.body.style.overflow = ''; pk_ = null; }
+const pkDayFmt_ = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+const pkTimeFmt_ = t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+function pkDate(btn){ pk_ = { el: btn, month: (btn.dataset.v || btn.dataset.min).slice(0, 7) }; pkDrawDate_(); }
+function pkDrawDate_(){
+  const [y, m] = pk_.month.split('-').map(Number), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), min = pk_.el.dataset.min || '', v = pk_.el.dataset.v, today = essIso_(new Date());
+  const cells = Array.from({ length: first.getDay() }, () => '<span></span>');
+  for(let i = 1; i <= days; i++){ const iso = essIso_(new Date(y, m - 1, i)), off = min && iso < min;
+    cells.push(`<button type="button" class="${iso === v ? 'on' : ''}${iso === today ? ' today' : ''}" ${off ? 'disabled' : `onclick="pkPickDate('${iso}')"`}>${i}</button>`); }
+  while(cells.length < 42) cells.push('<span></span>');
+  const prevOk = !min || essIso_(new Date(y, m - 1, 0)) >= min;
+  pkShow_(`<div class="pk-head"><button type="button" onclick="pkNav(-1)" ${prevOk ? '' : 'disabled'} aria-label="Previous month">‹</button><b>${first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b><button type="button" onclick="pkNav(1)" aria-label="Next month">›</button></div>
+    <div class="pk-grid">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}</div>
+    <div class="pk-foot"><span>${min ? 'Dates start 1 week out' : ''}</span><button type="button" class="link" onclick="pkClose_()">Cancel</button></div>`);
+}
+function pkNav(n){ const [y, m] = pk_.month.split('-').map(Number); pk_.month = essIso_(new Date(y, m - 1 + n, 1)).slice(0, 7); pkDrawDate_(); }
+function pkPickDate(iso){ const b = pk_.el; b.dataset.v = iso; b.textContent = pkDayFmt_(iso); b.classList.remove('empty'); pkClose_(); essRefresh_(); }
+function pkSetTime_(el, t){ el.dataset.v = t || ''; el.textContent = t ? pkTimeFmt_(t) : (/Start/.test(el.getAttribute('onclick')) ? 'Start' : 'End'); el.classList.toggle('empty', !t); }
+function pkTime(btn, title){
+  const mn = btn.dataset.min, mx = btn.dataset.max;
+  if(!mn){ pkShow_('<p class="pk-msg">Pick a station first, and its hours will fill in.</p><div class="pk-foot"><span></span><button type="button" class="link" onclick="pkClose_()">OK</button></div>'); return; }
+  pk_ = { el: btn }; const list = [];
+  for(let t = +mn.slice(0, 2) * 60 + +mn.slice(3); t <= +mx.slice(0, 2) * 60 + +mx.slice(3); t += 30) list.push(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'));
+  pkShow_(`<p class="pk-title">${title}</p><div class="pk-times">${list.map(t => `<button type="button" class="${t === btn.dataset.v ? 'on' : ''}" onclick="pkPickTime('${t}')">${pkTimeFmt_(t)}</button>`).join('')}</div>
+    <div class="pk-foot"><span></span><button type="button" class="link" onclick="pkClose_()">Cancel</button></div>`);
+}
+function pkPickTime(t){ pkSetTime_(pk_.el, t); pkClose_(); essRefresh_(); }
 const essCount_ = () => { const n = parseInt((document.getElementById('essCount') || {}).value, 10); return n >= 1 && n <= 5 ? n : 0; };
 function essEmail_(){
   const name = siteName || 'Your Name', lines = essShifts_(), n = essCount_();
