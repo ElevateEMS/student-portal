@@ -5684,6 +5684,9 @@ function forceReturnToLogin(){
   });
   gate.addEventListener('focusout', () => setTimeout(() => { if(!(gate.contains(document.activeElement) && field(document.activeElement))) gate.classList.remove('typing'); }, 150));
 })();
+// (Dec 29) A refresh always opens on Course Content, so start at the top: the browser doesn't put back the old scroll spot.
+try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(e){}
+window.addEventListener('pageshow', () => window.scrollTo(0, 0));
 (function(){ // (that message, after the reload)
   try{ const m = JSON.parse(sessionStorage.getItem('siteOutMsg') || 'null'); if(!m) return; sessionStorage.removeItem('siteOutMsg');
     const show = () => { const st = document.getElementById('site-login-status'); if(st){ st.textContent = m.t; st.className = m.c; } };
