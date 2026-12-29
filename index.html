@@ -778,6 +778,7 @@
     box-sizing:border-box;
     overflow-y:auto; /* makes content that overflows via align-items:center scrollable instead of clipped — without this, the portion of a taller-than-viewport card that centering pushes above the container's top edge becomes permanently unreachable */
   }
+  #site-login-gate.typing{ padding-bottom:60vh; } /* (phones: room to scroll the box above the keyboard; see the focusin listener) */
   .login-card{
     background:var(--white);
     border-radius:16px;
@@ -5401,6 +5402,19 @@ function forceReturnToLogin(){
     location.reload();
   }, 400);
 }
+// Phones and tablets (Dec 28): the keyboard (and iOS's ˄ ˅ ✓ bar above it) covered the email box. While a box on the
+// sign-in screen is being typed in, there's room below the card, and the box is scrolled to the middle of what's left.
+(function(){
+  const gate = document.getElementById('site-login-gate'); if(!gate) return;
+  const field = el => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  gate.addEventListener('focusin', e => {
+    if(!field(e.target)) return;
+    if(!(isMobileDevice_() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) return;
+    gate.classList.add('typing');
+    setTimeout(() => { if(document.activeElement === e.target) e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+  });
+  gate.addEventListener('focusout', () => setTimeout(() => { if(!(gate.contains(document.activeElement) && field(document.activeElement))) gate.classList.remove('typing'); }, 150));
+})();
 (function(){ // (that message, after the reload)
   try{ const m = JSON.parse(sessionStorage.getItem('siteOutMsg') || 'null'); if(!m) return; sessionStorage.removeItem('siteOutMsg');
     const show = () => { const st = document.getElementById('site-login-status'); if(st){ st.textContent = m.t; st.className = m.c; } };
