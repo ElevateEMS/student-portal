@@ -201,11 +201,10 @@ function stPaint_(){
     <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
       ${i.orientAt ? `<div class="st-date">${stTile_(i.orientAt)}<p class="st-count-down">${stEsc_(stTime_(i))}</p></div>` : ''}
       <div class="st-hero-t">
-        <h2>Welcome to Elevate EMS!</h2>
+        <div class="st-hero-top"><h2>Welcome to Elevate EMS!</h2>${i.orientAt ? `<button type="button" class="rs-btn small st-cal-btn" onclick="stCalendar()">${ST_ICONS.cal} Add to calendar</button>` : ''}</div>
         ${i.orientAt ? `<p class="st-when">Your orientation is <b>${stCountdown_(i.orientAt)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
         <p class="st-sub">Full Student Portal access opens during orientation. Until then, here’s how to get ready.${i.orientAt ? ' <button type="button" class="st-link st-phone" onclick="stCalendar()">Add to calendar</button>' : ''}</p>
       </div>
-      ${i.orientAt ? `<button type="button" class="rs-btn st-cal-btn" onclick="stCalendar()">${ST_ICONS.cal} Add to calendar</button>` : ''}
     </section>
     <section class="rs-panel st-check">
       <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
