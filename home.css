@@ -4,16 +4,6 @@
 #tab-resources{ --hm-peach:#fdf1e7; --hm-peach-line:#f4d3b6; --hm-peach-bar:#f6dcc2; --hm-muted:#5a6b76; --hm-soft:#f4efe6;
   --hm-ok:#1e7e34; --hm-ok-bg:#e6f4ea; --hm-low:#a34e14; --hm-burnt:#c2611a; }
 
-/* ---------- Add to Home Screen card (phones / tablets in a browser; hmA2hsShow in index.html) ---------- */
-.hm-a2hs{ width:calc(100% - 48px); max-width:992px; margin:20px auto 0; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 14px;
-  background:var(--white); border:1px solid var(--line); border-radius:12px; }
-.hm-a2hs[hidden]{ display:none; }
-.hm-a2hs-ic{ flex:none; width:34px; height:34px; border-radius:9px; background:var(--hm-peach); display:flex; align-items:center; justify-content:center; }
-.hm-a2hs-ic svg{ width:19px; height:19px; fill:none; stroke:var(--hm-burnt); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.hm-a2hs-t{ flex:1; min-width:0; font-size:13.5px; font-weight:600; color:var(--navy); line-height:1.35; }
-.hm-a2hs-how{ flex:none; border:1px solid var(--navy); background:var(--white); color:var(--navy); border-radius:9px; padding:7px 14px; font:700 13px 'Manrope',sans-serif; cursor:pointer; }
-.hm-a2hs-x{ flex:none; width:34px; height:34px; border:0; background:none; color:var(--hm-muted); font-size:22px; line-height:1; cursor:pointer; border-radius:8px; }
-.hm-a2hs-x:hover{ background:var(--hm-soft); }
 
 /* ---------- Progress card ---------- */
 .hm-progress{ width:calc(100% - 48px); max-width:992px; margin:24px auto 0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); background:var(--hm-peach); border:1px solid var(--hm-peach-line);

@@ -39,19 +39,22 @@
 .st-book-note{ background:var(--cream-deep); border-radius:10px; padding:10px 12px; }
 .st-tick{ display:flex; align-items:flex-start; gap:8px; margin:10px 0 2px; font-size:14px; font-weight:600; color:var(--navy); cursor:pointer; line-height:1.45; }
 .st-tick input{ width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--navy); }
+.st-opt{ border-top:1px solid var(--line); margin-top:4px; padding-top:12px; }
+.st-opt[hidden]{ display:none; }
+.st-opt-h{ display:block; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; }
 .st-link{ font:inherit; padding:0; border:0; background:none; color:var(--orange); font-weight:700; cursor:pointer; text-align:left; }
 /* FAQs: tap a question to open it */
-.st-faqs{ display:flex; flex-direction:column; }
-.st-faq{ border-top:1px solid var(--line); }
-.st-faq:first-child{ border-top:0; }
-.st-faq summary{ list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; display:flex; align-items:center; gap:12px; font-size:15px; font-weight:700; color:var(--navy); line-height:1.35; }
+.st-faqs{ display:flex; flex-direction:column; gap:8px; }
+.st-faq{ background:var(--cream); border:1px solid transparent; border-radius:10px; }
+.st-faq[open]{ background:#fff; border-color:var(--line); }
+.st-faq summary{ list-style:none; cursor:pointer; padding:13px 44px 13px 16px; position:relative; display:flex; align-items:center; gap:12px; font-size:15px; font-weight:700; color:var(--navy); line-height:1.35; }
 .st-q{ flex:1; min-width:0; }
 .st-faq-act{ display:none; flex:none; }
 .st-faq[open] .st-faq-act{ display:inline-flex; }
 .st-faq summary::-webkit-details-marker{ display:none; }
-.st-faq summary::after{ content:'+'; position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:22px; font-weight:400; color:var(--orange); }
+.st-faq summary::after{ content:'+'; position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:22px; font-weight:400; color:var(--orange); }
 .st-faq[open] summary::after{ content:'\2013'; }
-.st-faq-a{ padding:0 0 14px; font-size:14px; line-height:1.6; color:var(--navy); }
+.st-faq-a{ padding:0 16px 14px; font-size:14px; line-height:1.6; color:var(--navy); }
 .st-faq-a p{ margin:0 0 8px; }
 .st-faq-a ul{ margin:0 0 8px; padding-left:20px; }
 .st-faq-a a{ color:var(--orange); font-weight:700; }

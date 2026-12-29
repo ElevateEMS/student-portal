@@ -35,7 +35,7 @@ const STUDENT_FAQS = [
     '<p>Before orientation, this portal is where you’ll complete your Getting Started checklist (tuition, textbook, and VAOEMS) and find answers to common questions. Once your orientation begins, it becomes your online classroom (Learning Management System), where you’ll:</p>'
     + '<ul><li>Watch pre-recorded lectures and PowerPoint presentations, and use the study guides</li><li>View and review the required skills demonstration videos</li>'
     + '<li>Submit assignments and paperwork (e.g., patient contacts)</li><li>Take quizzes and module exams, and view your course grade</li></ul>'
-    + '<p>You’ll log in regularly, so you might benefit from adding it to your phone’s home screen as a mobile app.</p>'],
+    + '<p>You’ll log in regularly, so you might benefit from adding it to your phone’s home screen as a mobile app. <button type="button" class="st-link" onclick="showInfoModal(\'addToHomeScreen\')">How to add it to your home screen</button></p>'],
   ['What do I use JB Learning for?',
     '<p>JB Learning (Navigate) is where you’ll access your digital textbook and audiobook, and Navigate TestPrep (the NREMT practice exam system).</p>'],
   ['What do I need to do before orientation?',
@@ -190,7 +190,7 @@ function stPaint_(){
   const change = a.vaoems ? ` <button type="button" class="st-link" onclick="stSet('vaoems', '')">Change answer</button>` : '';
   const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}">
       <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
-      <div class="st-main"><b>${num}. ${title}</b><span class="st-status">${status}</span></div>
+      <div class="st-main"><b>${num ? num + '. ' : ''}${title}</b><span class="st-status">${status}</span></div>
       <div class="st-act">${act}</div></li>`;
   el.innerHTML = `
     <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
@@ -209,9 +209,12 @@ function stPaint_(){
         ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()')}
         ${row(d.va, 3, 'VAOEMS account', vaStatus + change, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
       </ol>
+      <div class="st-opt"${i.loading ? ' hidden' : ''}><span class="st-opt-h">Optional</span><ol class="st-list">
+        ${row(!!a.home, '', 'Add the portal to your home screen', 'On your phone and/or iPad, if you’d like', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`)}
+      </ol></div>
     </section>
     <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>
-    <p class="st-closing">Please don’t hesitate to reach out if you need anything throughout this process. We look forward to having a great course!</p>`;
+    <p class="st-closing">Please don’t hesitate to reach out if you need anything throughout this process.<br>We look forward to having a great course!</p>`;
 }
 // The orientation date as a calendar page (month, day, weekday), and how far away it is.
 function stTile_(at){
