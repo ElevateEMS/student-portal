@@ -44,6 +44,8 @@ const STUDENT_FAQS = [
     '<p>Orientation is a mandatory virtual session held on the course start date. During this session, we will:</p>'
     + '<ul><li>Review course expectations</li><li>Collect required paperwork</li><li>Walk you through how to join the course on JB Learning</li><li>Show you how to navigate the Student Portal and JB Learning</li></ul>'
     + '<p>You will not be allowed to begin the course until this session is completed and all required documents are submitted.</p>'],
+  ['How long is orientation?',
+    '<p>We schedule 4 hours for orientation because we have to report the maximum time it could take to the VAOEMS. It usually runs about 2.5 hours, but the timing truly depends on how many questions students ask during the meeting. You must attend the entire session. If you can\u2019t make it, please contact our staff as soon as possible to schedule a custom orientation (a $100 fee applies).</p>'],
   ['What if I don’t already have a CPR certification?',
     '<p><b>No problem at all!</b> You do not need your CPR certification to enroll or begin the classroom portion of the course. However, a valid BLS CPR certification is a mandatory requirement to graduate.</p>'
     + '<p>To make this as easy as possible, Elevate EMS will host two separate in-person skills check-off days depending on your timeline:</p>'
@@ -68,7 +70,8 @@ const STUDENT_FAQS = [
     + '<p><b>Step 1: Pass the Course</b><br>You must finish all online coursework, meet all deadlines, and score at least 80% on your final exam to pass the course.</p>'
     + '<p><b>Step 2: Pass the Psychomotor (Skills) Exam</b><br>During Academy Week, you’ll complete hands-on skill testing in both Medical and Trauma scenarios. You must pass all required skills to move on to Step 3.</p>'
     + '<p><b>Step 3: Pass the NREMT Cognitive Exam</b><br>Once you’ve completed the course and passed your psychomotor exam, you’ll be eligible to self-schedule your NREMT written exam (cognitive exam) through the National Registry of EMTs. Our course/exams prepare you for this!</p>'
-    + '<p>Your first NREMT attempt is covered by VAOEMS.</p>'],
+    + '<p>Your first NREMT attempt is covered by VAOEMS.</p>'
+    + '<p><button type="button" class="rs-btn small ghost" onclick="stepsOpen()">View the steps graphic</button></p>'],
   ['What happens if I don’t pass a test or skills check-off on the first try?',
     '<p>We’re here to support your success—and we’ve built in structured opportunities for growth and remediation.</p>'
     + '<p><b>Course Quizzes and Exams</b></p><ul><li>Quizzes are open-note and designed to reinforce learning.</li><li>We provide study guides, review materials, and weekly coaching to help you succeed in the course and with your quizzes/exams.</li>'
@@ -100,7 +103,7 @@ function bookButtonsHtml_(){
 }
 function stepsOpen(){
   if(typeof resOpenPop_ !== 'function') { window.open(STEPS_IMG, '_blank'); return; }
-  resOpenPop_('Steps to Become an EMT', `<img class="st-steps-img" src="${STEPS_IMG}" alt="Steps to obtain your Virginia EMT and NREMT: 1 pass the class (watch lectures, take quizzes and exams, review all skills), patient contacts (attend ride alongs, obtain 10 patient contacts, fill out and upload required paperwork), Academy Week (attend, review and practice, get signed off on all skills); 2 psychomotor exam (pass a medical and a trauma patient scenario); 3 NREMT exam (schedule with Pearson Vue and pass).">`, '', '');
+  resOpenPop_('Steps to Become an EMT', `<div class="st-btns st-steps-save"><button type="button" class="rs-btn small" onclick="triggerFileDownload_('${STEPS_IMG}', 'Steps to Become an EMT.jpg', 'image/jpeg')">Save</button></div><img class="st-steps-img" src="${STEPS_IMG}" alt="Steps to obtain your Virginia EMT and NREMT: 1 pass the class (watch lectures, take quizzes and exams, review all skills), patient contacts (attend ride alongs, obtain 10 patient contacts, fill out and upload required paperwork), Academy Week (attend, review and practice, get signed off on all skills); 2 psychomotor exam (pass a medical and a trauma patient scenario); 3 NREMT exam (schedule with Pearson Vue and pass).">`, '', '');
 }
 function vaoemsOpen(){
   if(typeof resOpenPop_ !== 'function') { window.open(VAOEMS_URL, '_blank'); return; }
@@ -112,12 +115,13 @@ function faqPopOpen(){ if(typeof resOpenPop_ === 'function') resOpenPop_('FAQs',
 function rsInfoPaint(){
   const el = document.getElementById('rsInfo'); if(!el || el.dataset.done) return;
   el.dataset.done = '1';
-  el.innerHTML = `<section class="rs-panel st-info-faq" aria-label="FAQs"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg></span><b>FAQs</b></div>${faqHtml_()}</section>
-    <section class="rs-panel st-info-links" aria-label="Quick Links"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><b>Quick Links</b></div>
-      <button type="button" class="hm-tile rs-card" onclick="stepsOpen()"><span class="hm-tile-ic">${ST_ICONS.steps}</span><span class="hm-tile-t"><b>Steps to Become an EMT</b></span>${ST_ICONS.go}</button>
-      <button type="button" class="hm-tile rs-card" onclick="vaoemsOpen()"><span class="hm-tile-ic">${ST_ICONS.id}</span><span class="hm-tile-t"><b>VAOEMS</b><span>Verify your login if you’ve ever had an account</span></span>${ST_ICONS.go}</button>
-    </section>`;
+  el.innerHTML = `<section class="rs-panel st-info-faq" aria-label="FAQs"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg></span><b>FAQs</b></div>${faqHtml_()}</section>`;
 }
+
+// The shared pop-up (#resPop) sits inside the Resources tab; moved to the page itself so it also opens from Getting
+// Started (its colors come along: starting.css .rs-pop).
+(function(){ const move = () => { const p = document.getElementById('resPop'); if(p && p.parentElement !== document.body) document.body.appendChild(p); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', move); else move(); })();
 
 /* ---- Getting Started ---- */
 let stInfo = null, stAnswers = {}, stSaveT = null, stSwitchT = null, stLoading = false;
@@ -168,67 +172,69 @@ function stPaint_(){
   const el = document.getElementById('stBody'); if(!el || !stInfo) return;
   const i = stInfo, a = stAnswers, d = stDone_(), n = [d.pay, d.book, d.va].filter(Boolean).length, t = i.tuition;
   const first = typeof siteFirstName_ === 'function' ? siteFirstName_(siteName) : '';
-  const mark = on => `<span class="st-mark ${on ? 'on' : ''}">${on ? ST_ICONS.check : ''}</span>`;
-  const box = (key, label, on) => `<label class="st-tick"><input type="checkbox" ${on ? 'checked' : ''} onchange="stSet('${key}', this.checked)"> <span>${label}</span></label>`;
+  const done = label => `<span class="st-done">${label || 'Done'}</span>`;
+  const btn = (label, fn, ghost) => `<button type="button" class="rs-btn small${ghost ? ' ghost' : ''}" onclick="${fn}">${label}</button>`;
   // 1 Tuition
-  let pay;
-  if(t && t.paidInFull) pay = '<p class="st-ok">You’ve paid your tuition in full. Thank you!</p>';
-  else if(d.pay) pay = '<p class="st-ok">Your next payment is in. Thank you!</p>';
-  else pay = `<p>${t && t.next ? `Your next payment (<b>$${Number(t.next.amount).toLocaleString('en-US')}</b>) is due <b>${stEsc_(t.next.due)}</b>.` : 'Your next tuition payment is due by 11:59 PM the night before orientation.'}</p>
-    <div class="st-btns"><a class="rs-btn" href="${PAYMENT_URL}" target="_blank" rel="noopener">Payment Portal</a></div>`;
-  pay += `<details class="st-mini"><summary>Refund policy</summary><div>${REFUND_HTML}</div></details>`;
+  const payStatus = t && t.paidInFull ? 'Paid in full' : d.pay ? 'Next payment paid' : t && t.next ? `Next payment $${Number(t.next.amount).toLocaleString('en-US')} due ${stEsc_(t.next.due)}` : 'Due by 11:59 PM the night before orientation';
   // 2 Textbook
-  const book = i.bookUs ? '<p class="st-ok">You bought your textbook through Elevate EMS. Your access will be provided before orientation.</p>'
-    : bookButtonsHtml_() + box('pub', 'I bought it from the publisher', a.pub);
+  const bookStatus = i.bookUs ? 'Bought through Elevate EMS' : a.pub ? 'Bought elsewhere (13th edition, unredeemed Advantage Access)' : `13th edition with the ${BOOK_PACKAGE}`;
   // 3 VAOEMS
-  const pick = (v, label) => `<button type="button" class="st-pick ${a.vaoems === v ? 'on' : ''}" onclick="stSet('vaoems', '${v}')">${label}</button>`;
-  let va = `<p>Have you ever had a VAOEMS login (from a prior EMT class or an agency)?</p><div class="st-picks">${pick('yes', 'Yes')}${pick('no', 'No')}</div>`;
-  if(a.vaoems === 'yes') va += `<p>Please confirm you can log in before orientation, so we can register you with the class during orientation. If you forgot your login or are locked out, you must resolve this before orientation.</p>
-    <div class="st-btns"><a class="rs-btn ghost" href="${VAOEMS_URL}" target="_blank" rel="noopener">Open VAOEMS</a></div>${box('vaoemsOk', 'I confirmed I can log in', a.vaoemsOk)}`;
-  if(a.vaoems === 'no') va += '<p class="st-ok">Great. Please don’t create an account beforehand. We’ll walk you through it during orientation.</p>';
-  const item = (on, num, title, body) => `<li class="st-item ${on ? 'done' : ''}"><div class="st-item-h">${mark(on)}<b>${num}. ${title}</b></div><div class="st-item-b">${body}</div></li>`;
+  let vaStatus, vaAct;
+  if(a.vaoems === 'yes' && a.vaoemsOk){ vaStatus = 'You confirmed you can log in'; vaAct = done(); }
+  else if(a.vaoems === 'yes'){ vaStatus = 'Please confirm you can log in before orientation'; vaAct = btn('Confirm login', 'stVaPop()'); }
+  else if(a.vaoems === 'no'){ vaStatus = 'Don’t create an account beforehand. We’ll walk you through it during orientation.'; vaAct = done(); }
+  else { vaStatus = 'Have you ever had a VAOEMS login (from a prior EMT class or an agency)?'; vaAct = btn('Yes', "stSet('vaoems', 'yes')", true) + btn('No', "stSet('vaoems', 'no')", true); }
+  const change = a.vaoems ? ` <button type="button" class="st-link" onclick="stSet('vaoems', '')">Change answer</button>` : '';
+  const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}">
+      <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
+      <div class="st-main"><b>${num}. ${title}</b><span class="st-status">${status}</span></div>
+      <div class="st-act">${act}</div></li>`;
   el.innerHTML = `
     <section class="st-hero">
       <h2>Welcome to Elevate EMS${first ? ', ' + stEsc_(first) : ''}!</h2>
       ${i.orientText ? `<p class="st-when">Your orientation: <b>${stEsc_(i.orientText)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
       ${i.meet ? `<div class="st-btns"><a class="rs-btn" href="${stEsc_(i.meet)}" target="_blank" rel="noopener">${ST_ICONS.video} Google Meet link</a></div>` : ''}
-      <p class="st-sub">Your full Student Portal opens at the start of your orientation${i.orientText ? ' on ' + stEsc_(i.orientText) : ''}. Until then, here’s what to do to get ready.</p>
+      <p class="st-sub">Your full Student Portal opens at the start of your orientation. Until then, here’s what to do to get ready.</p>
     </section>
     <section class="rs-panel st-check">
-      <div class="rs-panel-head"><b>Before your orientation</b><span class="st-count">${n} of 3 done</span></div>
-      <ol class="st-list">${item(d.pay, 1, 'Tuition payment', pay)}${item(d.book, 2, 'Buy your textbook', book)}${item(d.va, 3, 'VAOEMS account', va)}</ol>
-      <div class="st-opt"><b>Also helpful</b> <span class="muted">(optional)</span>
-        ${box('faq', 'Read the FAQs below', a.faq)}
-        ${box('camera', 'Have a camera ready for orientation (laptop, iPad, or phone) so we can verify your attendance', a.camera)}
-        ${i.orientAt ? `<label class="st-tick"><input type="checkbox" ${a.cal ? 'checked' : ''} onchange="stSet('cal', this.checked)"> <span><button type="button" class="st-link" onclick="stCalendar()">Add orientation to my calendar</button></span></label>` : ''}
-      </div>
+      <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
+      <p class="st-note">Items check off on their own once they’re done.</p>
+      <ol class="st-list">
+        ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()')}
+        ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()')}
+        ${row(d.va, 3, 'VAOEMS account', vaStatus + change, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
+      </ol>
     </section>
-    <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_("stSet('faq', true)")}</section>
-    <section class="rs-panel st-links"><div class="rs-panel-head"><b>Quick Links</b></div>
-      <button type="button" class="hm-tile rs-card" onclick="stepsOpen()"><span class="hm-tile-ic">${ST_ICONS.steps}</span><span class="hm-tile-t"><b>Steps to Become an EMT</b></span>${ST_ICONS.go}</button>
-      <button type="button" class="hm-tile rs-card" onclick="vaoemsOpen()"><span class="hm-tile-ic">${ST_ICONS.id}</span><span class="hm-tile-t"><b>VAOEMS</b><span>Verify your login if you’ve ever had an account</span></span>${ST_ICONS.go}</button>
-      <a class="hm-tile rs-card" href="${JBL_URL}" target="_blank" rel="noopener"><span class="hm-tile-ic">${ST_ICONS.book}</span><span class="hm-tile-t"><b>JB Learning</b><span>Your digital textbook</span></span>${ST_ICONS.go}</a>
-    </section>`;
+    <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>`;
+}
+// Tuition: the amount and due date, the Payment Portal, and the refund policy.
+function stPayPop(){
+  const t = (stInfo || {}).tuition, refund = '<div class="rs-refund-sec"><h4>Refund policy</h4>' + REFUND_HTML + '</div>';
+  if(t && t.paidInFull){ resOpenPop_('Tuition', '<p class="st-ok">You’ve paid your tuition in full. Thank you!</p>' + refund, '', ''); return; }
+  const line = (label, x) => x ? `<div class="rs-inst"><span>${label}</span><b>$${Number(x.amount).toLocaleString('en-US')}</b><span class="rs-inst-d">${x.due ? (x.extended ? 'extended to ' : 'due ') + stEsc_(x.due) : ''}</span>${x.paid ? '<span class="rs-paid">Paid</span>' : ''}</div>` : '';
+  const top = t ? `<div class="rs-insts">${line('Next payment', t.next)}${line('Final payment', t.final)}</div>` : '<p>Your next tuition payment is due by 11:59 PM the night before orientation.</p>';
+  resOpenPop_('Tuition Payment', top + refund, 'Payment Portal', PAYMENT_URL);
+}
+// Textbook: the version, the two ways to buy it, and "bought it elsewhere".
+function stBookPop(){
+  const i = stInfo || {}, a = stAnswers;
+  const tick = i.bookUs ? '<p class="st-ok">You bought your textbook through Elevate EMS. You’re all set.</p>'
+    : `<p>This checks off on its own if you bought your textbook through Elevate EMS. Bought it somewhere else?</p>
+      <label class="st-tick"><input type="checkbox" ${a.pub ? 'checked' : ''} onchange="stSet('pub', this.checked)"> <span>I bought the 13th edition with an unredeemed Advantage Access code elsewhere</span></label>`;
+  resOpenPop_('Buy your textbook', bookButtonsHtml_() + '<div class="rs-book-sec">' + tick + '</div>', '', '');
+}
+// VAOEMS (they've had an account): confirm the login works.
+function stVaPop(){
+  const a = stAnswers;
+  resOpenPop_('VAOEMS account', `<p>Please make sure you can log in before orientation, so we can register you with the class. If you’ve forgotten your login or are locked out, please fix that beforehand.</p>
+    <label class="st-tick"><input type="checkbox" ${a.vaoemsOk ? 'checked' : ''} onchange="stSet('vaoemsOk', this.checked)"> <span>I confirmed I can log in</span></label>`, 'Open VAOEMS', VAOEMS_URL);
 }
 // A tick or answer: shown at once, saved a moment later (Code.gs gsSave_).
 function stSet(key, val){
   if(stAnswers[key] === val) return;
   stAnswers[key] = val;
-  if(key === 'vaoems' && val === 'no') stAnswers.vaoemsOk = false;
-  if(key !== 'faq') stPaint_(); // (the FAQ tick: no repaint, so the question they opened stays open)
-  else { const cb = document.querySelector('#stBody .st-opt input[onchange*="\'faq\'"]'); if(cb) cb.checked = !!val; }
+  if(key === 'vaoems' && val !== 'yes') stAnswers.vaoemsOk = false;
+  stPaint_();
   clearTimeout(stSaveT);
   stSaveT = setTimeout(() => sitePost_({ type: 'gsSave', cohort: siteCohort, email: siteEmail, answers: stAnswers }).catch(err => console.error('gsSave error:', err)), 600);
-}
-// "Add orientation to my calendar": a calendar file (iPhone / Mac open it in Calendar), 2 hours long, with the Meet link.
-function stCalendar(){
-  const i = stInfo || {}; if(!i.orientAt) return;
-  const z = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Elevate EMS//Student Portal//EN', 'BEGIN:VEVENT', 'UID:orientation-' + i.orientAt + '@elevateemsacademy.com',
-    'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(i.orientAt), 'DTEND:' + z(i.orientAt + 2 * 3600e3), 'SUMMARY:Elevate EMS EMT Orientation (Google Meet)',
-    'DESCRIPTION:Mandatory virtual orientation. Have a camera ready.' + (i.meet ? '\\nJoin: ' + i.meet : ''), i.meet ? 'URL:' + i.meet : '', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  const link = document.createElement('a'); link.href = url; link.download = 'Elevate EMS Orientation.ics'; document.body.appendChild(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30e3);
-  stSet('cal', true);
 }
