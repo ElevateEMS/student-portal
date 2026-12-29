@@ -486,3 +486,10 @@ label.ess-sub{ display:block; margin-bottom:2px; }
 .pk-locs button:hover{ background:#fdf1e7; }
 .pk-locs button.on{ background:var(--orange); box-shadow:none; color:#fff; }
 .pk-locs button.on span{ color:#fff; }
+/* "Before your first shift" (Dec 29; index.html clinAckPaint_) */
+.clin-ack{ margin:0 0 14px; }
+.clin-box p{ margin:6px 0; }
+.clin-box ul{ margin:4px 0 8px; padding-left:20px; }
+.clin-tick{ display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-weight:700; cursor:pointer; line-height:1.45; }
+.clin-tick input{ width:18px; height:18px; margin:2px 0 0; flex:none; accent-color:#c0392b; }
+.clin-ok{ margin:0; padding:10px 12px; border-radius:10px; background:#e6f4ea; color:#1e7e34; font-weight:700; font-size:14px; }

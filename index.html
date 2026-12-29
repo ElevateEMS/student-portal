@@ -1307,7 +1307,7 @@
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
-<link rel="stylesheet" href="contacts.css?v=38">
+<link rel="stylesheet" href="contacts.css?v=39">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -2582,6 +2582,7 @@
       </div>
     </div>
 
+    <div class="clin-ack" data-ack="rl"></div>
     <button type="submit" class="submit-btn" id="rideAlongLocalSubmitBtn">Submit Clinical Request</button>
     <div class="status-msg" id="rideAlongLocalStatus"></div>
   </form>
@@ -2645,6 +2646,7 @@
   <div class="card">
     <div class="section-title">Email Julie</div>
     <label class="ess-tick"><input type="checkbox" id="essAgree" onchange="essRefresh_()"> <span>I’ve read the HIPAA Confidentiality Agreement, and I’ll CC Nick on every email to ESS.</span></label>
+    <div class="clin-ack" data-ack="ess"></div>
     <label class="ess-sub" for="essCount">Number of shifts you’d like</label>
     <span class="opt-note">Suggested: 2-3 to start.</span>
     <input type="number" id="essCount" class="ess-count" min="1" max="5" placeholder="e.g. 2" oninput="essRefresh_()">
@@ -2655,7 +2657,7 @@
       <button type="button" class="cc-btn ess-mail-btn" id="essMailBtn" onclick="essMail()" disabled>Write my email to Julie</button>
       <button type="button" class="cc-btn ghost ess-mail-btn" id="essGmailBtn" onclick="essGmail()" disabled>Open in Gmail</button>
     </div>
-    <p class="ess-hint" id="essHint">Tick the box, enter how many shifts you’d like, and add at least that many dates/times to write your email.</p>
+    <p class="ess-hint" id="essHint">Tick the boxes, enter how many shifts you’d like, and add at least that many dates/times to write your email.</p>
     <div class="ess-copy" id="essCopy" hidden>
       <p class="ess-copy-h">Using a different email? Copy each part into a new email:</p>
       <div class="ess-copy-box">
@@ -2719,6 +2721,7 @@
       </div>
     </div>
 
+    <div class="clin-ack" data-ack="roos"></div>
     <button type="submit" class="submit-btn" id="rideAlongOosSubmitBtn">Submit Clinical Request</button>
     <div class="status-msg" id="rideAlongOosStatus"></div>
   </form>
@@ -3483,6 +3486,7 @@ function showRideAlongLocalPage(){
   document.getElementById('ra-main').style.display = 'none';
   document.getElementById('navTabs').style.display = 'none';
   document.getElementById('rideAlongLocalPage').style.display = 'block';
+  clinAckPaint_('rl');
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -3521,6 +3525,7 @@ function showEssPage(){
   const late = document.getElementById('essLate'), due = aw ? new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() - 28) : null;
   if(late){ const past = due && new Date() > new Date(due.getFullYear(), due.getMonth(), due.getDate() + 1); late.hidden = !past;
     if(past) late.innerHTML = '<b>ESS requests were due by ' + due.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.</b> Please reach out to us before contacting ESS.'; }
+  clinAckPaint_('ess');
   if(!document.querySelector('#essShifts .ess-row')) essAddShift();
   essRefresh_();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -3619,7 +3624,7 @@ function essRefresh_(){
   document.getElementById('essSubj').textContent = s.subject; document.getElementById('essBody').textContent = s.body;
 }
 // Ready: the box ticked, how many shifts (1-5), and at least that many dates/times filled in.
-const essReady_ = () => !!document.getElementById('essAgree') && document.getElementById('essAgree').checked && essCount_() > 0 && essShifts_().length >= essCount_();
+const essReady_ = () => !!document.getElementById('essAgree') && document.getElementById('essAgree').checked && clinAckOk_('ess') && essCount_() > 0 && essShifts_().length >= essCount_();
 function essMail(){
   if(!essReady_()) return;
   const s = essEmail_(); siteAct('Clinical', 'ESS email (opened)');
@@ -3649,6 +3654,7 @@ function showRideAlongOutOfStatePage(){
   document.getElementById('ra-main').style.display = 'none';
   document.getElementById('navTabs').style.display = 'none';
   document.getElementById('rideAlongOutOfStatePage').style.display = 'block';
+  clinAckPaint_('roos');
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -4006,6 +4012,7 @@ document.getElementById('rideAlongLocalForm').addEventListener('submit', async f
   const btn = document.getElementById('rideAlongLocalSubmitBtn');
   const status = document.getElementById('rideAlongLocalStatus');
 
+  if(!clinAckOk_('rl')){ setStatus(status, false, "Please read and tick the “Before your first shift” box before submitting."); return; }
   const priorityRegion = document.getElementById('rl_priorityRegion').value;
   if(!priorityRegion){
     setStatus(status, false, "Please select your priority Lifecare region before submitting.");
@@ -4065,6 +4072,7 @@ document.getElementById('rideAlongOosForm').addEventListener('submit', async fun
   e.preventDefault();
   const btn = document.getElementById('rideAlongOosSubmitBtn');
   const status = document.getElementById('rideAlongOosStatus');
+  if(!clinAckOk_('roos')){ setStatus(status, false, "Please read and tick the “Before your first shift” box before submitting."); return; }
   btn.disabled = true; btn.textContent = "Uploading…";
   setStatusInfo(status, "Please wait — submitting… this may take a moment while your files upload. Please don't refresh or close this page.");
 
@@ -7036,8 +7044,8 @@ function ccSelfOpen_(onRequests){ // (onRequests: opened on Clinical Requests, w
 }
 function ccSelfClose_(){ const ov = document.getElementById('ccSelfPop'); if(ov) ov.style.display = 'none'; if(!document.getElementById('asPop') || document.getElementById('asPop').style.display === 'none') document.body.style.overflow = ''; }
 function ccSelfReq_(){ ccSelfClose_(); if(typeof asClose === 'function') asClose(); showAppTab('ridealong'); showPage('request'); }
-function ccPreClin(){
-  const box = document.getElementById('ccPre'); if(!box) return;
+// The Clinical Prep checklist's items with their live status (Dec 29: also the request pages' "Before your first shift" box).
+function ccPreRows_(){
   const qzOn = typeof QZ !== 'undefined' && QZ && !QZ.off && !QZ.failed;
   // Modules 1-2: every quiz in Chapters 1-15 (and Pharmacology) and the two module exams.
   const mod = qzOn ? pcModStatus_() : null;
@@ -7053,6 +7061,33 @@ function ccPreClin(){
     { k: 'cpr', i: 'upload', t: 'Upload your CPR certification', s: 'If you’re scheduling clinicals through Elevate EMS', st: cardRow('cpr', 'CPR Card', 'Submitted') },
     { k: 'pci', i: 'doc', t: 'Read the Patient Contact Instructions', s: 'Before you fill out your paperwork', st: null },
   ].filter(r => r.st !== undefined);
+  return rows;
+}
+// (Dec 29) "Before your first shift": on the LifeCare and out-of-state forms and the ESS page. They can request shifts early
+// (4 weeks' notice), but must tick that they'll finish all their clinical prep first; ticking goes in their Activity log.
+// Everything already done = a green note, no tick needed.
+function clinAckPaint_(k){
+  const box = document.querySelector(`.clin-ack[data-ack="${k}"]`); if(!box) return;
+  const rows = ccPreRows_().filter(r => r.k !== 'pci');
+  const att = pcPreCard_('Ride Along Readiness');
+  if(att && att.style.display !== 'none') rows.push({ k: 'att', t: 'Clinical Readiness Attestation', st: { done: pcPreDone_(att) } });
+  const left = rows.filter(r => !(r.st && r.st.done)), was = box.querySelector('input') && box.querySelector('input').checked;
+  if(!left.length){ box.dataset.done = '1'; box.innerHTML = '<p class="clin-ok">✓ Your clinical prep is done.</p>'; return; }
+  box.dataset.done = '';
+  box.innerHTML = `<div class="notice notice-red clin-box"><b>Before your first shift</b>
+    <p>You can request shifts now, but you <b>must finish all of your clinical prep before your first shift</b>. Still to do:</p>
+    <ul>${left.map(r => `<li>${escapeHtml_(r.t)}${r.k === 'vs' ? ' (or at your first shift, before counting any contacts)' : ''}</li>`).join('')}</ul>
+    <p>If you go to a shift without finishing it, <b>your contacts from that shift won’t count</b>, and you <b>risk not being able to schedule future shifts with Elevate EMS partner sites</b>. Every shift you sign up for is a spot another student can’t have.</p>
+    <label class="clin-tick"><input type="checkbox" ${was ? 'checked' : ''} onchange="clinAckSet_('${k}', this)"> <span>I understand. I’ll finish all of my clinical prep before my first shift, and I know that if I don’t, my contacts may not count and I may lose the ability to schedule with Elevate EMS partner sites.</span></label></div>`;
+}
+function clinAckOk_(k){ const box = document.querySelector(`.clin-ack[data-ack="${k}"]`); if(!box || box.dataset.done === '1') return true; const cb = box.querySelector('input'); return !!(cb && cb.checked); }
+function clinAckSet_(k, cb){
+  if(cb.checked) siteAct('Clinical', 'Prep acknowledged (' + ({ rl: 'LifeCare', roos: 'Out-of-State', ess: 'ESS' }[k] || k) + ')');
+  if(k === 'ess' && typeof essRefresh_ === 'function') essRefresh_();
+}
+function ccPreClin(){
+  const box = document.getElementById('ccPre'); if(!box) return;
+  const rows = ccPreRows_();
   const icon = { book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>' };
   const svg = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icon[n] || (typeof AS_ICON !== 'undefined' ? AS_ICON[n] : '')) + '</svg>';
   // Each item's icon (gold), a green check once the portal sees it's done (like the Assignments rows).
