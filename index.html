@@ -3612,7 +3612,7 @@ const essCount_ = () => { const n = parseInt((document.getElementById('essCount'
 function essEmail_(){
   const name = siteName || 'Your Name', lines = essShifts_(), n = essCount_();
   return { to: ESS_TO, cc: ESS_CC, subject: 'Ride time request – ' + name + ', Elevate EMS',
-    body: 'Hi Julie,\n\nMy name is ' + name + ' and I\u2019m an EMT student with Elevate EMS. I would like to be scheduled for ' + (n ? n + ' shift' + (n === 1 ? '' : 's') : '[number] shifts') + ' and here are the dates/times I\u2019m available:\n\n'
+    body: 'Hi Julie,\n\nMy name is ' + name + ' and I\u2019m an EMT student with Elevate EMS. I would like to be scheduled for ' + (n ? n + ' ride-along shift' + (n === 1 ? '' : 's') : '[number] ride-along shifts') + ' and here are the dates/times I\u2019m available:\n\n'
       + (lines.length ? lines : ['[Location] on [date] [time]']).map(l => '- ' + l).join('\n') + '\n\nThank you,\n' + name };
 }
 function essRefresh_(){
