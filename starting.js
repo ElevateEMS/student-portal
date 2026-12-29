@@ -207,13 +207,13 @@ function stPaint_(){
       </div>
     </section>
     <section class="rs-panel st-check">
-      <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
-      ${i.loading ? '<p class="rs-panel-empty">Loading your checklist…</p>' : ''}<ol class="st-list"${i.loading ? ' hidden' : ''}>
+      <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${i.loading ? 'Loading…' : n + ' of 3 done'}</span></div>
+      <ol class="st-list">
         ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()', 'stPayPop()')}
         ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()', 'stBookPop()')}
         ${row(d.va, 3, 'VAOEMS account', vaStatus, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '', 'stVaPop()')}
       </ol>
-      <div class="st-opt"${i.loading ? ' hidden' : ''}><ol class="st-list">
+      <div class="st-opt"><ol class="st-list">
         ${row(!!a.home, '', '<span class="st-desk"><span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)</span><span class="st-phone"><span class="st-opt-h">Optional:</span> Add app to home screen</span>',
           '<span class="st-phone">Available on phone and/or tablet</span>', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`, 'stHomePop()')}
       </ol></div>
