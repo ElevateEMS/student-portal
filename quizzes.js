@@ -221,6 +221,7 @@ async function sheetDownload_(){
 /* ---------- Course Content rows (Dec 2026 layout: index.html renderChapters, home.css) ---------- */
 // Their next chapter: the first one whose quiz isn't taken (and hasn't closed). null = all taken.
 function qzNextChapter_(){
+  if(siteAccess === 'resources') return null; // (Former: no "Next up" in a finished course, Dec 29)
   for(let n = 1; n <= 38; n++){
     const q = QZ.quizzes[String(n).padStart(2, '0')];
     if(q && q.best == null && !q.closed) return n;
@@ -235,6 +236,7 @@ function qzCell_(key, isNext){
   if(!took && q.closed) return '<span class="qz-grade miss"><span class="qz-grade-l">Grade</span><b>0%</b><span class="qz-grade-l qz-grade-x">missed</span></span>' + (qzPrac(key) ? qzPracBtn_(key, 'hm-btn') : '');
   const tone = !took ? '' : (q.passMark ? q.best >= q.passMark : q.best >= 80) ? 'ok' : 'low';
   if(took) return qzRedo_(key, `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${qzPct(q.best)}</b></span>`, can, q.best);
+  if(qzPrac(key)) return qzPracBtn_(key, 'hm-btn'); // (Former: Practice, Dec 29)
   return can ? `<button type="button" class="hm-btn ${isNext ? 'go' : ''}" onclick="qzStartQuiz('${key}')">Start quiz</button>` : '';
 }
 // The line under a chapter's title: quiz done (attempts), Next up, or its own deadline when it isn't the class's usual
