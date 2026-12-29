@@ -1307,7 +1307,7 @@
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
-<link rel="stylesheet" href="contacts.css?v=33">
+<link rel="stylesheet" href="contacts.css?v=34">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -2290,7 +2290,7 @@
 
     <h3 class="as-gh">Request clinical shifts</h3>
     <div class="cc-tiles">
-      <button type="button" class="cc-tile" onclick="showRideAlongLocalPage()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-tt"><b>Local (Virginia)</b><span>Through our Lifecare clinical site partner</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="cc-tile" onclick="ccLocalPick_()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-tt"><b>Local (Virginia)</b><span>LifeCare or ESS, based on where you are</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="cc-tile" onclick="showRideAlongOutOfStatePage()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="cc-tt"><b>Out-of-State</b><span>Tell us your city, state and availability and we'll help connect you with a site</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
 
@@ -2589,6 +2589,66 @@
   <div class="notice notice-navy" style="margin-top:22px;">
     <b>What happens after you submit</b>
     Your submission and attachments are sent directly to us. We'll forward your info to our ambulance transport company partner and follow up with your confirmed clinical site and date(s)/time(s) by email. If we're unable to coordinate your availability with our primary clinical site, we'll email you separately about additional documentation we'll need.
+  </div>
+</div>
+
+<!-- ESS (Dec 29): our second local site, 911 calls. Students email Julie themselves (Nick CC'd: the site's requirement);
+     Write my email / Copy go in their Activity log as "Clinical · ESS email" (the Admin app's Logs). -->
+<div class="ra-main" id="essPage" style="display:none;">
+  <a href="#" class="ai-link-btn" style="display:inline-block; margin-bottom:16px;" onclick="hideEssPage(); return false;">&larr; Back to Clinicals</a>
+
+  <div class="card">
+    <div class="section-title">Emergency Services Solutions (ESS)</div>
+    <p class="lede" style="margin:0;">911 calls in Powhatan, Amelia and Middlesex. Email Julie with the shifts you’d like, then wait for her confirmation email: your email doesn’t book the shift on its own. ESS also schedules students from VCU, RCC, BCC and JSRCC, so send a few options. You’re welcome to book extra shifts ahead of time and cancel at least 48 hours in advance.</p>
+  </div>
+
+  <div class="notice notice-red">
+    <b>Required: CC Nick on every email to ESS</b>
+    Include Nick (nbrown@elevateemsacademy.com) as a CC on every email you send ESS. This is our clinical site’s requirement. If he isn’t CC’d, the shift won’t count, and you risk not being permitted to arrange clinicals through Elevate EMS clinical sites.
+  </div>
+
+  <div class="card">
+    <div class="section-title">Before You Schedule</div>
+    <ul class="ess-list">
+      <li><b>CPR:</b> A current CPR card is required before your first shift, no matter which clinical site. Make sure yours is uploaded in Assignments.</li>
+      <li><b>Notice:</b> ESS can often accommodate requests with as little as 1 week’s notice. Even so, all ESS requests must be sent by <b id="essByDate">4 weeks before Academy Week</b>.</li>
+      <li><b>Save this number:</b> <a href="tel:+18048337912">804-833-7912</a> (Julie). If no one answers the doorbell or a knock when you arrive, the crew may be asleep or on a call. Call this number for directions.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Stations &amp; Shift Times</div>
+    <div class="ess-sts">
+      <div class="ess-st"><b>Powhatan</b><a href="https://www.google.com/maps/search/?api=1&query=3920+Marion+Harland+Ln%2C+Powhatan+VA+23139" target="_blank" rel="noopener">3920 Marion Harland Ln, Powhatan VA 23139</a><span>0600–1800 every day · 0700–1800 Monday–Friday</span></div>
+      <div class="ess-st"><b>Amelia</b><a href="https://www.google.com/maps/search/?api=1&query=8930+Otterburn+Rd%2C+Amelia+VA+23002" target="_blank" rel="noopener">8930 Otterburn Rd, Amelia VA 23002</a><span>0600–1800 every day</span></div>
+      <div class="ess-st"><b>Middlesex · Urbanna</b><a href="https://www.google.com/maps/search/?api=1&query=391+Hilliard+St%2C+Building+C%2C+Urbanna+VA+23175" target="_blank" rel="noopener">391 Hilliard St, Building C, Urbanna VA 23175</a><span>0600–1800</span></div>
+      <div class="ess-st"><b>Middlesex · Hartfield</b><a href="https://www.google.com/maps/search/?api=1&query=10946+General+Puller+Hwy%2C+Hartfield+VA+23071" target="_blank" rel="noopener">10946 General Puller Hwy, Hartfield VA 23071</a><span>Available intermittently, 0600–1800</span></div>
+      <div class="ess-st"><b>Middlesex · Deltaville</b><a href="https://www.google.com/maps/search/?api=1&query=17684+General+Puller+Hwy%2C+Deltaville+VA+23043" target="_blank" rel="noopener">17684 General Puller Hwy, Deltaville VA 23043</a><span>Available intermittently, 0600–1800</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">HIPAA Confidentiality Agreement</div>
+    <div class="download-list">
+      <div class="download-item">
+        <div>
+          <div class="dl-name">ESS HIPAA Confidentiality Agreement</div>
+          <div class="dl-sub">By signing up for ESS shifts, you acknowledge this agreement. There’s nothing to upload.</div>
+        </div>
+        <div class="ess-dl-btns"><button type="button" onclick="essHipaaView()">View</button><button type="button" onclick="triggerFileDownload_('forms/ESS_HIPAA_Confidentiality_Agreement.pdf', 'ESS HIPAA Confidentiality Agreement.pdf')">Download</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Email Julie</div>
+    <label class="ess-tick"><input type="checkbox" id="essAgree" onchange="essAgree_()"> <span>I’ve read the HIPAA Confidentiality Agreement, and I’ll CC Nick on every email to ESS.</span></label>
+    <button type="button" class="cc-btn ess-mail-btn" id="essMailBtn" onclick="essMail()" disabled>Write my email to Julie</button>
+    <div class="ess-copy" id="essCopy" hidden>
+      <p class="ess-copy-h">Email app didn’t open? Copy this into a new email:</p>
+      <div class="ess-copy-box"><div><span>To</span>julie@essems.com</div><div><span>CC</span>nbrown@elevateemsacademy.com</div><div><span>Subject</span><i id="essSubj"></i></div><pre id="essBody"></pre></div>
+      <button type="button" class="cc-btn ghost" onclick="essCopy()" id="essCopyBtn">Copy email</button>
+    </div>
   </div>
 </div>
 
@@ -3414,6 +3474,68 @@ function hideRideAlongLocalPage(){
   document.getElementById('navTabs').style.display = 'flex';
   document.getElementById('ra-main').style.display = 'block';
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// (Dec 29) Local (Virginia): pick LifeCare (the request form) or ESS (email Julie).
+function ccLocalPick_(){
+  let ov = document.getElementById('ccLocalPop');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'ccLocalPop'; ov.className = 'ai-modal-overlay cc-msgpop';
+    ov.addEventListener('click', e => { if(e.target === ov) ccLocalClose_(); });
+    const tile = (fn, title, sub) => `<button type="button" class="cc-tile" onclick="ccLocalClose_(); ${fn}()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-tt"><b>${title}</b><span>${sub}</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+    ov.innerHTML = '<div class="ai-modal cc-msgbox" role="dialog" aria-modal="true" aria-labelledby="ccLocalH"><h3 id="ccLocalH">Local (Virginia) clinicals</h3>'
+      + '<p>Pick the site that’s closest to you, or the kind of calls you’d like to run.</p><div class="cc-tiles cc-pick">'
+      + tile('showRideAlongLocalPage', 'LifeCare Medical Transports', 'NOVA, Fredericksburg, Richmond, Newport News · ambulance transports')
+      + tile('showEssPage', 'Emergency Services Solutions (ESS)', 'Powhatan, Amelia, Middlesex (Urbanna, Hartfield, Deltaville) · 911 calls')
+      + '</div><div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="ccLocalClose_()">Cancel</button></div></div>';
+    document.body.appendChild(ov);
+  }
+  ov.style.display = 'flex'; document.body.style.overflow = 'hidden';
+}
+function ccLocalClose_(){ const ov = document.getElementById('ccLocalPop'); if(ov) ov.style.display = 'none'; document.body.style.overflow = ''; }
+const ESS_TO = 'julie@essems.com', ESS_CC = 'nbrown@elevateemsacademy.com';
+function showEssPage(){
+  document.getElementById('ra-main').style.display = 'none';
+  document.getElementById('navTabs').style.display = 'none';
+  document.getElementById('essPage').style.display = 'block';
+  // The last day to send ESS requests: 4 weeks before Academy Week (Course Details), else just the words.
+  const aw = typeof cdDay_ === 'function' && cdInfo_ ? cdDay_(cdInfo_.awStart) : null, el = document.getElementById('essByDate');
+  if(el) el.textContent = aw ? new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() - 28).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' (4 weeks before Academy Week)' : '4 weeks before Academy Week';
+  const s = essEmail_(); document.getElementById('essSubj').textContent = s.subject; document.getElementById('essBody').textContent = s.body;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function hideEssPage(){
+  document.getElementById('essPage').style.display = 'none';
+  document.getElementById('navTabs').style.display = 'flex';
+  document.getElementById('ra-main').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function essEmail_(){
+  const name = siteName || 'Your Name', cls = siteCohortName || siteCohort || '';
+  return { subject: 'Ride time request – ' + name + ', Elevate EMS',
+    body: 'Hi Julie,\n\nI am ' + name + ' with Elevate EMS' + (cls ? ' (' + cls + ')' : '') + ' and would like to ride for my patient contacts:\n\n- [Location] on [date] [time]\n- [Location] on [date] [time]\n- [Location] on [date] [time]\n\nThank you,\n' + name };
+}
+function essAgree_(){ document.getElementById('essMailBtn').disabled = !document.getElementById('essAgree').checked; }
+function essMail(){
+  if(!document.getElementById('essAgree').checked) return;
+  const s = essEmail_();
+  siteAct('Clinical', 'ESS email (opened)');
+  document.getElementById('essCopy').hidden = false;
+  window.location.href = 'mailto:' + ESS_TO + '?cc=' + encodeURIComponent(ESS_CC) + '&subject=' + encodeURIComponent(s.subject) + '&body=' + encodeURIComponent(s.body);
+}
+async function essCopy(){
+  const s = essEmail_(), txt = 'To: ' + ESS_TO + '\nCC: ' + ESS_CC + '\nSubject: ' + s.subject + '\n\n' + s.body, b = document.getElementById('essCopyBtn');
+  try{ await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy email'; }, 2000); }
+  catch(e){ b.textContent = 'Select the text above to copy'; }
+  siteAct('Clinical', 'ESS email (copied)');
+}
+async function essHipaaView(){
+  resOpenPop_('ESS HIPAA Confidentiality Agreement', '<div class="hm-pdf-pop"><p class="rs-panel-empty">Loading…</p></div>', '', '');
+  const act = document.getElementById('resPopAct');
+  if(act) act.innerHTML = `<button type="button" class="rs-btn small" onclick="triggerFileDownload_('forms/ESS_HIPAA_Confidentiality_Agreement.pdf', 'ESS HIPAA Confidentiality Agreement.pdf')">Download</button>`;
+  const body = document.querySelector('#resPopBody .hm-pdf-pop');
+  try{ await renderPdfIntoContainer_('forms/ESS_HIPAA_Confidentiality_Agreement.pdf', body); }
+  catch(err){ console.error('essHipaaView error:', err); body.innerHTML = '<p class="rs-panel-empty">This couldn’t load. Please use Download instead.</p>'; }
 }
 
 function showRideAlongOutOfStatePage(){

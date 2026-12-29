@@ -405,3 +405,24 @@ textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
 .cc-pop.cc-formon .cc-body .cc-head{ padding-right:450px; }
 @media (max-width: 700px){ .cc-htools{ right:58px; gap:4px; } .cc-tools .st-l{ display:none; } .cc-tools .pc-tool-btn{ padding:0 11px; } .cc-tools .pc-tool-btn svg{ margin-right:0 !important; }
   .cc-pop.cc-formon .cc-body .cc-head{ padding-right:270px; } }
+
+/* ---------- ESS (Dec 29): Local (Virginia) chooser + the ESS page ---------- */
+.cc-pick{ margin:12px 0 4px; grid-template-columns:1fr; }
+.ess-list{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px; font-size:14px; line-height:1.55; color:var(--navy); }
+.ess-list a{ color:var(--orange); font-weight:700; }
+.ess-sts{ display:flex; flex-direction:column; }
+.ess-st{ display:flex; flex-direction:column; gap:2px; padding:10px 0; border-top:1px solid var(--line, #e4dcc9); font-size:14px; color:var(--navy); }
+.ess-st:first-child{ border-top:0; padding-top:0; }
+.ess-st a{ color:var(--orange); font-weight:600; font-size:13.5px; }
+.ess-st span{ color:#5a6b76; font-size:13.5px; }
+.ess-dl-btns{ display:flex; gap:8px; flex:none; }
+.ess-tick{ display:flex; align-items:flex-start; gap:8px; font-size:14px; font-weight:600; color:var(--navy); line-height:1.45; cursor:pointer; margin:0 0 12px; }
+.ess-tick input{ width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--navy); }
+.ess-mail-btn[disabled]{ opacity:.45; cursor:not-allowed; }
+.ess-copy{ margin-top:14px; }
+.ess-copy-h{ margin:0 0 8px; font-size:13px; color:#5a6b76; }
+.ess-copy-box{ background:#faf7f1; border:1px solid var(--line, #e4dcc9); border-radius:10px; padding:10px 12px; font-size:13px; color:var(--navy); margin-bottom:10px; }
+.ess-copy-box > div{ padding:2px 0; word-break:break-word; }
+.ess-copy-box span{ display:inline-block; width:62px; color:#7a8590; font-weight:700; }
+.ess-copy-box pre{ margin:8px 0 0; white-space:pre-wrap; font:inherit; }
+@media (max-width:700px){ #essPage .download-item{ flex-direction:column; align-items:flex-start; gap:10px; } }
