@@ -87,6 +87,9 @@
 .hm-link svg{ width:14px; height:14px; flex:none; fill:none; stroke:var(--hm-burnt); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .hm-link svg.fill{ fill:var(--hm-burnt); stroke:none; }
 .hm-link.sk{ font-weight:700; }
+/* (Dec 29) Ch 10's Skill Sheet: a soft peach button so it stands out in the row */
+.hm-link.hl{ background:var(--hm-peach); box-shadow:inset 0 0 0 1px var(--hm-peach-line); color:var(--hm-burnt); font-weight:700; padding:0 10px; }
+.hm-link.hl:hover{ background:#fbe6cf; }
 .hm-link.sk svg{ stroke:var(--navy); }
 .hm-link.soon{ color:#9aa5ad; cursor:default; }
 .hm-lmenu{ position:relative; display:inline-flex; }

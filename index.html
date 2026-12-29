@@ -1303,7 +1303,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=40">
+<link rel="stylesheet" href="home.css?v=41">
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
@@ -3161,20 +3161,20 @@ function hmLinks_(ch, mat, extras, infoKey){
   const sk = (typeof SKILL_VIDEOS !== 'undefined' ? SKILL_VIDEOS : []).filter(v => v.ch === ch.n);
   if(sk.length) out.push(`<button type="button" class="hm-link sk" onclick="svOpenChapter(${ch.n})">${hmL_(HM_SVG.video, sk.length > 1 ? `Skills Videos (${sk.length})` : 'Skills Video', 'Skills', sk.length > 1 ? sk.length : 0)}</button>`);
   const one = hmOnePdf_(ch, extras);
-  if(one) out.push(`<button type="button" class="hm-link" onclick="hmPdfPop(${ch.n}, ${one.i})">${hmL_(HM_SVG.guide, one.full, one.short)}</button>`);
+  if(one) out.push(`<button type="button" class="hm-link${one.hl ? ' hl' : ''}" onclick="hmPdfPop(${ch.n}, ${one.i})">${hmL_(HM_SVG.guide, one.full, one.short)}</button>`);
   else if(extras.length) out.push(`<button type="button" class="hm-link" aria-expanded="false" onclick="hmMore(this)">${hmL_(HM_SVG.more, `${ch.n === 38 ? 'VAOEMS' : 'More'} (${extras.length})`, ch.n === 38 ? 'VAOEMS' : 'More', extras.length)}</button>`);
   if(infoKey) out.push(`<button type="button" class="hm-link" onclick="showInfoModal('${infoKey}')">${hmL_(HM_SVG.info, 'Note', 'Note')}</button>`);
   return out.join('');
 }
 // (Dec 29) A chapter whose only extra is one PDF (Ch 10's Assessment Skill Sheet, Ch 12's Pharmacology Table): its own
 // button by name instead of "More (1)", opening the PDF in a pop-up with Download beside the ×.
-const HM_PDF_NAMES = { 10: ['Skills Sheet', 'Sheet'], 12: ['Meds Table', 'Meds'] };
+const HM_PDF_NAMES = { 10: ['Skill Sheet', 'Sheet', 'hl'], 12: ['Pharm Table', 'Pharm'] }; // (third: 'hl' = peach highlight, Skill Sheet only)
 function hmOnePdf_(ch, extras){
   if(ch.n === 38 || extras.length !== 1) return null;
   const { e, i } = extras[0];
   if(!(e.url.startsWith('data:application/pdf') || e.url.toLowerCase().endsWith('.pdf'))) return null;
   const nm = HM_PDF_NAMES[ch.n] || [hmEsc(e.label), 'PDF'];
-  return { i, full: nm[0], short: nm[1] };
+  return { i, full: nm[0], short: nm[1], hl: nm[2] === 'hl' };
 }
 async function hmPdfPop(n, i){
   const e = chapters.find(c => c.n === n).extras[i];
