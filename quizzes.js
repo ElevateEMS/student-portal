@@ -119,13 +119,14 @@ function qzFromCache(){
   qzPaint();
 }
 let qzLastLoad = 0;
+let qzRetry = 0; // (Dec 28: a failed load is tried again after 3 s, 6 s, 9 s before giving up)
 async function qzLoad(){
   const myGeneration = siteLoginGeneration;
   qzLastLoad = Date.now();
   try{
     const data = await qzPost_({ type: 'quizStatus', device: qxDevice_() }); // (device: the server notes a portal opened elsewhere during an exam)
     if(myGeneration !== siteLoginGeneration) return;
-    QZ = data;
+    QZ = data; qzRetry = 0;
     document.body.classList.remove('qz-stale');
     if(typeof discAfterStatus === 'function') discAfterStatus(); // (the Resources page's Discussion Board card)
     try{
@@ -134,6 +135,11 @@ async function qzLoad(){
     }catch(e){}
   }catch(err){
     console.error('qzLoad error:', err);
+    if(qzRetry < 3 && myGeneration === siteLoginGeneration){
+      qzRetry++;
+      setTimeout(() => { if(myGeneration === siteLoginGeneration) qzLoad(); }, 3000 * qzRetry);
+      return; // (the placeholders / saved copy stay up meanwhile)
+    }
     if(!QZ) QZ = { quizzes: {}, exams: {}, failed: true };
   }
   qzPaint();
@@ -147,6 +153,8 @@ const qzPct = p => p == null ? '' : Math.round(p) + '%';
 // ones) only: older classes have no quizzes, so they'd show a card that then goes away.
 function qzLoadingShow_(){
   if(QZ) return; // (a saved copy is already drawn)
+  // (Dec 28) The NREMT Practice tile holds its place (Full and Former: every class has practice), soft, until the answer.
+  if(siteAccess === 'full' || siteAccess === 'resources'){ const pc = document.getElementById('practiceCard'); if(pc){ pc.style.display = ''; pc.classList.add('hm-wait'); } }
   const y = (String(siteCohort || '').match(/\b(20\d\d)\b/) || [])[1];
   if(y && +y < 2027) return;
   document.body.classList.add('qz-loading');
@@ -155,6 +163,7 @@ function qzLoadingShow_(){
 }
 function qzPaint(){
   document.body.classList.remove('qz-loading');
+  { const pc = document.getElementById('practiceCard'); if(pc) pc.classList.remove('hm-wait'); }
   // Quizzes off (classes before 2027, or no quiz pass): no progress card, quiz cells, Grades card, readiness quiz or exam
   // rows; Module 1 opens. (They start hidden in the page; shown only once quizzes are on.) NREMT Practice shows whenever
   // the server says practice is on: older classes get a practice-only pass (QZ.off + QZ.practice).

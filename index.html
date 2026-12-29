@@ -1302,7 +1302,7 @@
 <!-- Quizzes, module exams, grades, NREMT Practice (quizzes.js; the quiz/exam screen = exam-player.js, practice = practice.js) -->
 <link rel="stylesheet" href="exam-player.css?v=11">
 <link rel="stylesheet" href="quizzes.css?v=10">
-<link rel="stylesheet" href="home.css?v=38">
+<link rel="stylesheet" href="home.css?v=39">
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=4">
 <link rel="stylesheet" href="assignments.css?v=16">
@@ -1310,7 +1310,7 @@
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=45"></script>
+<script src="quizzes.js?v=46"></script>
 <script src="discussion.js?v=10"></script>
 <script src="skills.js?v=16"></script>
 <script src="starting.js?v=5"></script>
@@ -5161,11 +5161,12 @@ let siteLoginGeneration = 0;
 // re-checks their roster status, so a Paused/Blocked student is stopped on their next click, not 30 days later.
 const SITE_SESSION_DAYS = 30;
 let siteLoginToken = "", siteCohortName = "", siteAccess = "full", siteQzPass = ""; // (siteQzPass: the quiz pass, see quizzes.js)
-let siteOrientAt = 0, siteOrientText = "", siteResuming = false; // (Getting Started's orientation from the sign-in; resuming = opened from the saved sign-in, being checked)
+let siteOrientAt = 0, siteOrientText = "", siteResuming = false, siteQzPassExp = 0; // (Getting Started's orientation from the sign-in; resuming = opened from the saved sign-in, being checked)
 let sitePreview = false; // Admin Login on a real class: the view most of its students get, look only (nothing is saved)
 function siteSaveLogin(){
   try{ localStorage.setItem(SITE_LOGIN_KEY, JSON.stringify({ token: siteLoginToken, email: siteEmail, until: Date.now() + SITE_SESSION_DAYS * 864e5,
-    name: siteName, cohort: siteCohort, cohortName: siteCohortName, access: siteAccess, orientAt: siteOrientAt, orientText: siteOrientText })); } // (Dec 28: opens at once next time)
+    name: siteName, cohort: siteCohort, cohortName: siteCohortName, access: siteAccess, orientAt: siteOrientAt, orientText: siteOrientText,
+    qzPass: siteQzPass, qzPassExp: siteQzPassExp })); } // (Dec 28: opens at once next time, quizzes too)
   catch(err){ console.error("siteSaveLogin error:", err); }
 }
 function siteClearLogin(){
@@ -5219,7 +5220,7 @@ function siteApplySession_(d){
   siteLoginToken = d.token || ""; siteEmail = d.email || siteEmail; siteName = d.fullName || "";
   siteCohort = d.cohort || ""; siteCohortName = d.cohortName || d.cohort || ""; siteAccess = d.access || "full";
   siteQzPass = d.qzPass || "";
-  siteOrientAt = d.orientAt || 0; siteOrientText = d.orientText || "";
+  siteOrientAt = d.orientAt || 0; siteOrientText = d.orientText || ""; siteQzPassExp = d.qzPassExp || 0;
   siteAdminPassword = ""; siteStaffPass = ""; sitePreview = false;
   siteQzSchedule_(d.qzPassExp);
 }
@@ -5827,6 +5828,23 @@ async function enterAppShell(){
 }
 
 // On page load: signed in on this device (within 30 days)? Ask the script whether that still holds and what they
+// The saved sign-in, checked behind the scenes (the portal is already open). Can't reach the script (a bad signal): tried
+// again 3 times, 5 s apart, then quizzes load with what's here. Told to sign in again: back to the sign-in screen.
+async function siteResumeBg_(saved, tries, qzEarly){
+  try{
+    const was = siteCohort + '|' + siteAccess;
+    siteApplySession_(await sitePost_({ type: "resumeSession", token: saved.token, email: saved.email }));
+    siteResuming = false; siteSaveLogin();
+    if(siteCohort + '|' + siteAccess !== was) enterAppShell(); // (their class or access changed: shown the right way now)
+    else if(!qzEarly && siteAccess !== 'starting' && typeof qzLoad === 'function'){ if(typeof discEarly === 'function') discEarly(); qzLoad(); } // (the fresh quiz pass is here now)
+  }catch(err){
+    console.error("siteResumeBg_ error:", err);
+    if(/sign in again|access/i.test(String(err && err.message))){ siteResuming = false; forceReturnToLogin(); siteSetStatus(null, "Please sign in again."); return; }
+    if(tries < 3){ setTimeout(() => siteResumeBg_(saved, tries + 1, qzEarly), 5000); return; }
+    siteResuming = false;
+    if(!qzEarly && siteAccess !== 'starting' && typeof qzLoad === 'function') qzLoad(); // (load what we can)
+  }
+}
 // get now (status can change day to day: Paused, Blocked, their class flipped to Former). Anything off → the
 // email box, with their email already filled in.
 async function siteResumeSession_(){
@@ -5837,21 +5855,14 @@ async function siteResumeSession_(){
   // Every call is still checked by the script; if the check says otherwise, the page follows it.)
   if(saved.name && saved.cohort && saved.access && saved.access !== 'blocked' && saved.access !== 'denied'){
     siteLoginToken = saved.token; siteEmail = saved.email; siteName = saved.name; siteCohort = saved.cohort;
-    siteCohortName = saved.cohortName || saved.cohort; siteAccess = saved.access; siteQzPass = '';
+    siteCohortName = saved.cohortName || saved.cohort; siteAccess = saved.access;
+    // The quiz pass from last time, while it's still good: quizzes load right away too (the check renews it).
+    const qzOk = saved.qzPass && saved.qzPassExp > Date.now() + 60e3;
+    siteQzPass = qzOk ? saved.qzPass : ''; siteQzPassExp = qzOk ? saved.qzPassExp : 0;
     siteOrientAt = saved.orientAt || 0; siteOrientText = saved.orientText || '';
-    siteLoginKind = 'Reopened'; siteResuming = true;
+    siteLoginKind = 'Reopened'; siteResuming = !qzOk; // (resuming: quizzes wait for the fresh pass)
     enterAppShell();
-    try{
-      const was = siteCohort + '|' + siteAccess;
-      siteApplySession_(await sitePost_({ type: "resumeSession", token: saved.token, email: saved.email }));
-      siteResuming = false; siteSaveLogin();
-      if(siteCohort + '|' + siteAccess !== was) enterAppShell(); // (their class or access changed: shown the right way now)
-      else if(siteAccess !== 'starting' && typeof qzLoad === 'function'){ if(typeof discEarly === 'function') discEarly(); qzLoad(); } // (the fresh quiz pass is here now)
-    }catch(err){
-      console.error("siteResumeSession_ error:", err);
-      siteResuming = false;
-      if(/sign in again|access/i.test(String(err && err.message))){ forceReturnToLogin(); siteSetStatus(null, "Please sign in again."); }
-    }
+    siteResumeBg_(saved, 0, qzOk);
     return;
   }
   siteSetStatus(null, "Signing you in…");

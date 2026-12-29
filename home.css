@@ -438,3 +438,7 @@ body.qz-loading .hm-progress .hm-bar i{ width:0 !important; }
   #hmLockBox{ justify-items:center; text-align:center; }
   #hmLockBox .hm-stat-l, #hmLockBox .hm-stat-v{ justify-self:center; text-align:center; }
 }
+/* (Dec 28) The NREMT Practice tile while the quiz server answers: holds its place, soft (quizzes.js qzLoadingShow_). */
+.hm-tile.hm-wait{ opacity:.55; pointer-events:none; }
+.hm-tile.hm-wait .hm-soon{ display:none !important; }
+
