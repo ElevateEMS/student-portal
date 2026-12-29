@@ -194,7 +194,7 @@ function stPaint_(){
   const vaAct = `<div class="st-seg" role="group" aria-label="Have you ever had a VAOEMS login?">${seg('yes')}${seg('no')}</div>`;
   // (Dec 28, phones: no buttons; the whole row opens its pop-up, with a › on the right. Desktop keeps the buttons.)
   const row = (on, num, title, status, act, markFn, tapFn) => `<li class="st-item ${on ? 'done' : ''}" onclick="if(stPhone_()) ${tapFn}">
-      <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<span class="st-phone">.*?<\/span>/g, '').replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
+      <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<span class="st-phone">(?:<span[^>]*>[^<]*<\/span>)?[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
       <div class="st-main"><b>${num ? num + '. ' : ''}${title}</b></div>
       <div class="st-act">${act}</div>${status ? `<span class="st-status">${status}</span>` : ''}<span class="st-chev" aria-hidden="true">${ST_ICONS.chev}</span></li>`; // (Dec 28: the description runs under the button too)
   el.innerHTML = `
@@ -213,9 +213,9 @@ function stPaint_(){
         ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()', 'stBookPop()')}
         ${row(d.va, 3, 'VAOEMS account', vaStatus, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '', 'stVaPop()')}
       </ol>
-      <div class="st-opt"${i.loading ? ' hidden' : ''}><span class="st-opt-label st-phone">Optional</span><ol class="st-list">
-        ${row(!!a.home, '', '<span class="st-desk"><span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)</span><span class="st-phone">Add to your home screen</span>',
-          '<span class="st-phone">To use the portal as an app on your phone/tablet</span>', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`, 'stHomePop()')}
+      <div class="st-opt"${i.loading ? ' hidden' : ''}><ol class="st-list">
+        ${row(!!a.home, '', '<span class="st-desk"><span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)</span><span class="st-phone"><span class="st-opt-h">Optional:</span> Add app to home screen</span>',
+          '<span class="st-phone">Available on phone and/or tablet</span>', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`, 'stHomePop()')}
       </ol></div>
     </section>
     <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>
