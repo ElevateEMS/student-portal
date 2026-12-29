@@ -114,8 +114,7 @@ function faqPopOpen(){ if(typeof resOpenPop_ === 'function') resOpenPop_('FAQs',
 function rsInfoPaint(){
   const el = document.getElementById('rsInfo'); if(!el || el.dataset.done) return;
   el.dataset.done = '1';
-  el.innerHTML = `<section class="rs-panel st-info-faq" aria-label="FAQs"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg></span><b>FAQs</b></div>${faqHtml_()}</section>
-    <p class="st-closing">Please don’t hesitate to reach out if you need anything throughout this process. We look forward to having a great course!</p>`;
+  el.innerHTML = `<section class="rs-panel st-info-faq" aria-label="FAQs"><div class="rs-panel-head"><span class="hm-tile-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg></span><b>FAQs</b></div>${faqHtml_()}</section>`;
 }
 
 // The shared pop-up (#resPop) sits inside the Resources tab; moved to the page itself so it also opens from Getting
@@ -211,7 +210,8 @@ function stPaint_(){
         ${row(d.va, 3, 'VAOEMS account', vaStatus + change, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
       </ol>
     </section>
-    <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>`;
+    <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>
+    <p class="st-closing">Please don’t hesitate to reach out if you need anything throughout this process. We look forward to having a great course!</p>`;
 }
 // The orientation date as a calendar page (month, day, weekday), and how far away it is.
 function stTile_(at){
