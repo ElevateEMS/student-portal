@@ -210,7 +210,7 @@ function stPaint_(){
         ${row(d.va, 3, 'VAOEMS account', vaStatus + change, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
       </ol>
       <div class="st-opt"${i.loading ? ' hidden' : ''}><ol class="st-list">
-        ${row(!!a.home, '', '<span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or iPad)', '', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`)}
+        ${row(!!a.home, '', '<span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)', '', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`)}
       </ol></div>
     </section>
     <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>
