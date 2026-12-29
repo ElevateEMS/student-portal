@@ -1311,7 +1311,7 @@
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
-<script src="quizzes.js?v=46"></script>
+<script src="quizzes.js?v=47"></script>
 <script src="discussion.js?v=10"></script>
 <script src="skills.js?v=16"></script>
 <script src="starting.js?v=22"></script>
@@ -6506,7 +6506,7 @@ function fcMissing_(){
 }
 function fcPaint_(){
   const q = typeof sylQ_ === 'function' ? sylQ_() : null;
-  document.body.classList.toggle('fc-gate', !!q && !sitePreview && (!sylPassed_(q) || (fcStatusIn && fcRosterIn && fcMissing_().length > 0)));
+  document.body.classList.toggle('fc-gate', !!q && !sitePreview && siteAccess !== 'resources' && (!sylPassed_(q) || (fcStatusIn && fcRosterIn && fcMissing_().length > 0)));
 }
 // The title's own words (not the Instructions button or the arrow that sit inside it).
 function asTitle_(card){

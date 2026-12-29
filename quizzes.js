@@ -146,6 +146,10 @@ async function qzLoad(){
 }
 // Limited: Assignments only (no quizzes). Former: scores to look at, nothing to start.
 const qzCanTake = () => siteAccess !== 'limited' && siteAccess !== 'resources';
+// (Dec 29) Former: chapter quizzes again for practice only (never the Syllabus / Clinical Readiness Quiz or an exam; the
+// quiz server keeps practice tries out of their grade).
+const qzPrac = key => siteAccess === 'resources' && key !== 'syl' && key !== 'ride';
+const qzPracBtn_ = (key, cls) => `<button type="button" class="${cls}" onclick="qzStartQuiz('${key}')">Practice</button>`;
 const qzPct = p => p == null ? '' : Math.round(p) + '%';
 
 // First sign-in on a device (nothing saved yet, Dec 23): the progress card, the module headers' quiz counts and the exam
@@ -158,7 +162,7 @@ function qzLoadingShow_(){
   const y = (String(siteCohort || '').match(/\b(20\d\d)\b/) || [])[1];
   if(y && +y < 2027) return;
   document.body.classList.add('qz-loading');
-  const p = document.getElementById('hmProgress'); if(p) p.style.display = '';
+  const p = document.getElementById('hmProgress'); if(p) p.style.display = siteAccess === 'resources' ? 'none' : ''; // (Former: no progress card)
   document.querySelectorAll('.hm-exam').forEach(el => { el.style.display = ''; });
 }
 function qzPaint(){
@@ -169,7 +173,7 @@ function qzPaint(){
   // the server says practice is on: older classes get a practice-only pass (QZ.off + QZ.practice).
   const off = !QZ || !!QZ.off || !!QZ.failed;
   [document.querySelector('[data-qz-card="ride"]'), document.getElementById('hmProgress')]
-    .forEach(el => { if(el) el.style.display = off ? 'none' : ''; });
+    .forEach(el => { if(el) el.style.display = off || siteAccess === 'resources' ? 'none' : ''; }); // (Former: neither, Dec 29)
   { const gb = document.getElementById('qzGradesCard'); if(gb) gb.classList.toggle('agb-off', off); } // (the grades bar keeps its Assignments count)
   const pc = document.getElementById('practiceCard'); if(pc) pc.style.display = QZ && !QZ.failed && QZ.practice === true ? '' : 'none';
   qzPaintPracticeTile_(off);
@@ -227,8 +231,8 @@ function qzNextChapter_(){
 function qzCell_(key, isNext){
   const q = QZ.quizzes[key];
   if(!q) return '';
-  const took = q.best != null, can = !q.closed && qzCanTake();
-  if(!took && q.closed) return '<span class="qz-grade miss"><span class="qz-grade-l">Grade</span><b>0%</b><span class="qz-grade-l qz-grade-x">missed</span></span>';
+  const took = q.best != null, can = (!q.closed && qzCanTake()) || qzPrac(key);
+  if(!took && q.closed) return '<span class="qz-grade miss"><span class="qz-grade-l">Grade</span><b>0%</b><span class="qz-grade-l qz-grade-x">missed</span></span>' + (qzPrac(key) ? qzPracBtn_(key, 'hm-btn') : '');
   const tone = !took ? '' : (q.passMark ? q.best >= q.passMark : q.best >= 80) ? 'ok' : 'low';
   if(took) return qzRedo_(key, `<span class="qz-grade ${tone}"><span class="qz-grade-l">Grade</span><b>${qzPct(q.best)}</b></span>`, can, q.best);
   return can ? `<button type="button" class="hm-btn ${isNext ? 'go' : ''}" onclick="qzStartQuiz('${key}')">Start quiz</button>` : '';
@@ -335,9 +339,9 @@ function qzQuizRow_(key){
   // (Its date only when it isn't the class's usual one, which the progress card already shows.)
   const own = q.dueText && (q.extended || q.dueText !== QZ.lockText);
   const tag = q.passMark ? (pass ? '<span class="qz-tag ok">✓ Passed</span>' : `<span class="qz-tag">${q.passMark}% to pass</span>`) : '';
-  const can = !q.closed && qzCanTake();
-  const btn = !took && can ? `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">Start quiz</button>` : '';
-  const right = took ? qzRedo_(key, grade, can && !pass, q.best) : grade; // (passed a pass / fail quiz: done, nothing to redo)
+  const can = (!q.closed && qzCanTake()) || qzPrac(key);
+  const btn = !took && can ? (qzPrac(key) ? qzPracBtn_(key, 'qz-btn') : `<button type="button" class="qz-btn" onclick="qzStartQuiz('${key}')">Start quiz</button>`) : '';
+  const right = took ? qzRedo_(key, grade, (can && !pass) || qzPrac(key), q.best) : grade; // (passed a pass / fail quiz: done, nothing to redo)
   return `<div class="qz-row ${took ? 'taken' : ''}"><span class="qz-ic" aria-hidden="true">${QZ_PAPER}</span>
     <span class="qz-main"><b>${qzEsc(q.title)}</b>${tag}<span class="qz-line">${tries}${q.closed ? '<span class="qz-sub">Closed</span>' : own ? qzDue_(q) : ''}</span></span>${right}${btn}</div>`;
 }
@@ -347,7 +351,8 @@ function qzQuizRow_(key){
 const QZ_REDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 13.6A6.6 6.6 0 1 0 12.2 7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12.6 2.9V11.3L7.1 7.1Z" fill="currentColor"/></svg>';
 function qzRedo_(key, grade, can, best){
   if(!can) return grade;
-  return `<button type="button" class="qz-redo" onclick="qzStartQuiz('${key}')" title="Retake quiz" aria-label="Retake quiz, grade ${qzPct(best)}">${grade}<span class="qz-redo-ic">${QZ_REDO}</span></button>`;
+  const t = qzPrac(key) ? 'Retake for practice' : 'Retake quiz';
+  return `<button type="button" class="qz-redo" onclick="qzStartQuiz('${key}')" title="${t}" aria-label="${t}, grade ${qzPct(best)}">${grade}<span class="qz-redo-ic">${QZ_REDO}</span></button>`;
 }
 // A test paper (a quiz row's icon; same drawing as the module exam rows').
 const QZ_PAPER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c2611a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>';
@@ -483,7 +488,7 @@ const sylQ_ = () => (QZ && !QZ.off && !QZ.failed && QZ.quizzes && QZ.quizzes.syl
 const sylPassed_ = q => !!q && (q.passed || (q.best != null && q.best >= (q.passMark || 100)));
 function qzPaintSyl_(){
   const card = document.querySelector('[data-qz-card="syl"]'), q = sylQ_();
-  document.body.classList.toggle('syl-gate', !!q && !sylPassed_(q) && !sitePreview);
+  document.body.classList.toggle('syl-gate', !!q && !sylPassed_(q) && !sitePreview && siteAccess !== 'resources'); // (Former: no gate, Dec 29)
   if(typeof fcPaint_ === 'function') fcPaint_();
   if(!card) return;
   card.style.display = q ? '' : 'none';
@@ -582,9 +587,10 @@ function qzStartQuiz(key){
   let attempt = null;
   qzLock_(true);
   ExamPlayer.open({
-    title: q.title, kind: 'quiz', limitMin: 0, count: q.count, passMark: q.passMark || null, intro: q.intro || '',
+    title: q.title + (qzPrac(key) ? ' (practice)' : ''), kind: 'quiz', limitMin: 0, count: q.count, passMark: qzPrac(key) ? null : (q.passMark || null),
+    intro: qzPrac(key) ? 'Practice only: this won’t change your grade. You’ll see which questions you missed and the right answers when you finish.' : (q.intro || ''),
     load: async () => { const r = await qzPost_({ type: 'quizStart', quiz: key }); attempt = r.attempt; return r.questions; },
-    onSubmit: (answers, meta) => qzPost_({ type: 'quizSubmit', attempt, answers, seconds: meta.seconds, timeUp: meta.timeUp }),
+    onSubmit: (answers, meta) => qzPost_({ type: 'quizSubmit', attempt, answers, seconds: meta.seconds, timeUp: meta.timeUp, practice: qzPrac(key) || undefined }),
     onClose: () => { qzLock_(false); qzLoad(); },
   });
 }
