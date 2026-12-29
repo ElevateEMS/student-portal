@@ -198,10 +198,10 @@ function stPaint_(){
       <div class="st-act">${act}</div>${status ? `<span class="st-status">${status}</span>` : ''}<span class="st-chev" aria-hidden="true">${ST_ICONS.chev}</span></li>`; // (Dec 28: the description runs under the button too)
   el.innerHTML = `
     <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
-      ${i.orientAt ? `<div class="st-date">${stTile_(i.orientAt)}<p class="st-count-down">${stCountdown_(i.orientAt)}</p></div>` : ''}
+      ${i.orientAt ? `<div class="st-date">${stTile_(i.orientAt)}<p class="st-count-down">${stEsc_(stTime_(i))}</p></div>` : ''}
       <div class="st-hero-t">
         <h2>Welcome to Elevate EMS!</h2>
-        ${i.orientText ? `<p class="st-when">Your orientation is <b>${stEsc_(i.orientText)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
+        ${i.orientAt ? `<p class="st-when">Your orientation is <b>${stCountdown_(i.orientAt)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
         <p class="st-sub">Full Student Portal access opens during orientation. Until then, here’s how to get ready.</p>
         ${i.meet ? `<div class="st-btns"><a class="rs-btn" href="${stEsc_(i.meet)}" target="_blank" rel="noopener">${ST_ICONS.video} Google Meet link</a></div>` : ''}
       </div>
@@ -229,7 +229,12 @@ function stTile_(at){
 function stCountdown_(at){
   const day = x => { const d = new Date(x); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
   const n = Math.round((day(at) - day(Date.now())) / 864e5);
-  return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days away';
+  return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+}
+// The time under the date tile (Dec 28): from the orientation text ("… at 6:30 PM"), else from the start time (Eastern).
+function stTime_(i){
+  const m = String(i.orientText || '').match(/ at (.+)$/);
+  return m ? m[1] : new Date(i.orientAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
 }
 // Tuition: the amount and due date, the Payment Portal, and the refund policy.
 function stPayPop(){
