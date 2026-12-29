@@ -1307,7 +1307,7 @@
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
-<link rel="stylesheet" href="contacts.css?v=34">
+<link rel="stylesheet" href="contacts.css?v=35">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -2599,7 +2599,7 @@
 
   <div class="card">
     <div class="section-title">Emergency Services Solutions (ESS)</div>
-    <p class="lede" style="margin:0;">911 calls in Powhatan, Amelia and Middlesex. Email Julie with the shifts you’d like, then wait for her confirmation email: your email doesn’t book the shift on its own. ESS also schedules students from VCU, RCC, BCC and JSRCC, so send a few options. You’re welcome to book extra shifts ahead of time and cancel at least 48 hours in advance.</p>
+    <p class="lede" style="margin:0;">911 calls in Powhatan, Amelia and Middlesex. Email Julie with the shifts you’d like, then wait for her confirmation email: your email doesn’t book the shift on its own. ESS also schedules students from various other schools, so send a few options.</p>
   </div>
 
   <div class="notice notice-red">
@@ -2612,8 +2612,10 @@
     <ul class="ess-list">
       <li><b>CPR:</b> A current CPR card is required before your first shift, no matter which clinical site. Make sure yours is uploaded in Assignments.</li>
       <li><b>Notice:</b> ESS can often accommodate requests with as little as 1 week’s notice. Even so, all ESS requests must be sent by <b id="essByDate">4 weeks before Academy Week</b>.</li>
+      <li><b>Cancelling:</b> You can book extra shifts ahead of time, but cancel at least 48 hours in advance.</li>
       <li><b>Save this number:</b> <a href="tel:+18048337912">804-833-7912</a> (Julie). If no one answers the doorbell or a knock when you arrive, the crew may be asleep or on a call. Call this number for directions.</li>
     </ul>
+    <div class="notice notice-red ess-late" id="essLate" hidden></div>
   </div>
 
   <div class="card">
@@ -2642,12 +2644,24 @@
 
   <div class="card">
     <div class="section-title">Email Julie</div>
-    <label class="ess-tick"><input type="checkbox" id="essAgree" onchange="essAgree_()"> <span>I’ve read the HIPAA Confidentiality Agreement, and I’ll CC Nick on every email to ESS.</span></label>
-    <button type="button" class="cc-btn ess-mail-btn" id="essMailBtn" onclick="essMail()" disabled>Write my email to Julie</button>
+    <label class="ess-tick"><input type="checkbox" id="essAgree" onchange="essRefresh_()"> <span>I’ve read the HIPAA Confidentiality Agreement, and I’ll CC Nick on every email to ESS.</span></label>
+    <p class="ess-sub">Your shifts <span>(times fill in from the station’s hours; change them if you’d like a shorter shift)</span></p>
+    <div class="ess-shifts" id="essShifts"></div>
+    <button type="button" class="ess-add" onclick="essAddShift()">+ Add another shift</button>
+    <div class="ess-mail-btns">
+      <button type="button" class="cc-btn ess-mail-btn" id="essMailBtn" onclick="essMail()" disabled>Write my email to Julie</button>
+      <button type="button" class="cc-btn ghost ess-mail-btn" id="essGmailBtn" onclick="essGmail()" disabled>Open in Gmail</button>
+    </div>
+    <p class="ess-hint" id="essHint">Tick the box and add at least one shift to write your email.</p>
     <div class="ess-copy" id="essCopy" hidden>
-      <p class="ess-copy-h">Email app didn’t open? Copy this into a new email:</p>
-      <div class="ess-copy-box"><div><span>To</span>julie@essems.com</div><div><span>CC</span>nbrown@elevateemsacademy.com</div><div><span>Subject</span><i id="essSubj"></i></div><pre id="essBody"></pre></div>
-      <button type="button" class="cc-btn ghost" onclick="essCopy()" id="essCopyBtn">Copy email</button>
+      <p class="ess-copy-h">Using a different email? Copy each part into a new email:</p>
+      <div class="ess-copy-box">
+        <div class="ess-cl"><span>To</span><b id="essTo"></b><button type="button" onclick="essCopyPart('to', this)">Copy</button></div>
+        <div class="ess-cl"><span>CC</span><b id="essCc"></b><button type="button" onclick="essCopyPart('cc', this)">Copy</button></div>
+        <div class="ess-cl"><span>Subject</span><b id="essSubj"></b><button type="button" onclick="essCopyPart('subject', this)">Copy</button></div>
+        <div class="ess-cl ess-cl-body"><span>Message</span><button type="button" onclick="essCopyPart('body', this)">Copy</button></div>
+        <pre id="essBody"></pre>
+      </div>
     </div>
   </div>
 </div>
@@ -3485,7 +3499,7 @@ function ccLocalPick_(){
     const tile = (fn, title, sub) => `<button type="button" class="cc-tile" onclick="ccLocalClose_(); ${fn}()"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="cc-tt"><b>${title}</b><span>${sub}</span></span><svg class="as-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
     ov.innerHTML = '<div class="ai-modal cc-msgbox" role="dialog" aria-modal="true" aria-labelledby="ccLocalH"><h3 id="ccLocalH">Local (Virginia) clinicals</h3>'
       + '<p>Pick the site that’s closest to you, or the kind of calls you’d like to run.</p><div class="cc-tiles cc-pick">'
-      + tile('showRideAlongLocalPage', 'LifeCare Medical Transports', 'NOVA, Fredericksburg, Richmond, Newport News · ambulance transports')
+      + tile('showRideAlongLocalPage', 'LifeCare Medical Transports', 'NOVA, Fredericksburg, Richmond, Newport News · interfacility and discharge transports')
       + tile('showEssPage', 'Emergency Services Solutions (ESS)', 'Powhatan, Amelia, Middlesex (Urbanna, Hartfield, Deltaville) · 911 calls')
       + '</div><div class="cc-msgbtns"><button type="button" class="cc-btn ghost" onclick="ccLocalClose_()">Cancel</button></div></div>';
     document.body.appendChild(ov);
@@ -3501,7 +3515,11 @@ function showEssPage(){
   // The last day to send ESS requests: 4 weeks before Academy Week (Course Details), else just the words.
   const aw = typeof cdDay_ === 'function' && cdInfo_ ? cdDay_(cdInfo_.awStart) : null, el = document.getElementById('essByDate');
   if(el) el.textContent = aw ? new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() - 28).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' (4 weeks before Academy Week)' : '4 weeks before Academy Week';
-  const s = essEmail_(); document.getElementById('essSubj').textContent = s.subject; document.getElementById('essBody').textContent = s.body;
+  const late = document.getElementById('essLate'), due = aw ? new Date(aw.getFullYear(), aw.getMonth(), aw.getDate() - 28) : null;
+  if(late){ const past = due && new Date() > new Date(due.getFullYear(), due.getMonth(), due.getDate() + 1); late.hidden = !past;
+    if(past) late.innerHTML = '<b>ESS requests were due by ' + due.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.</b> Please reach out to us before contacting ESS.'; }
+  if(!document.querySelector('#essShifts .ess-row')) essAddShift();
+  essRefresh_();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 function hideEssPage(){
@@ -3510,24 +3528,66 @@ function hideEssPage(){
   document.getElementById('ra-main').style.display = 'block';
   window.scrollTo({top:0, behavior:'smooth'});
 }
+// The shift picker (Dec 29): station → its usual hours fill in; they can shorten them inside that window (ESS doesn't need
+// them there the whole shift). Dates from 1 week out (ESS's shortest notice). Lines like Julie's example: "Powhatan on 3/15 0800-1800".
+const ESS_STATIONS = [['Powhatan', 'Powhatan', '06:00', '18:00'], ['Amelia', 'Amelia', '06:00', '18:00'], ['Urbanna', 'Middlesex · Urbanna', '06:00', '18:00'],
+  ['Hartfield', 'Middlesex · Hartfield', '06:00', '18:00'], ['Deltaville', 'Middlesex · Deltaville', '06:00', '18:00']];
+const essIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function essAddShift(){
+  const box = document.getElementById('essShifts'); if(!box || box.children.length >= 8) return;
+  const min = new Date(); min.setDate(min.getDate() + 7);
+  const row = document.createElement('div'); row.className = 'ess-row';
+  row.innerHTML = `<select aria-label="Station" onchange="essStation_(this)"><option value="">Station</option>${ESS_STATIONS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+    <input type="date" aria-label="Date" min="${essIso_(min)}" onchange="essRefresh_()">
+    <span class="ess-times"><input type="time" aria-label="Start time" step="900" onchange="essRefresh_()"><i>to</i><input type="time" aria-label="End time" step="900" onchange="essRefresh_()"></span>
+    <button type="button" class="ess-rm" aria-label="Remove this shift" onclick="this.parentNode.remove(); essRefresh_()">×</button>`;
+  box.appendChild(row); essRefresh_();
+}
+function essStation_(sel){
+  const st = ESS_STATIONS.find(x => x[0] === sel.value), [a, b] = sel.parentNode.querySelectorAll('input[type=time]');
+  if(st){ a.min = b.min = st[2]; a.max = b.max = st[3]; if(!a.value || a.value < st[2] || a.value > st[3]) a.value = st[2]; if(!b.value || b.value < st[2] || b.value > st[3]) b.value = st[3]; }
+  essRefresh_();
+}
+// The filled-in shifts (station, date, a start before the end, inside the station's hours, not sooner than a week out).
+function essShifts_(){
+  const min = essIso_(new Date(Date.now() + 7 * 864e5));
+  return [...document.querySelectorAll('#essShifts .ess-row')].map(r => {
+    const st = ESS_STATIONS.find(x => x[0] === r.querySelector('select').value), d = r.querySelector('input[type=date]').value, [a, b] = [...r.querySelectorAll('input[type=time]')].map(x => x.value);
+    if(!st || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < min || !a || !b || a >= b || a < st[2] || b > st[3]) return null;
+    const [, m, day] = d.split('-').map(Number), name = st[1].startsWith('Middlesex') ? st[0] + ' (Middlesex)' : st[0];
+    return name + ' on ' + m + '/' + day + ' ' + a.replace(':', '') + '-' + b.replace(':', '');
+  }).filter(Boolean);
+}
 function essEmail_(){
-  const name = siteName || 'Your Name', cls = siteCohortName || siteCohort || '';
-  return { subject: 'Ride time request – ' + name + ', Elevate EMS',
-    body: 'Hi Julie,\n\nI am ' + name + ' with Elevate EMS' + (cls ? ' (' + cls + ')' : '') + ' and would like to ride for my patient contacts:\n\n- [Location] on [date] [time]\n- [Location] on [date] [time]\n- [Location] on [date] [time]\n\nThank you,\n' + name };
+  const name = siteName || 'Your Name', lines = essShifts_();
+  return { to: ESS_TO, cc: ESS_CC, subject: 'Ride time request – ' + name + ', Elevate EMS',
+    body: 'Hi Julie,\n\nMy name is ' + name + ' and I\u2019m an EMT student with Elevate EMS. I would like to ride for my patient contacts on the following dates/times, if available:\n\n'
+      + (lines.length ? lines : ['[Location] on [date] [time]']).map(l => '- ' + l).join('\n') + '\n\nThank you,\n' + name };
 }
-function essAgree_(){ document.getElementById('essMailBtn').disabled = !document.getElementById('essAgree').checked; }
+function essRefresh_(){
+  const ok = document.getElementById('essAgree') && document.getElementById('essAgree').checked, n = essShifts_().length, s = essEmail_();
+  ['essMailBtn', 'essGmailBtn'].forEach(id => { const b = document.getElementById(id); if(b) b.disabled = !(ok && n); });
+  const hint = document.getElementById('essHint'); if(hint) hint.hidden = ok && n > 0;
+  const c = document.getElementById('essCopy'); if(c) c.hidden = !(ok && n);
+  document.getElementById('essTo').textContent = s.to; document.getElementById('essCc').textContent = s.cc;
+  document.getElementById('essSubj').textContent = s.subject; document.getElementById('essBody').textContent = s.body;
+}
+const essReady_ = () => document.getElementById('essAgree').checked && essShifts_().length > 0;
 function essMail(){
-  if(!document.getElementById('essAgree').checked) return;
-  const s = essEmail_();
-  siteAct('Clinical', 'ESS email (opened)');
-  document.getElementById('essCopy').hidden = false;
-  window.location.href = 'mailto:' + ESS_TO + '?cc=' + encodeURIComponent(ESS_CC) + '&subject=' + encodeURIComponent(s.subject) + '&body=' + encodeURIComponent(s.body);
+  if(!essReady_()) return;
+  const s = essEmail_(); siteAct('Clinical', 'ESS email (opened)');
+  window.location.href = 'mailto:' + s.to + '?cc=' + encodeURIComponent(s.cc) + '&subject=' + encodeURIComponent(s.subject) + '&body=' + encodeURIComponent(s.body);
 }
-async function essCopy(){
-  const s = essEmail_(), txt = 'To: ' + ESS_TO + '\nCC: ' + ESS_CC + '\nSubject: ' + s.subject + '\n\n' + s.body, b = document.getElementById('essCopyBtn');
-  try{ await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy email'; }, 2000); }
-  catch(e){ b.textContent = 'Select the text above to copy'; }
-  siteAct('Clinical', 'ESS email (copied)');
+function essGmail(){
+  if(!essReady_()) return;
+  const s = essEmail_(); siteAct('Clinical', 'ESS email (Gmail)');
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(s.to) + '&cc=' + encodeURIComponent(s.cc) + '&su=' + encodeURIComponent(s.subject) + '&body=' + encodeURIComponent(s.body), '_blank', 'noopener');
+}
+async function essCopyPart(k, btn){
+  const v = essEmail_()[k];
+  try{ await navigator.clipboard.writeText(v); btn.textContent = 'Copied'; }catch(e){ btn.textContent = 'Select to copy'; }
+  setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  if(k === 'body') siteAct('Clinical', 'ESS email (copied)');
 }
 async function essHipaaView(){
   resOpenPop_('ESS HIPAA Confidentiality Agreement', '<div class="hm-pdf-pop"><p class="rs-panel-empty">Loading…</p></div>', '', '');
