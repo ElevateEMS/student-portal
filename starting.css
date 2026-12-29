@@ -39,9 +39,9 @@
 .st-book-note{ background:var(--cream-deep); border-radius:10px; padding:10px 12px; }
 .st-tick{ display:flex; align-items:flex-start; gap:8px; margin:10px 0 2px; font-size:14px; font-weight:600; color:var(--navy); cursor:pointer; line-height:1.45; }
 .st-tick input{ width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--navy); }
-.st-opt{ border-top:1px solid var(--line); margin-top:4px; padding-top:12px; }
+.st-opt{ border-top:1px solid var(--line); }
 .st-opt[hidden]{ display:none; }
-.st-opt-h{ display:block; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; }
+.st-opt-h{ font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; margin-right:2px; }
 .st-link{ font:inherit; padding:0; border:0; background:none; color:var(--orange); font-weight:700; cursor:pointer; text-align:left; }
 /* FAQs: tap a question to open it */
 .st-faqs{ display:flex; flex-direction:column; gap:8px; }
@@ -71,19 +71,23 @@
 .rs-refund-sec h4{ margin:0 0 6px; font-size:15px; color:var(--navy); }
 @media (max-width:700px){
   #tab-starting main{ padding:16px 12px 48px; }
-  .st-hero{ padding:20px 18px; }
-  .st-hero h2{ font-size:21px; }
-  .st-item{ grid-template-columns:auto 1fr; }
-  .st-act{ grid-column:2; justify-content:flex-start; }
+  .st-item{ gap:12px; }
+  .st-act .rs-btn{ min-width:72px; }
+  .st-item.wide{ grid-template-columns:auto 1fr; } /* (Yes / No: underneath, too wide beside the question) */
+  .st-item.wide .st-act{ grid-column:2; justify-content:flex-start; }
   .st-btns .rs-btn{ flex:1 1 auto; }
 }
 /* The shared pop-up's button beside the × (index.html #resPopAct: the Steps graphic's Download) */
 .rs-pop-act{ position:absolute; top:16px; right:60px; z-index:1; }
 .rs-pop-act:empty{ display:none; }
 @media (max-width:700px){
-  .st-hero{ grid-template-columns:1fr; justify-items:center; text-align:center; padding:22px 18px; }
-  .st-hero .st-btns{ justify-content:center; }
-  .st-tile{ width:72px; }
+  .st-hero{ gap:14px; padding:14px 16px; } /* (phones: tile beside the text, like desktop) */
+  .st-hero h2{ font-size:18px; margin-bottom:4px; }
+  .st-hero .st-when{ font-size:14.5px; line-height:1.4; }
+  .st-hero .st-sub{ font-size:13px; line-height:1.45; margin-top:4px; }
+  .st-tile{ width:62px; }
+  .st-tile-d{ font-size:26px; padding-top:5px; }
+  .st-count-down{ font-size:11px; white-space:nowrap; }
   .rs-pop-act{ top:calc(14px + env(safe-area-inset-top, 0px)); right:56px; }
 }
 
