@@ -180,7 +180,7 @@ function stPaint_(){
   // 1 Tuition
   const payStatus = t && t.paidInFull ? 'Paid in full' : d.pay ? 'Next payment paid' : t && t.next ? `Next payment $${Number(t.next.amount).toLocaleString('en-US')} due ${stEsc_(t.next.due)}` : 'Due by 11:59 PM the night before orientation';
   // 2 Textbook
-  const bookStatus = i.bookUs ? 'Bought through Elevate EMS' : a.pub ? 'Bought elsewhere (13th edition, unredeemed Advantage Access)' : `13th edition with the ${BOOK_PACKAGE}`;
+  const bookStatus = i.bookUs ? 'Bought through Elevate EMS' : a.pub ? 'Bought elsewhere' : `13th edition with the ${BOOK_PACKAGE}`;
   // 3 VAOEMS
   // (Dec 28: one Yes | No switch on the right; neither side filled until they answer, tap the other side to switch, the same side again to clear)
   let vaStatus;
@@ -192,8 +192,8 @@ function stPaint_(){
   const vaAct = `<div class="st-seg" role="group" aria-label="Have you ever had a VAOEMS login?">${seg('yes')}${seg('no')}</div>`;
   const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}">
       <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
-      <div class="st-main"><b>${num ? num + '. ' : ''}${title}</b>${status ? `<span class="st-status">${status}</span>` : ''}</div>
-      <div class="st-act">${act}</div></li>`;
+      <div class="st-main"><b>${num ? num + '. ' : ''}${title}</b></div>
+      <div class="st-act">${act}</div>${status ? `<span class="st-status">${status}</span>` : ''}</li>`; // (Dec 28: the description runs under the button too)
   el.innerHTML = `
     <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
       ${i.orientAt ? `<div class="st-date">${stTile_(i.orientAt)}<p class="st-count-down">${stCountdown_(i.orientAt)}</p></div>` : ''}
