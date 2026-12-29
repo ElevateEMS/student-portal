@@ -25,12 +25,17 @@ const REFUND_HTML = '<p>If you withdraw within one week of the course start date
 
 // The FAQs (from the website's Student Resources page, Dec 2026; Student Portal + JB Learning reworded to match the syllabus).
 const STUDENT_FAQS = [
-  ['What do I use the Student Portal for?',
-    '<p>The Elevate EMS Student Portal is your online classroom (Learning Management System). This is where you’ll:</p>'
+  ['What are the steps to become a certified EMT?',
+    '<p>To earn your EMT certification, you’ll complete three main steps:</p>'
+    + '<p><b>Step 1: Pass the Course</b><br>You must finish all online coursework, meet all deadlines, and score at least 80% on your final exam to pass the course.</p>'
+    + '<p><b>Step 2: Pass the Psychomotor (Skills) Exam</b><br>During Academy Week, you’ll complete hands-on skill testing in both Medical and Trauma scenarios. You must pass all required skills to move on to Step 3.</p>'
+    + '<p><b>Step 3: Pass the NREMT Cognitive Exam</b><br>Once you’ve completed the course and passed your psychomotor exam, you’ll be eligible to self-schedule your NREMT written exam (cognitive exam) through the National Registry of EMTs. Our course/exams prepare you for this!</p>'
+    , 'steps'],
+  ['What do I use this Student Portal for?',
+    '<p>Before orientation, this portal is where you’ll complete your Getting Started checklist (tuition, textbook, and VAOEMS) and find answers to common questions. Once your orientation begins, it becomes your online classroom (Learning Management System), where you’ll:</p>'
     + '<ul><li>Watch pre-recorded lectures and PowerPoint presentations, and use the study guides</li><li>View and review the required skills demonstration videos</li>'
     + '<li>Submit assignments and paperwork (e.g., patient contacts)</li><li>Take quizzes and module exams, and view your course grade</li></ul>'
-    + '<p>You’ll log in regularly, so you might benefit from bookmarking the page to your phone’s home screen (similar to an app).</p>'
-    + '<p>Before orientation, the portal shows your Getting Started page. Your full course opens at the start of your orientation.</p>'],
+    + '<p>You’ll log in regularly, so you might benefit from adding it to your phone’s home screen as a mobile app.</p>'],
   ['What do I use JB Learning for?',
     '<p>JB Learning (Navigate) is where you’ll access your digital textbook and audiobook, and Navigate TestPrep (the NREMT practice exam system).</p>'],
   ['What do I need to do before orientation?',
@@ -47,12 +52,10 @@ const STUDENT_FAQS = [
   ['How long is orientation?',
     '<p>We schedule 4 hours for orientation because we have to report the maximum time it could take to the VAOEMS. It usually runs about 2.5 hours, but the timing truly depends on how many questions students ask during the meeting. You must attend the entire session. If you can\u2019t make it, please contact our staff as soon as possible to schedule a custom orientation (a $100 fee applies).</p>'],
   ['What if I don’t already have a CPR certification?',
-    '<p><b>No problem at all!</b> You do not need your CPR certification to enroll or begin the classroom portion of the course. However, a valid BLS CPR certification is a mandatory requirement to graduate.</p>'
-    + '<p>To make this as easy as possible, Elevate EMS will host two separate in-person skills check-off days depending on your timeline:</p>'
-    + '<ul><li><b>Option 1 (For early ride-alongs):</b> We will host <b>one dedicated CPR day during the program</b> for students who want to get certified early so they can start their clinical ride-alongs right away.</li>'
-    + '<li><b>Option 2 (During Academy Week):</b> We will host <b>one dedicated CPR day during Academy Week</b> for students who do not need the certification prior to that point.</li></ul>'
-    + '<p>If you plan to get certified through us, you just need to coordinate with us in advance and ensure you complete the required online training modules <em>before</em> your scheduled in-person check-off day.</p>'
-    + '<p><b>Important Deadline Note:</b> If you plan on completing your ride-alongs through an Elevate EMS agency connection, <b>you must successfully obtain your CPR certification before scheduling your first ride-along shift.</b> Otherwise, you must have it completed by the final day of the program.</p>'],
+    '<p>No problem! You don’t need a CPR certification to enroll or begin the course, but a valid BLS CPR certification is required to graduate. If you don’t already have one, Elevate EMS offers two in-person options:</p>'
+    + '<ul><li><b>Full CPR course</b>, held earlier in the program. Choose this if you plan to schedule clinical shifts through Elevate EMS, since a valid CPR certification is required before we can schedule shifts with our partner sites.</li>'
+    + '<li><b>Skills check-off during Academy Week</b>, a condensed option for students who don’t need certification earlier. It requires completing an online AHA training module ($37, paid directly to the AHA) before you arrive, to minimize disruptions to the week’s activities.</li></ul>'
+    + '<p>Either option is open to any student, and you can choose or change your option up to 2 weeks before your chosen check-off date.</p>'],
   ['Do I need to buy the textbook myself?',
     '<p>Yes, unless purchased with your enrollment, as the textbook is not included in your tuition. You’ll need to purchase:</p>'
     + '<p><a href="' + BOOK_PUB_URL + '" target="_blank" rel="noopener">' + BOOK_TITLE + ' <b>Advantage Access</b></a> - Jones &amp; Bartlett Learning (Public Safety Group)</p>'
@@ -60,23 +63,16 @@ const STUDENT_FAQS = [
     + '<p>Your access code to join the online course will be provided before orientation.</p>'
     + '<p>Please note that you cannot begin any coursework until you purchase your book.</p>'],
   ['What are patient contacts and how do I complete them?',
-    '<p>You’re required to complete 10 patient contacts as part of the course. At least 5 must be real patient interactions before Academy Week. These can be done through an ambulance company, ER, clinic, or rescue squad. If you need help arranging clinical opportunities, let us know early to allow time for scheduling with LifeCare Medical Transports.</p>'],
+    '<p>You’re required to complete 10 patient contacts as part of the course. At least 5 must be real patient interactions before Academy Week. These can be done through an ambulance company, ER, clinic, or rescue squad. If you need help arranging clinical opportunities, you’ll submit a Clinical Request form in the Student Portal to schedule with one of our clinical partners.</p>'],
   ['What is Academy Week?',
     '<p>Academy Week is your in-person skills training and testing week, held in Virginia. It’s a required part of the course and includes:</p>'
     + '<ul><li>Hands-on practice and psychomotor skill check-offs</li><li>Optional CPR certification (if you don’t already have it)</li><li>The NREMT Psychomotor Exam on the final day</li><li>Your final exam will be held the first day of Academy Week</li></ul>'
     + '<p>You must successfully complete Academy Week to become eligible for EMT certification.</p>'],
-  ['What are the steps to become a certified EMT?',
-    '<p>To earn your EMT certification, you’ll complete three main steps:</p>'
-    + '<p><b>Step 1: Pass the Course</b><br>You must finish all online coursework, meet all deadlines, and score at least 80% on your final exam to pass the course.</p>'
-    + '<p><b>Step 2: Pass the Psychomotor (Skills) Exam</b><br>During Academy Week, you’ll complete hands-on skill testing in both Medical and Trauma scenarios. You must pass all required skills to move on to Step 3.</p>'
-    + '<p><b>Step 3: Pass the NREMT Cognitive Exam</b><br>Once you’ve completed the course and passed your psychomotor exam, you’ll be eligible to self-schedule your NREMT written exam (cognitive exam) through the National Registry of EMTs. Our course/exams prepare you for this!</p>'
-    + '<p>Your first NREMT attempt is covered by VAOEMS.</p>'
-    + '<p><button type="button" class="rs-btn small ghost" onclick="stepsOpen()">View the steps graphic</button></p>'],
   ['What happens if I don’t pass a test or skills check-off on the first try?',
     '<p>We’re here to support your success—and we’ve built in structured opportunities for growth and remediation.</p>'
     + '<p><b>Course Quizzes and Exams</b></p><ul><li>Quizzes are open-note and designed to reinforce learning.</li><li>We provide study guides, review materials, and weekly coaching to help you succeed in the course and with your quizzes/exams.</li>'
     + '<li>To pass the class, you must finish with at least an 80% course grade and also obtain at least an 80% on the final exam.</li><li>You are permitted one exam retake, which you can even choose to use on the final exam if needed!</li></ul>'
-    + '<p><b>Psychomotor (Skills) Testing at Academy Week</b></p><ul><li>You’ll have up to three attempts per skill station.</li><li>Most retests, if needed, happen the same day.</li><li>If additional attempts are needed beyond that, a separate retest session can be arranged for a small fee.</li></ul>'
+    + '<p><b>Psychomotor (Skills) Testing at Academy Week</b></p><ul><li>You’ll have up to three attempts per skill station.</li><li>Most retests, if needed, happen the same day.</li><li>If additional attempts are needed beyond that, a separate retest session can be arranged for an additional fee.</li></ul>'
     + '<p><b>NREMT Cognitive Exam</b></p><ul><li>Your first NREMT attempt is included with tuition.</li><li>If you don’t pass on the first try, you can retake it (up to three times per testing cycle).</li><li>We offer free remediation and guidance through your first three attempts.</li><li>If more retests are needed, formal remediation is available for an additional fee.</li></ul>'],
 ];
 
@@ -93,7 +89,8 @@ const ST_ICONS = {
 /* ---- Shared pieces ---- */
 // The FAQs as tap-to-open rows (each in a <details>, so nothing else is needed to open / close them).
 function faqHtml_(onOpen){
-  return '<div class="st-faqs">' + STUDENT_FAQS.map(([q, a]) => `<details class="st-faq"${onOpen ? ` ontoggle="if(this.open) ${onOpen}"` : ''}><summary>${q}</summary><div class="st-faq-a">${a}</div></details>`).join('') + '</div>';
+  const act = kind => kind === 'steps' ? '<button type="button" class="rs-btn small ghost st-faq-act" onclick="event.preventDefault(); event.stopPropagation(); stepsOpen()">View the steps graphic</button>' : '';
+  return '<div class="st-faqs">' + STUDENT_FAQS.map(([q, a, kind]) => `<details class="st-faq"${onOpen ? ` ontoggle="if(this.open) ${onOpen}"` : ''}><summary><span class="st-q">${q}</span>${act(kind)}</summary><div class="st-faq-a">${a}</div></details>`).join('') + '</div>';
 }
 // "Need the textbook?": the version reminder and the two buttons (ours first).
 function bookButtonsHtml_(){
@@ -103,7 +100,9 @@ function bookButtonsHtml_(){
 }
 function stepsOpen(){
   if(typeof resOpenPop_ !== 'function') { window.open(STEPS_IMG, '_blank'); return; }
-  resOpenPop_('Steps to Become an EMT', `<div class="st-btns st-steps-save"><button type="button" class="rs-btn small" onclick="triggerFileDownload_('${STEPS_IMG}', 'Steps to Become an EMT.jpg', 'image/jpeg')">Save</button></div><img class="st-steps-img" src="${STEPS_IMG}" alt="Steps to obtain your Virginia EMT and NREMT: 1 pass the class (watch lectures, take quizzes and exams, review all skills), patient contacts (attend ride alongs, obtain 10 patient contacts, fill out and upload required paperwork), Academy Week (attend, review and practice, get signed off on all skills); 2 psychomotor exam (pass a medical and a trauma patient scenario); 3 NREMT exam (schedule with Pearson Vue and pass).">`, '', '');
+  resOpenPop_('Steps to Become an EMT', `<img class="st-steps-img" src="${STEPS_IMG}" alt="Steps to obtain your Virginia EMT and NREMT: 1 pass the class (watch lectures, take quizzes and exams, review all skills), patient contacts (attend ride alongs, obtain 10 patient contacts, fill out and upload required paperwork), Academy Week (attend, review and practice, get signed off on all skills); 2 psychomotor exam (pass a medical and a trauma patient scenario); 3 NREMT exam (schedule with Pearson Vue and pass).">`, '', '');
+  const act = document.getElementById('resPopAct');
+  if(act) act.innerHTML = `<button type="button" class="rs-btn small" onclick="triggerFileDownload_('${STEPS_IMG}', 'Steps to Become an EMT.jpg', 'image/jpeg')">Download</button>`;
 }
 function vaoemsOpen(){
   if(typeof resOpenPop_ !== 'function') { window.open(VAOEMS_URL, '_blank'); return; }
@@ -171,7 +170,6 @@ const stDone_ = () => {
 function stPaint_(){
   const el = document.getElementById('stBody'); if(!el || !stInfo) return;
   const i = stInfo, a = stAnswers, d = stDone_(), n = [d.pay, d.book, d.va].filter(Boolean).length, t = i.tuition;
-  const first = typeof siteFirstName_ === 'function' ? siteFirstName_(siteName) : '';
   const done = label => `<span class="st-done">${label || 'Done'}</span>`;
   const btn = (label, fn, ghost) => `<button type="button" class="rs-btn small${ghost ? ' ghost' : ''}" onclick="${fn}">${label}</button>`;
   // 1 Tuition
@@ -190,15 +188,17 @@ function stPaint_(){
       <div class="st-main"><b>${num}. ${title}</b><span class="st-status">${status}</span></div>
       <div class="st-act">${act}</div></li>`;
   el.innerHTML = `
-    <section class="st-hero">
-      <h2>Welcome to Elevate EMS${first ? ', ' + stEsc_(first) : ''}!</h2>
-      ${i.orientText ? `<p class="st-when">Your orientation: <b>${stEsc_(i.orientText)}</b></p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
-      ${i.meet ? `<div class="st-btns"><a class="rs-btn" href="${stEsc_(i.meet)}" target="_blank" rel="noopener">${ST_ICONS.video} Google Meet link</a></div>` : ''}
-      <p class="st-sub">Your full Student Portal opens at the start of your orientation. Until then, here’s what to do to get ready.</p>
+    <section class="st-hero ${i.orientAt ? '' : 'no-date'}">
+      ${i.orientAt ? stTile_(i.orientAt) : ''}
+      <div class="st-hero-t">
+        <h2>Welcome to Elevate EMS!</h2>
+        ${i.orientText ? `<p class="st-when">Your orientation is <b>${stEsc_(i.orientText)}</b></p><p class="st-count-down">${stCountdown_(i.orientAt)}</p>` : '<p class="st-when">Your orientation date will show here once it’s set.</p>'}
+        <p class="st-sub">Your full Student Portal access opens at the start of your orientation. Until then, here’s what to do to get ready.</p>
+        ${i.meet ? `<div class="st-btns"><a class="rs-btn" href="${stEsc_(i.meet)}" target="_blank" rel="noopener">${ST_ICONS.video} Google Meet link</a></div>` : ''}
+      </div>
     </section>
     <section class="rs-panel st-check">
       <div class="rs-panel-head"><b>Before orientation</b><span class="st-count">${n} of 3 done</span></div>
-      <p class="st-note">Items check off on their own once they’re done.</p>
       <ol class="st-list">
         ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()')}
         ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()')}
@@ -206,6 +206,16 @@ function stPaint_(){
       </ol>
     </section>
     <section class="rs-panel st-faq-panel"><div class="rs-panel-head"><b>FAQs</b></div>${faqHtml_()}</section>`;
+}
+// The orientation date as a calendar page (month, day, weekday), and how far away it is.
+function stTile_(at){
+  const d = new Date(at), f = o => d.toLocaleDateString('en-US', o);
+  return `<div class="st-tile" aria-hidden="true"><span class="st-tile-m">${f({ month: 'short' })}</span><span class="st-tile-d">${d.getDate()}</span><span class="st-tile-w">${f({ weekday: 'short' })}</span></div>`;
+}
+function stCountdown_(at){
+  const day = x => { const d = new Date(x); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const n = Math.round((day(at) - day(Date.now())) / 864e5);
+  return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days away';
 }
 // Tuition: the amount and due date, the Payment Portal, and the refund policy.
 function stPayPop(){
@@ -220,13 +230,13 @@ function stBookPop(){
   const i = stInfo || {}, a = stAnswers;
   const tick = i.bookUs ? '<p class="st-ok">You bought your textbook through Elevate EMS. You’re all set.</p>'
     : `<p>This checks off on its own if you bought your textbook through Elevate EMS. Bought it somewhere else?</p>
-      <label class="st-tick"><input type="checkbox" ${a.pub ? 'checked' : ''} onchange="stSet('pub', this.checked)"> <span>I bought the 13th edition with an unredeemed Advantage Access code elsewhere</span></label>`;
+      <label class="st-tick"><input type="checkbox" ${a.pub ? 'checked' : ''} onchange="stSet('pub', this.checked)"> <span>I bought the 13th edition EMT book with an unredeemed Advantage Access code elsewhere (ex. directly through the publisher)</span></label>`;
   resOpenPop_('Buy your textbook', bookButtonsHtml_() + '<div class="rs-book-sec">' + tick + '</div>', '', '');
 }
 // VAOEMS (they've had an account): confirm the login works.
 function stVaPop(){
   const a = stAnswers;
-  resOpenPop_('VAOEMS account', `<p>Please make sure you can log in before orientation, so we can register you with the class. If you’ve forgotten your login or are locked out, please fix that beforehand.</p>
+  resOpenPop_('VAOEMS account', `<p>Please make sure you can log in before orientation, so we can register you with the class during the meeting. If you’ve forgotten your login or are locked out, you must resolve that beforehand.</p>
     <label class="st-tick"><input type="checkbox" ${a.vaoemsOk ? 'checked' : ''} onchange="stSet('vaoemsOk', this.checked)"> <span>I confirmed I can log in</span></label>`, 'Open VAOEMS', VAOEMS_URL);
 }
 // A tick or answer: shown at once, saved a moment later (Code.gs gsSave_).

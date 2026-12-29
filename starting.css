@@ -4,11 +4,17 @@
 .rs-pop, #tab-starting{ --hm-peach:#fdf1e7; --hm-muted:#5a6b76; --hm-soft:#f4efe6; --hm-burnt:#c2611a; }
 #tab-starting main{ max-width:860px; margin:0 auto; padding:26px 16px 60px; }
 #stBody{ display:flex; flex-direction:column; gap:20px; } /* (the space between the welcome, the checklist and the FAQs) */
-.st-hero{ background:var(--navy); color:#fff; border-radius:16px; padding:24px 24px 22px; }
-.st-hero h2{ margin:0 0 10px; font-size:24px; line-height:1.2; color:var(--orange); }
-.st-hero .st-when{ margin:0 0 12px; font-size:16px; color:#e8eef2; }
+.st-hero{ display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:center; background:var(--navy); color:#fff; border-radius:16px; padding:24px 26px; }
+.st-hero.no-date{ grid-template-columns:1fr; }
+.st-tile{ width:96px; border-radius:14px; background:#fff; overflow:hidden; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+.st-tile-m{ display:block; background:var(--orange); color:#fff; font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:6px 0 5px; }
+.st-tile-d{ display:block; font-size:40px; font-weight:800; line-height:1; color:var(--navy); padding:10px 0 2px; }
+.st-tile-w{ display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#7a8590; padding:0 0 10px; }
+.st-hero h2{ margin:0 0 8px; font-size:24px; line-height:1.2; color:#fff; }
+.st-hero .st-when{ margin:0; font-size:16px; color:#e8eef2; }
 .st-hero .st-when b{ color:#fff; }
-.st-hero .st-sub{ margin:12px 0 0; font-size:14px; line-height:1.5; color:#c9d6de; }
+.st-count-down{ margin:4px 0 0; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--orange); }
+.st-hero .st-sub{ margin:12px 0 0; font-size:14px; line-height:1.5; color:#b9c8d1; }
 .st-hero .rs-btn{ background:var(--orange); border-color:var(--orange); gap:8px; }
 .st-hero .rs-btn svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .st-btns{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
@@ -37,9 +43,12 @@
 .st-faqs{ display:flex; flex-direction:column; }
 .st-faq{ border-top:1px solid var(--line); }
 .st-faq:first-child{ border-top:0; }
-.st-faq summary{ list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; font-size:15px; font-weight:700; color:var(--navy); line-height:1.35; }
+.st-faq summary{ list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; display:flex; align-items:center; gap:12px; font-size:15px; font-weight:700; color:var(--navy); line-height:1.35; }
+.st-q{ flex:1; min-width:0; }
+.st-faq-act{ display:none; flex:none; }
+.st-faq[open] .st-faq-act{ display:inline-flex; }
 .st-faq summary::-webkit-details-marker{ display:none; }
-.st-faq summary::after{ content:'+'; position:absolute; right:4px; top:10px; font-size:22px; font-weight:400; color:var(--orange); }
+.st-faq summary::after{ content:'+'; position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:22px; font-weight:400; color:var(--orange); }
 .st-faq[open] summary::after{ content:'\2013'; }
 .st-faq-a{ padding:0 0 14px; font-size:14px; line-height:1.6; color:var(--navy); }
 .st-faq-a p{ margin:0 0 8px; }
@@ -47,7 +56,6 @@
 .st-faq-a a{ color:var(--orange); font-weight:700; }
 /* Quick Links: one row each */
 .st-steps-img{ display:block; width:100%; height:auto; border-radius:10px; }
-.st-steps-save{ justify-content:flex-end; margin:0 0 10px; }
 /* Resources page: FAQs (wide) + Quick Links */
 .rs-info{ margin-top:16px; }
 /* JB Learning pop-up: "Need the textbook?" under a divider */
@@ -63,3 +71,13 @@
   .st-act{ grid-column:2; justify-content:flex-start; }
   .st-btns .rs-btn{ flex:1 1 auto; }
 }
+/* The shared pop-up's button beside the × (index.html #resPopAct: the Steps graphic's Download) */
+.rs-pop-act{ position:absolute; top:16px; right:60px; z-index:1; }
+.rs-pop-act:empty{ display:none; }
+@media (max-width:700px){
+  .st-hero{ grid-template-columns:1fr; justify-items:center; text-align:center; padding:22px 18px; }
+  .st-hero .st-btns{ justify-content:center; }
+  .st-tile{ width:88px; }
+  .rs-pop-act{ top:calc(14px + env(safe-area-inset-top, 0px)); right:56px; }
+}
+

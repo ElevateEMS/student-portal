@@ -1304,7 +1304,7 @@
 <link rel="stylesheet" href="quizzes.css?v=10">
 <link rel="stylesheet" href="home.css?v=38">
 <link rel="stylesheet" href="resources.css?v=27">
-<link rel="stylesheet" href="starting.css?v=3">
+<link rel="stylesheet" href="starting.css?v=4">
 <link rel="stylesheet" href="assignments.css?v=16">
 <link rel="stylesheet" href="contacts.css?v=33">
 <link rel="stylesheet" href="discussion.css?v=8">
@@ -1313,7 +1313,7 @@
 <script src="quizzes.js?v=45"></script>
 <script src="discussion.js?v=9"></script>
 <script src="skills.js?v=16"></script>
-<script src="starting.js?v=3"></script>
+<script src="starting.js?v=4"></script>
 </head>
 <body>
 
@@ -1713,7 +1713,7 @@
   </div>
   <!-- JB Learning / Tuition pop-up (resOpenJbl / resOpenTuition fill it) -->
   <div class="ai-modal-overlay rs-pop" id="resPop" style="display:none;" onclick="if(event.target === this) resClosePop()">
-    <div class="ai-modal rs-popbox"><button type="button" class="as-x" onclick="resClosePop()" aria-label="Close">&times;</button><h3 id="resPopTitle"></h3><div id="resPopBody"></div>
+    <div class="ai-modal rs-popbox"><button type="button" class="as-x" onclick="resClosePop()" aria-label="Close">&times;</button><span class="rs-pop-act" id="resPopAct"></span><h3 id="resPopTitle"></h3><div id="resPopBody"></div>
       <div class="rs-pop-btns" id="resPopBtns"><a class="rs-btn" id="resPopGo" href="#" target="_blank" rel="noopener"></a></div></div>
   </div>
   <!-- Syllabus / Schedule pop-up (Dec 2026: was an inline viewer that pushed the page down) — viewCohortDocument opens it,
@@ -7520,6 +7520,7 @@ function resTuitionCard_(){
 }
 function resOpenPop_(title, html, goText, goHref){
   document.getElementById('resPopTitle').textContent = title;
+  const act = document.getElementById('resPopAct'); if(act) act.innerHTML = ''; // (a button beside the ×, e.g. the Steps graphic's Download: starting.js)
   document.getElementById('resPopBody').innerHTML = html;
   const go = document.getElementById('resPopGo');
   go.textContent = goText; go.href = goHref || '#'; go.style.display = goText ? '' : 'none';
