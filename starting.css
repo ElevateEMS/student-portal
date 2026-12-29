@@ -39,7 +39,7 @@
 .st-seg button{ width:48px; border:0; background:none; color:var(--navy); font:700 12.5px 'Manrope',sans-serif; cursor:pointer; padding:0; }
 .st-seg button + button{ border-left:1px solid var(--navy); }
 .st-seg button.on{ background:var(--navy); color:#fff; }
-.st-done{ font-size:13px; font-weight:700; color:#2f6b4a; padding:0 6px; }
+.st-done{ font-size:13px; font-weight:700; color:#2f6b4a; padding:0 6px; line-height:32px; } /* (as tall as a button: level with the title line) */
 .st-mark{ flex:none; width:26px; height:26px; padding:0; border-radius:50%; border:2px solid var(--line); display:inline-flex; align-items:center; justify-content:center; background:#fff; cursor:pointer; }
 .st-mark[aria-hidden="true"]{ cursor:default; }
 .st-mark.on{ background:#2f855a; border-color:#2f855a; }
