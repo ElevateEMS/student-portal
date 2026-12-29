@@ -5831,14 +5831,18 @@ async function enterAppShell(){
 // The saved sign-in, checked behind the scenes (the portal is already open). Can't reach the script (a bad signal): tried
 // again 3 times, 5 s apart, then quizzes load with what's here. Told to sign in again: back to the sign-in screen.
 async function siteResumeBg_(saved, tries, qzEarly){
+  const gen = siteLoginGeneration; // (Dec 28: logged out while this was checking → its answer is ignored, so it can't save the sign-in back)
   try{
     const was = siteCohort + '|' + siteAccess;
-    siteApplySession_(await sitePost_({ type: "resumeSession", token: saved.token, email: saved.email }));
+    const sess = await sitePost_({ type: "resumeSession", token: saved.token, email: saved.email });
+    if(gen !== siteLoginGeneration) return;
+    siteApplySession_(sess);
     siteResuming = false; siteSaveLogin();
     if(siteCohort + '|' + siteAccess !== was) enterAppShell(); // (their class or access changed: shown the right way now)
     else if(!qzEarly && siteAccess !== 'starting' && typeof qzLoad === 'function'){ if(typeof discEarly === 'function') discEarly(); qzLoad(); } // (the fresh quiz pass is here now)
   }catch(err){
     console.error("siteResumeBg_ error:", err);
+    if(gen !== siteLoginGeneration) return;
     if(/sign in again|access/i.test(String(err && err.message))){ siteResuming = false; forceReturnToLogin(); siteSetStatus(null, "Please sign in again."); return; }
     if(tries < 3){ setTimeout(() => siteResumeBg_(saved, tries + 1, qzEarly), 5000); return; }
     siteResuming = false;
