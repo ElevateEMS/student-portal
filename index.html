@@ -1311,7 +1311,7 @@
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=45"></script>
-<script src="discussion.js?v=9"></script>
+<script src="discussion.js?v=10"></script>
 <script src="skills.js?v=16"></script>
 <script src="starting.js?v=5"></script>
 </head>
@@ -3507,8 +3507,7 @@ function renderCprSignupUI(info){
 async function loadCprSignupInfo(){
   const myGeneration = siteLoginGeneration;
   try{
-    const res = await fetch(APPS_SCRIPT_URL + "?action=getCprSignupInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
-    const data = await res.json();
+    const data = await siteGet_("getCprSignupInfo", APPS_SCRIPT_URL + "?action=getCprSignupInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
     renderCprSignupUI(data.info);
@@ -5189,6 +5188,24 @@ function siteSetStatus(ok, msg){
   el.textContent = msg;
 }
 
+// FIRST LOAD (Dec 28 2026): the six first-screen answers in one request (Code.gs firstLoad). Each loader asks siteGet_
+// for its part: the first time it comes from the combined answer; after that (or if the combined one failed) the loader
+// asks for its own, the same as before.
+let siteBundleP = null, siteBundleTaken = {};
+function siteBundleStart_(parts){
+  const gen = siteLoginGeneration; siteBundleTaken = {};
+  siteBundleP = fetch(APPS_SCRIPT_URL + "?action=firstLoad&parts=" + encodeURIComponent(parts.join(',')) + "&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))
+    .then(r => r.json()).then(d => d && d.status === 'ok' && gen === siteLoginGeneration ? d : null).catch(() => null);
+}
+async function siteGet_(action, url){
+  if(siteBundleP && !siteBundleTaken[action]){
+    siteBundleTaken[action] = 1;
+    const b = await siteBundleP;
+    if(b && b[action] && b[action].status === 'ok') return b[action];
+  }
+  return (await fetch(url)).json();
+}
+
 // One POST to the script; an { status: "error" } answer comes back as a thrown Error (message = the script's code word).
 async function sitePost_(body){
   const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(body) });
@@ -5752,7 +5769,7 @@ async function enterAppShell(){
   if(!sitePreview){ logLoginEvent(); if(access !== 'resources') prepStudentFolder_(); } // (a look-only preview saves nothing, Dec 23)
   qzFromCache(); // the last load first (no jump on a reload), then the fresh one
   if(typeof qzLoadingShow_ === 'function') qzLoadingShow_(); // (nothing saved yet: placeholders instead of a pop-in)
-  if(!siteResuming) qzLoad(); // quiz / exam scores: Course Content rows, Grades card, Clinical Readiness Quiz (resuming: once the fresh quiz pass is in)
+  if(!siteResuming){ if(typeof discEarly === 'function') discEarly(); qzLoad(); } // quiz / exam scores (+ the discussion board's list at the same time): Course Content rows, Grades card, Clinical Readiness Quiz (resuming: once the fresh quiz pass is in)
 
   if(access === 'resources'){
     applyResourcesOnlyNav();
@@ -5781,6 +5798,9 @@ async function enterAppShell(){
   // next login) in this same browser tab, since logging out/in doesn't
   // reload the page.
   announcementDismissed = false;
+
+  // One combined request for the first screen (siteBundleStart_); each loader below takes its part from it.
+  siteBundleStart_(['getAssignmentStatus', 'getAssignmentDeadlines', 'getOrientationRosterInfo', 'getCprSignupInfo'].concat(lim ? [] : ['getResourcesInfo', 'getReviewSessionInfo']));
 
   // Load the student's Assignments status so completed items show as done
   // instead of re-prompting.
@@ -5826,7 +5846,7 @@ async function siteResumeSession_(){
       siteApplySession_(await sitePost_({ type: "resumeSession", token: saved.token, email: saved.email }));
       siteResuming = false; siteSaveLogin();
       if(siteCohort + '|' + siteAccess !== was) enterAppShell(); // (their class or access changed: shown the right way now)
-      else if(siteAccess !== 'starting' && typeof qzLoad === 'function') qzLoad(); // (the fresh quiz pass is here now)
+      else if(siteAccess !== 'starting' && typeof qzLoad === 'function'){ if(typeof discEarly === 'function') discEarly(); qzLoad(); } // (the fresh quiz pass is here now)
     }catch(err){
       console.error("siteResumeSession_ error:", err);
       siteResuming = false;
@@ -7260,7 +7280,7 @@ async function loadAssignmentStatus(pre){ // (pre: what this device saved last t
   if(pre === undefined){ const c = asCacheGet_('status'); if(c) await loadAssignmentStatus(c); }
   const myGeneration = siteLoginGeneration;
   try{
-    const data = pre || await (await fetch(APPS_SCRIPT_URL + "?action=getAssignmentStatus&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))).json();
+    const data = pre || await siteGet_("getAssignmentStatus", APPS_SCRIPT_URL + "?action=getAssignmentStatus&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
     if(!pre && data.status !== "error") asCacheSet_('status', data);
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
@@ -7332,7 +7352,7 @@ async function loadRosterInfo_(pre){ // (pre: what this device saved last time, 
   const body = document.getElementById('rosterBody');
   if(!body) return;
   try{
-    const data = pre || await (await fetch(APPS_SCRIPT_URL + "?action=getOrientationRosterInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))).json();
+    const data = pre || await siteGet_("getOrientationRosterInfo", APPS_SCRIPT_URL + "?action=getOrientationRosterInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
     if(!pre && data.status !== "error") asCacheSet_('roster', data);
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return;
@@ -7381,7 +7401,7 @@ async function loadAssignmentDeadlines(pre){ // (pre: what this device saved las
   if(pre === undefined){ const c = asCacheGet_('deadlines'); if(c) await loadAssignmentDeadlines(c); }
   const myGeneration = siteLoginGeneration;
   try{
-    const data = pre || await (await fetch(APPS_SCRIPT_URL + "?action=getAssignmentDeadlines&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword))).json();
+    const data = pre || await siteGet_("getAssignmentDeadlines", APPS_SCRIPT_URL + "?action=getAssignmentDeadlines&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
     if(!pre && data.status !== "error") asCacheSet_('deadlines', data);
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
@@ -7450,8 +7470,7 @@ function setDeadlineText(elId, text){
 async function loadResourcesPageInfo(){
   const myGeneration = siteLoginGeneration;
   try{
-    const res = await fetch(APPS_SCRIPT_URL + "?action=getResourcesInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
-    const data = await res.json();
+    const data = await siteGet_("getResourcesInfo", APPS_SCRIPT_URL + "?action=getResourcesInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
     const info = data.info || {};
@@ -7985,8 +8004,7 @@ function getSelectedReviewDates(){
 async function loadReviewSessionInfo(){
   const myGeneration = siteLoginGeneration;
   try{
-    const res = await fetch(APPS_SCRIPT_URL + "?action=getReviewSessionInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
-    const data = await res.json();
+    const data = await siteGet_("getReviewSessionInfo", APPS_SCRIPT_URL + "?action=getReviewSessionInfo&cohort=" + encodeURIComponent(siteCohort) + "&email=" + encodeURIComponent(siteEmail) + "&adminPassword=" + encodeURIComponent(siteAdminPassword));
     if(data.status === "error") throw new Error(data.message);
     if(myGeneration !== siteLoginGeneration) return; // a newer login has since started — see siteLoginGeneration
     const info = data.info || {};

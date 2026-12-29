@@ -28,6 +28,10 @@ function discAgo(ms){
 const discText = s => discEsc(s).replace(/\n/g, '<br>');
 
 /* ---------- The Resources panel: the sections (Module 1–5, General, Academy Week); a row opens the board on it ---------- */
+// (Dec 28: the board's list is asked for at the same time as the scores, discEarly, instead of after them; this then just
+// shows it. The quiz server turns the list down for classes without the board, and then the panel stays hidden.)
+let discListP = null;
+function discEarly(){ discListP = siteAccess === 'full' ? qzPost_({ type: 'discList' }).catch(() => null) : null; }
 async function discAfterStatus(){
   const panel = document.getElementById('discPanel'), wrap = document.getElementById('rsPanels');
   if(!panel) return;
@@ -35,7 +39,8 @@ async function discAfterStatus(){
   panel.style.display = on ? '' : 'none';
   if(wrap) wrap.classList.toggle('solo', !on);
   if(!on) return;
-  try{ DISC.threads = (await qzPost_({ type: 'discList' })).threads || []; }catch(err){ console.error('discList:', err); return; }
+  const early = discListP; discListP = null;
+  try{ DISC.threads = ((early && await early) || await qzPost_({ type: 'discList' })).threads || []; }catch(err){ console.error('discList:', err); return; }
   discCardLine();
 }
 function discCardLine(){
