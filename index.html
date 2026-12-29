@@ -1307,7 +1307,7 @@
 <link rel="stylesheet" href="resources.css?v=27">
 <link rel="stylesheet" href="starting.css?v=21">
 <link rel="stylesheet" href="assignments.css?v=16">
-<link rel="stylesheet" href="contacts.css?v=35">
+<link rel="stylesheet" href="contacts.css?v=36">
 <link rel="stylesheet" href="discussion.css?v=8">
 <script src="exam-player.js?v=5"></script>
 <script src="practice.js?v=2"></script>
@@ -2612,7 +2612,7 @@
     <ul class="ess-list">
       <li><b>CPR:</b> A current CPR card is required before your first shift, no matter which clinical site. Make sure yours is uploaded in Assignments.</li>
       <li><b>Notice:</b> ESS can often accommodate requests with as little as 1 week’s notice. Even so, all ESS requests must be sent by <b id="essByDate">4 weeks before Academy Week</b>.</li>
-      <li><b>Cancelling:</b> You can book extra shifts ahead of time, but cancel at least 48 hours in advance.</li>
+      <li><b>Cancelling:</b> Only book shifts you’ll be there for. Once ESS confirms a shift, it’s reserved for you, so only cancel if necessary, and at least 48 hours in advance.</li>
       <li><b>Save this number:</b> <a href="tel:+18048337912">804-833-7912</a> (Julie). If no one answers the doorbell or a knock when you arrive, the crew may be asleep or on a call. Call this number for directions.</li>
     </ul>
     <div class="notice notice-red ess-late" id="essLate" hidden></div>
@@ -2645,14 +2645,17 @@
   <div class="card">
     <div class="section-title">Email Julie</div>
     <label class="ess-tick"><input type="checkbox" id="essAgree" onchange="essRefresh_()"> <span>I’ve read the HIPAA Confidentiality Agreement, and I’ll CC Nick on every email to ESS.</span></label>
-    <p class="ess-sub">Your shifts <span>(times fill in from the station’s hours; change them if you’d like a shorter shift)</span></p>
+    <label class="ess-sub" for="essCount">Number of shifts you’d like</label>
+    <span class="opt-note">Suggested: 2-3 to start.</span>
+    <input type="number" id="essCount" class="ess-count" min="1" max="5" placeholder="e.g. 2" oninput="essRefresh_()">
+    <p class="ess-sub">Dates/times you’re available <span>(list more options than the number of shifts you want, so ESS can fit you in; times fill in from the station’s hours, and you can shorten them)</span></p>
     <div class="ess-shifts" id="essShifts"></div>
     <button type="button" class="ess-add" onclick="essAddShift()">+ Add another shift</button>
     <div class="ess-mail-btns">
       <button type="button" class="cc-btn ess-mail-btn" id="essMailBtn" onclick="essMail()" disabled>Write my email to Julie</button>
       <button type="button" class="cc-btn ghost ess-mail-btn" id="essGmailBtn" onclick="essGmail()" disabled>Open in Gmail</button>
     </div>
-    <p class="ess-hint" id="essHint">Tick the box and add at least one shift to write your email.</p>
+    <p class="ess-hint" id="essHint">Tick the box, enter how many shifts you’d like, and add at least that many dates/times to write your email.</p>
     <div class="ess-copy" id="essCopy" hidden>
       <p class="ess-copy-h">Using a different email? Copy each part into a new email:</p>
       <div class="ess-copy-box">
@@ -3558,21 +3561,23 @@ function essShifts_(){
     return name + ' on ' + m + '/' + day + ' ' + a.replace(':', '') + '-' + b.replace(':', '');
   }).filter(Boolean);
 }
+const essCount_ = () => { const n = parseInt((document.getElementById('essCount') || {}).value, 10); return n >= 1 && n <= 5 ? n : 0; };
 function essEmail_(){
-  const name = siteName || 'Your Name', lines = essShifts_();
+  const name = siteName || 'Your Name', lines = essShifts_(), n = essCount_();
   return { to: ESS_TO, cc: ESS_CC, subject: 'Ride time request – ' + name + ', Elevate EMS',
-    body: 'Hi Julie,\n\nMy name is ' + name + ' and I\u2019m an EMT student with Elevate EMS. I would like to ride for my patient contacts on the following dates/times, if available:\n\n'
+    body: 'Hi Julie,\n\nMy name is ' + name + ' and I\u2019m an EMT student with Elevate EMS. I would like to be scheduled for ' + (n ? n + ' shift' + (n === 1 ? '' : 's') : '[number] shifts') + ' and here are the dates/times I\u2019m available:\n\n'
       + (lines.length ? lines : ['[Location] on [date] [time]']).map(l => '- ' + l).join('\n') + '\n\nThank you,\n' + name };
 }
 function essRefresh_(){
-  const ok = document.getElementById('essAgree') && document.getElementById('essAgree').checked, n = essShifts_().length, s = essEmail_();
-  ['essMailBtn', 'essGmailBtn'].forEach(id => { const b = document.getElementById(id); if(b) b.disabled = !(ok && n); });
-  const hint = document.getElementById('essHint'); if(hint) hint.hidden = ok && n > 0;
-  const c = document.getElementById('essCopy'); if(c) c.hidden = !(ok && n);
+  const ready = essReady_(), s = essEmail_();
+  ['essMailBtn', 'essGmailBtn'].forEach(id => { const b = document.getElementById(id); if(b) b.disabled = !ready; });
+  const hint = document.getElementById('essHint'); if(hint) hint.hidden = ready;
+  const c = document.getElementById('essCopy'); if(c) c.hidden = !ready;
   document.getElementById('essTo').textContent = s.to; document.getElementById('essCc').textContent = s.cc;
   document.getElementById('essSubj').textContent = s.subject; document.getElementById('essBody').textContent = s.body;
 }
-const essReady_ = () => document.getElementById('essAgree').checked && essShifts_().length > 0;
+// Ready: the box ticked, how many shifts (1-5), and at least that many dates/times filled in.
+const essReady_ = () => !!document.getElementById('essAgree') && document.getElementById('essAgree').checked && essCount_() > 0 && essShifts_().length >= essCount_();
 function essMail(){
   if(!essReady_()) return;
   const s = essEmail_(); siteAct('Clinical', 'ESS email (opened)');

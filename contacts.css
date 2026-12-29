@@ -428,6 +428,8 @@ textarea.ft{ white-space:pre-wrap; overflow-wrap:break-word; }
 .ess-cl b{ flex:1; min-width:0; font-weight:600; word-break:break-word; }
 .ess-cl button, .ess-cl-body button{ flex:none; margin-left:auto; border:1px solid var(--line, #e4dcc9); background:#fff; color:var(--navy); border-radius:8px; padding:4px 10px; font:700 12px 'Manrope',sans-serif; cursor:pointer; }
 .ess-sub{ margin:4px 0 8px; font-size:14px; font-weight:700; color:var(--navy); }
+.ess-count{ max-width:120px; height:40px; padding:0 10px; border:1.5px solid var(--line, #e4dcc9); border-radius:8px; font:500 15px 'Manrope',sans-serif; color:var(--navy); margin:4px 0 14px; display:block; box-sizing:border-box; }
+label.ess-sub{ display:block; margin-bottom:2px; }
 .ess-sub span{ font-weight:400; color:#5a6b76; font-size:13px; }
 .ess-shifts{ display:flex; flex-direction:column; gap:8px; }
 .ess-row{ display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr) auto 32px; gap:8px; align-items:center; }
