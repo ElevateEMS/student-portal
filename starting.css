@@ -30,6 +30,11 @@
 .st-status{ font-size:13.5px; line-height:1.45; color:#5a6b76; }
 .st-act{ display:flex; gap:8px; justify-content:flex-end; }
 .st-act .rs-btn{ min-width:84px; }
+/* VAOEMS: one Yes | No switch */
+.st-seg{ display:inline-flex; height:32px; border:1px solid var(--navy); border-radius:10px; overflow:hidden; background:#fff; }
+.st-seg button{ width:48px; border:0; background:none; color:var(--navy); font:700 12.5px 'Manrope',sans-serif; cursor:pointer; padding:0; }
+.st-seg button + button{ border-left:1px solid var(--navy); }
+.st-seg button.on{ background:var(--navy); color:#fff; }
 .st-done{ font-size:13px; font-weight:700; color:#2f6b4a; padding:0 6px; }
 .st-mark{ flex:none; width:26px; height:26px; padding:0; border-radius:50%; border:2px solid var(--line); display:inline-flex; align-items:center; justify-content:center; background:#fff; cursor:pointer; }
 .st-mark[aria-hidden="true"]{ cursor:default; }
@@ -73,8 +78,6 @@
   #tab-starting main{ padding:16px 12px 48px; }
   .st-item{ gap:12px; }
   .st-act .rs-btn{ min-width:72px; }
-  .st-item.wide{ grid-template-columns:auto 1fr; } /* (Yes / No: underneath, too wide beside the question) */
-  .st-item.wide .st-act{ grid-column:2; justify-content:flex-start; }
   .st-btns .rs-btn{ flex:1 1 auto; }
 }
 /* The shared pop-up's button beside the × (index.html #resPopAct: the Steps graphic's Download) */

@@ -182,13 +182,15 @@ function stPaint_(){
   // 2 Textbook
   const bookStatus = i.bookUs ? 'Bought through Elevate EMS' : a.pub ? 'Bought elsewhere (13th edition, unredeemed Advantage Access)' : `13th edition with the ${BOOK_PACKAGE}`;
   // 3 VAOEMS
-  let vaStatus, vaAct;
-  if(a.vaoems === 'yes' && a.vaoemsOk){ vaStatus = 'You confirmed you can log in'; vaAct = done(); }
-  else if(a.vaoems === 'yes'){ vaStatus = 'Please confirm you can log in before orientation'; vaAct = btn('Confirm login', 'stVaPop()'); }
-  else if(a.vaoems === 'no'){ vaStatus = 'Don’t create an account beforehand. We’ll walk you through it during orientation.'; vaAct = done(); }
-  else { vaStatus = 'Have you ever had a VAOEMS login (from a prior EMT class or an agency)?'; vaAct = btn('Yes', "stSet('vaoems', 'yes')", true) + btn('No', "stSet('vaoems', 'no')", true); }
-  const change = a.vaoems ? ` <button type="button" class="st-link" onclick="stSet('vaoems', '')">Change answer</button>` : '';
-  const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}${(act.match(/<button/g) || []).length > 1 ? ' wide' : ''}">
+  // (Dec 28: one Yes | No switch on the right; neither side filled until they answer, tap the other side to switch)
+  let vaStatus;
+  if(a.vaoems === 'yes' && a.vaoemsOk) vaStatus = 'You confirmed you can log in';
+  else if(a.vaoems === 'yes') vaStatus = 'Please confirm you can log in before orientation. <button type="button" class="st-link" onclick="stVaPop()">Confirm login</button>';
+  else if(a.vaoems === 'no') vaStatus = 'Don’t create an account beforehand. We’ll walk you through it during orientation.';
+  else vaStatus = 'Have you ever had a VAOEMS login (from a prior EMT class or an agency)?';
+  const seg = v => `<button type="button" class="${a.vaoems === v ? 'on' : ''}" aria-pressed="${a.vaoems === v}" onclick="stSet('vaoems', '${v}')">${v === 'yes' ? 'Yes' : 'No'}</button>`;
+  const vaAct = `<div class="st-seg" role="group" aria-label="Have you ever had a VAOEMS login?">${seg('yes')}${seg('no')}</div>`;
+  const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}">
       <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
       <div class="st-main"><b>${num ? num + '. ' : ''}${title}</b>${status ? `<span class="st-status">${status}</span>` : ''}</div>
       <div class="st-act">${act}</div></li>`;
@@ -207,7 +209,7 @@ function stPaint_(){
       ${i.loading ? '<p class="rs-panel-empty">Loading your checklist…</p>' : ''}<ol class="st-list"${i.loading ? ' hidden' : ''}>
         ${row(d.pay, 1, 'Tuition payment', payStatus, d.pay ? done(t && t.paidInFull ? 'Paid' : 'Done') : btn('Pay', 'stPayPop()'), 'stPayPop()')}
         ${row(d.book, 2, 'Buy your textbook', bookStatus, d.book ? done() : btn('Buy', 'stBookPop()'), 'stBookPop()')}
-        ${row(d.va, 3, 'VAOEMS account', vaStatus + change, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
+        ${row(d.va, 3, 'VAOEMS account', vaStatus, vaAct, a.vaoems === 'yes' ? 'stVaPop()' : '')}
       </ol>
       <div class="st-opt"${i.loading ? ' hidden' : ''}><ol class="st-list">
         ${row(!!a.home, '', '<span class="st-opt-h">Optional:</span> Add the portal to your home screen as an app (phone and/or tablet)', '', btn('How', "showInfoModal('addToHomeScreen')", true), `stSet('home', ${!a.home})`)}
