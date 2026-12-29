@@ -182,13 +182,13 @@ function stPaint_(){
   // 2 Textbook
   const bookStatus = i.bookUs ? 'Bought through Elevate EMS' : a.pub ? 'Bought elsewhere (13th edition, unredeemed Advantage Access)' : `13th edition with the ${BOOK_PACKAGE}`;
   // 3 VAOEMS
-  // (Dec 28: one Yes | No switch on the right; neither side filled until they answer, tap the other side to switch)
+  // (Dec 28: one Yes | No switch on the right; neither side filled until they answer, tap the other side to switch, the same side again to clear)
   let vaStatus;
   if(a.vaoems === 'yes' && a.vaoemsOk) vaStatus = 'You confirmed you can log in';
   else if(a.vaoems === 'yes') vaStatus = 'Please confirm you can log in before orientation. <button type="button" class="st-link" onclick="stVaPop()">Confirm login</button>';
   else if(a.vaoems === 'no') vaStatus = 'Don’t create an account beforehand. We’ll walk you through it during orientation.';
   else vaStatus = 'Have you ever had a VAOEMS login (from a prior EMT class or an agency)?';
-  const seg = v => `<button type="button" class="${a.vaoems === v ? 'on' : ''}" aria-pressed="${a.vaoems === v}" onclick="stSet('vaoems', '${v}')">${v === 'yes' ? 'Yes' : 'No'}</button>`;
+  const seg = v => `<button type="button" class="${a.vaoems === v ? 'on' : ''}" aria-pressed="${a.vaoems === v}" onclick="stSet('vaoems', '${a.vaoems === v ? '' : v}')">${v === 'yes' ? 'Yes' : 'No'}</button>`;
   const vaAct = `<div class="st-seg" role="group" aria-label="Have you ever had a VAOEMS login?">${seg('yes')}${seg('no')}</div>`;
   const row = (on, num, title, status, act, markFn) => `<li class="st-item ${on ? 'done' : ''}">
       <button type="button" class="st-mark ${on ? 'on' : ''}" ${markFn ? `onclick="${markFn}" aria-label="${title.replace(/<[^>]+>/g, '')}"` : 'tabindex="-1" aria-hidden="true"'}>${on ? ST_ICONS.check : ''}</button>
