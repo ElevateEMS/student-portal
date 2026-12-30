@@ -3639,11 +3639,14 @@ function essGmail(){
 }
 // (Dec 29) Writing the ESS email = their Clinical Request: once per visit to the page, the script marks Clinicals Scheduled
 // (Requested) and the Admin app's Clinical site "ESS".
-let essRecorded_ = false;
+// (Dec 29) With how many shifts and their dates/times (the Admin app's "Shifts requested"); sent again only if they changed.
+let essRecorded_ = '';
 function essRecord_(){
-  if(essRecorded_ || sitePreview) return; essRecorded_ = true;
-  sitePost_({ type: 'essRequested', cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword })
-    .then(() => markRideAlongsScheduled_({ how: 'Requested', agency: 'ESS' })).catch(err => { essRecorded_ = false; console.error('essRecord_ error:', err); });
+  if(sitePreview) return;
+  const shifts = essCount_(), lines = essShifts_(), k = shifts + '|' + lines.join(';');
+  if(essRecorded_ === k) return; essRecorded_ = k;
+  sitePost_({ type: 'essRequested', cohort: siteCohort, fullName: siteName, email: siteEmail, adminPassword: siteAdminPassword, shifts, lines })
+    .then(() => markRideAlongsScheduled_({ how: 'Requested', agency: 'ESS' })).catch(err => { essRecorded_ = ''; console.error('essRecord_ error:', err); });
 }
 async function essCopyPart(k, btn){
   const v = essEmail_()[k];
