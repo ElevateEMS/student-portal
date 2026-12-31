@@ -11,9 +11,6 @@
 .agb-cell{ grid-column:span 2; min-width:0; background:var(--hm-peach); padding:12px 18px 13px; display:grid; grid-template-columns:minmax(0, 1fr) auto;
   align-items:baseline; align-content:center; gap:6px 8px; }
 .agb-as{ grid-column:span 4; }
-/* (Dec 31) A stronger line between the top row (Course Grade + Assignments) and the three tiles under it */
-.agb{ row-gap:0; }
-.agb-qz:not(.agb-grade){ box-shadow:inset 0 2px 0 #e9b78a; }
 .agb-l{ font-size:12.5px; font-weight:700; color:var(--hm-muted); }
 .agb-v{ justify-self:end; text-align:right; white-space:nowrap; font-size:13px; color:var(--hm-muted); }
 .agb-v b{ font-size:18px; font-weight:800; color:var(--navy); }
