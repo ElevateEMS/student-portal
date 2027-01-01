@@ -1313,7 +1313,7 @@
 <script src="practice.js?v=2"></script>
 <script src="quizzes.js?v=48"></script>
 <script src="discussion.js?v=10"></script>
-<script src="skills.js?v=17"></script>
+<script src="skills.js?v=18"></script>
 <script src="starting.js?v=22"></script>
 </head>
 <body>
@@ -1439,7 +1439,7 @@
     <div class="ai-modal">
       <h3 id="ai-info-title"></h3>
       <div id="ai-info-body"></div>
-      <button class="ai-modal-close-btn" onclick="closeInfoModal()">Close</button>
+      <button class="ai-modal-close-btn" id="ai-info-close" onclick="closeInfoModal()">Close</button>
     </div>
   </div>
 
@@ -6620,9 +6620,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if(title && btn && body){ btn._instrBody = body; title.appendChild(btn); }
   });
 });
-function showInfoModal(key){
+// then: run after the pop-up closes, with the button reading "OK, I understand" (the first-time lecture notes: skills.js svOpenLecture)
+let infoModalThen_ = null;
+function showInfoModal(key, then){
   const info = ASSIGNMENT_INFO[key];
   if(!info) return;
+  infoModalThen_ = typeof then === 'function' ? then : null;
+  document.getElementById('ai-info-close').textContent = infoModalThen_ ? 'OK, I understand' : 'Close';
   document.getElementById('ai-info-title').textContent = info.title;
   const body = document.getElementById('ai-info-body');
   body.innerHTML = info.body;
@@ -6637,6 +6641,8 @@ function showInfoModal(key){
 }
 function closeInfoModal(){
   document.getElementById('ai-info-modal').style.display = 'none';
+  const then = infoModalThen_; infoModalThen_ = null;
+  if(then) then();
 }
 
 // Clinical Readiness confirmation popup — resolves true on "Yes",

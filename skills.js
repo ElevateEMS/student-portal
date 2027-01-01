@@ -157,10 +157,17 @@ function svOpenChapter(n){
 function svOpenFromLib(id){ svOpen(id, SKILL_VIDEOS.map(v => v.id), { scroll: true }); }
 // A chapter's Lecture button: just that lecture. A chapter with more than one (Pearls, Parts 1-3) gets its parts as
 // buttons under the player, and the next part plays on its own (never into another chapter).
+// Ch 34 (OB) and Ch 38 (MCIM): the chapter's Note pops up the first time (OK, I understand → the lecture), then never
+// again on this device. The Note button on the chapter still opens it any time.
 function svOpenLecture(id){
   const v = lcList().find(x => x.id === id);
   if(!v) return;
-  svOpen(id, lcList().filter(x => x.ch === v.ch).map(x => x.id), { auto: true });
+  const go = () => svOpen(id, lcList().filter(x => x.ch === v.ch).map(x => x.id), { auto: true });
+  const key = typeof CHAPTER_INFO_KEYS !== 'undefined' ? CHAPTER_INFO_KEYS[v.ch] : null;
+  let seen = true;
+  try { seen = !key || localStorage.getItem('lcNoteOk_' + v.ch) === '1'; } catch(e){}
+  if(seen) return go();
+  showInfoModal(key, () => { try { localStorage.setItem('lcNoteOk_' + v.ch, '1'); } catch(e){} go(); });
 }
 // list: the buttons under the player (none if just one); opts.auto: the next one plays when one ends; opts.scroll: one
 // sideways-scrolling row (the library's 19).
