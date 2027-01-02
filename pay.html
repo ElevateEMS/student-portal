@@ -34,6 +34,7 @@
   label.check input{ width:20px; height:20px; margin:2px 0 0; accent-color:var(--navy); flex:none; }
   .code-row{ display:flex; gap:8px; margin:6px 0 0; }
   .code-row input{ flex:1; min-width:0; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; text-transform:uppercase; }
+  .code-row input::placeholder{ text-transform:none; }
   .btn{ font:inherit; font-weight:700; border:0; border-radius:999px; padding:10px 18px; cursor:pointer; }
   .btn.sec{ background:#fff; border:1px solid var(--navy); color:var(--navy); }
   .btn.pay{ background:var(--orange); color:#fff; width:100%; font-size:18px; padding:14px; }
@@ -44,6 +45,9 @@
   .lines td:last-child{ text-align:right; white-space:nowrap; padding-left:12px; font-weight:700; }
   .lines small{ display:block; color:var(--muted); font-weight:500; }
   .total td{ border-bottom:0; font-size:19px; font-weight:800; color:var(--navy); padding-top:12px; }
+  .lines tr.disc td{ color:var(--ok); }
+  .left{ background:#fdf0e3; border:1px solid #f4d3b2; border-radius:10px; padding:10px 12px; margin:12px 0 0; color:#7a4a1c; }
+  .left b{ display:block; font-size:15px; } .left small{ display:block; font-size:13px; margin-top:2px; }
   .policy{ font-size:14px; background:var(--cream); border-radius:10px; padding:10px 12px; margin:0 0 6px; }
   .sig-wrap{ position:relative; margin:10px 0 0; }
   canvas{ width:100%; height:150px; border:1.5px dashed #b9ae97; border-radius:12px; background:#fff; touch-action:none; display:block; }
@@ -85,6 +89,32 @@ async function requote(){
   catch(e){ st.err = e.message; }
   render();
 }
+// Deposit / Pay in full and the textbook box redraw the total right away from the prices already loaded (the same
+// math as the Payments script's quote_). The script still works out the real amount at checkout.
+function localQuote(){
+  const Q = st.quote; if(!Q) return;
+  const dep = Q.plans.deposit, tui = Q.plans.full, half = (tui - dep) / 2, c = Q.code && Q.code.ok && Q.code.kind !== 'referral' ? Q.code : null, lines = [];
+  if(c){ c.when = st.plan === 'full' ? 'now' : 'later';
+    c.msg = st.plan === 'full' ? `${c.code}: ${c.label} (−${money(c.off)}).` : `${c.code} (${c.label}) is saved. Discounts don’t apply to the deposit, so ${money(c.off)} will come off your next and final payments.`; }
+  if(st.plan === 'full') lines.push({ name: 'Tuition, paid in full · ' + Q.cohort, amount: tui - (c ? c.off : 0), note: c ? `Includes ${money(c.off)} off (${c.code})` : '' });
+  else lines.push({ name: 'Tuition deposit · ' + Q.cohort, amount: dep, note: `Balance: ${money(half)} next + ${money(half)} final` + (c ? `, minus your ${money(c.off)} discount code` : '') });
+  if(st.textbook) lines.push({ name: Q.book.name, amount: Q.book.price, note: Q.book.isbn ? 'ISBN ' + Q.book.isbn : '' });
+  Object.assign(Q, { plan: st.plan, textbook: st.textbook, lines, total: lines.reduce((a, l) => a + l.amount, 0) });
+  render();
+}
+// The Order Summary's rows (a discount on its own line), and what's left of tuition after a deposit.
+function summary(Q){
+  const c = Q.code && Q.code.ok && Q.code.kind !== 'referral' ? Q.code : null, tui = Q.plans.full, dep = Q.plans.deposit, rows = [];
+  let left = 0, leftNote = '';
+  if(Q.plan === 'full'){ rows.push(['Tuition, paid in full', tui]); if(c) rows.push([`Discount (${c.code})`, -c.off, 'disc']); }
+  else {
+    rows.push(['Tuition deposit', dep]);
+    left = tui - dep - (c ? c.off : 0);
+    leftNote = `${money(left / 2)} next + ${money(left / 2)} final` + (c ? ` · includes your ${money(c.off)} discount` : '');
+  }
+  if(Q.textbook) rows.push([Q.book.name.replace(/^Textbook:\s*/, 'Textbook: '), Q.book.price]);
+  return { rows, left, leftNote };
+}
 function render(){
   const app = document.getElementById('app'), Q = st.quote;
   if(!st.cohort || !st.email){ app.innerHTML = `<h1>Review &amp; Pay</h1><div class="card"><p>This page opens from the enrollment form. Please <a href="https://www.elevateemsacademy.com">start from our website</a>.</p></div>`; return; }
@@ -102,8 +132,9 @@ function render(){
         ${Q.code ? `<p class="msg ${Q.code.ok ? 'ok' : 'bad'}">${esc(Q.code.msg)}</p>` : ''}</div>
       <div style="margin-top:10px"><small>Referral code (from a previous student in our program)</small><div class="code-row"><input id="referral" value="${esc(st.referral)}" placeholder="Optional" autocomplete="off" spellcheck="false"><button class="btn sec" data-apply="referral">Apply</button></div>
         ${Q.referral ? `<p class="msg ${Q.referral.ok ? 'ok' : 'bad'}">${esc(Q.referral.msg)}</p>` : ''}</div></div>
-    <div class="card"><h2>Today’s total</h2><table class="lines">${Q.lines.map(l => `<tr><td>${esc(l.name)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</td><td>${money(l.amount)}</td></tr>`).join('')}
-      <tr class="total"><td>Total today</td><td>${money(Q.total)}</td></tr></table></div>
+    <div class="card"><h2>Order Summary</h2><table class="lines">${summary(Q).rows.map(([n, amt, cls]) => `<tr class="${cls || ''}"><td>${esc(n)}</td><td>${amt < 0 ? '−' + money(-amt) : money(amt)}</td></tr>`).join('')}
+      <tr class="total"><td>Total due today</td><td>${money(Q.total)}</td></tr></table>
+      ${summary(Q).left ? `<div class="left"><b>Remaining tuition after this payment: ${money(summary(Q).left)}</b><small>${esc(summary(Q).leftNote)}</small></div>` : ''}</div>
     <div class="card"><h2>Agreement</h2>
       <p class="policy"><b>Refund policy:</b> ${esc(Q.refundPolicy)}</p>
       <label class="check"><input type="checkbox" id="agree" ${st.agree ? 'checked' : ''}><span>I agree to the refund policy.</span></label>
@@ -129,8 +160,8 @@ function makePad(){
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t) return;
-  if(t.dataset.plan){ st.plan = t.dataset.plan; return requote(); }
-  if(t.dataset.apply){ st.code = document.getElementById('code').value.trim(); st.referral = document.getElementById('referral').value.trim(); return requote(); }
+  if(t.dataset.plan){ st.plan = t.dataset.plan; return localQuote(); }
+  if(t.dataset.apply){ st.code = document.getElementById('code').value.trim(); st.referral = document.getElementById('referral').value.trim(); t.disabled = true; t.textContent = 'Checking…'; return requote(); }
   if(t.id === 'sigClear'){ const c = document.getElementById('sig'); c.getContext('2d').clearRect(0, 0, c.width, c.height); st.signed = false; return; }
   if(t.id === 'pay'){
     st.code = document.getElementById('code').value.trim(); st.referral = document.getElementById('referral').value.trim();
@@ -145,7 +176,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('change', e => {
-  if(e.target.id === 'book'){ st.textbook = e.target.checked; requote(); }
+  if(e.target.id === 'book'){ st.textbook = e.target.checked; localQuote(); }
   if(e.target.id === 'agree') st.agree = e.target.checked;
   if(e.target.id === 'bookAgree') st.bookAgree = e.target.checked;
 });
