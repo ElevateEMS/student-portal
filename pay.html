@@ -141,8 +141,8 @@ function render(){
       ${summary(Q).left ? `<div class="left"><b>Remaining tuition after this payment: ${money(summary(Q).left)}</b><small>${esc(summary(Q).leftNote)}</small></div>` : ''}</div>
     <div class="card"><h2>Agreement</h2>
       <p class="policy"><b>Refund policy:</b> ${esc(Q.refundPolicy)}</p>
-      <label class="check"><input type="checkbox" id="agree" ${st.agree ? 'checked' : ''}><span>I agree to the refund policy.</span></label>
-      ${Q.textbook ? `<p class="policy" style="margin-top:12px"><b>Textbook:</b> ${esc(Q.bookNote)}</p><label class="check"><input type="checkbox" id="bookAgree" ${st.bookAgree ? 'checked' : ''}><span>I understand.</span></label>` : ''}
+      ${Q.textbook ? `<p class="policy"><b>Textbook:</b> ${esc(Q.bookNote)}</p>` : ''}
+      <label class="check"><input type="checkbox" id="agree" ${st.agree ? 'checked' : ''}><span>I understand.</span></label>
       <div class="sig-wrap" id="sigWrap"><span class="sig-line"></span><span class="sig-label">Sign here</span><button class="sig-clear" id="sigClear" type="button">Clear</button></div></div>
     ${st.err ? `<p class="msg bad">${esc(st.err)}</p>` : ''}
     <button class="btn pay" id="pay" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Opening secure checkout…' : 'Continue to payment · ' + money(Q.total)}</button>
@@ -189,12 +189,12 @@ document.addEventListener('click', async e => {
   if(t.id === 'sigClear'){ const c = document.getElementById('sig'); c.getContext('2d').clearRect(0, 0, c.width, c.height); st.signed = false; return; }
   if(t.id === 'pay'){
     if(document.getElementById('code')){ st.code = document.getElementById('code').value.trim(); st.referral = document.getElementById('referral').value.trim(); }
-    st.err = !st.agree ? 'Please tick that you agree to the refund policy.' : st.quote.textbook && !st.bookAgree ? 'Please tick that you understand the textbook note.' : !st.signed ? 'Please sign in the box.' : '';
+    st.err = !st.agree ? 'Please tick “I understand.”' : !st.signed ? 'Please sign in the box.' : '';
     if(st.err) return render();
     st.busy = true; render();
     try {
       const r = await call({ action:'checkout', name: st.name, email: st.email, cohort: st.cohort, plan: st.plan, textbook: st.textbook, code: st.code, referral: st.referral,
-        agree: st.agree, bookAgree: st.bookAgree, signature: document.getElementById('sig').toDataURL('image/png'), back: location.href });
+        agree: st.agree, bookAgree: st.agree, /* (one “I understand.” covers the refund policy and, with a textbook, its note) */ signature: document.getElementById('sig').toDataURL('image/png'), back: location.href });
       location.href = r.url;
     } catch(err){ st.busy = false; st.err = err.message; render(); }
   }
@@ -202,7 +202,6 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   if(e.target.id === 'book'){ st.textbook = e.target.checked; localQuote(); }
   if(e.target.id === 'agree') st.agree = e.target.checked;
-  if(e.target.id === 'bookAgree') st.bookAgree = e.target.checked;
 });
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && (e.target.id === 'code' || e.target.id === 'referral')){ e.preventDefault(); document.querySelector(`[data-apply="${e.target.id}"]`).click(); } });
 if(st.cohort && st.email) requote(); else render();
