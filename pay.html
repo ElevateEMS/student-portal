@@ -147,14 +147,33 @@ function render(){
   const wrap = document.getElementById('sigWrap');
   if(keepSig) wrap.prepend(keepSig); else wrap.prepend(makePad());
 }
+// The Student Portal's signature pad (index.html createSignaturePad): a smooth curve through the midpoints, so a trackpad's
+// fewer, farther-apart points still draw smoothly. Same ink and width.
 function makePad(){
   const c = document.createElement('canvas'); c.id = 'sig';
-  let drawing = false, last = null;
-  const size = () => { const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1; if(!c.width || c.width !== Math.round(r.width * d)){ c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); const x = c.getContext('2d'); x.scale(d, d); x.lineWidth = 2.2; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#1d2a33'; } };
-  const pt = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  c.addEventListener('pointerdown', e => { size(); drawing = true; last = pt(e); c.setPointerCapture(e.pointerId); e.preventDefault(); });
-  c.addEventListener('pointermove', e => { if(!drawing) return; const p = pt(e), x = c.getContext('2d'); x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p; st.signed = true; });
-  ['pointerup','pointercancel','pointerleave'].forEach(t => c.addEventListener(t, () => { drawing = false; }));
+  const ctx = c.getContext('2d');
+  let drawing = false, points = [];
+  const size = () => {
+    const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if(!r.width || !r.height) return;
+    const w = Math.round(r.width * d), h = Math.round(r.height * d);
+    if(c.width === w && c.height === h) return;
+    c.width = w; c.height = h;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(d, d);
+    ctx.strokeStyle = '#02273D'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    st.signed = false;
+  };
+  const pos = e => { const r = c.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
+  const start = e => { size(); drawing = true; const p = pos(e); points = [p]; ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = e => {
+    if(!drawing) return;
+    const p = pos(e); points.push(p);
+    if(points.length > 2){ const prev = points[points.length - 2], mid = { x: (prev.x + p.x) / 2, y: (prev.y + p.y) / 2 }; ctx.quadraticCurveTo(prev.x, prev.y, mid.x, mid.y); ctx.stroke(); st.signed = true; }
+    e.preventDefault();
+  };
+  const end = () => { drawing = false; points = []; };
+  c.addEventListener('mousedown', start); c.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+  c.addEventListener('touchstart', start, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', end);
   setTimeout(size, 0);
   return c;
 }
