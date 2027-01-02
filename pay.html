@@ -92,7 +92,7 @@ function render(){
   document.getElementById('testBar').hidden = Q.mode !== 'test';
   const keepSig = document.getElementById('sig');
   app.innerHTML = `<h1>Review &amp; Pay</h1>
-    <div class="card"><h2>You</h2><div class="who"><span>Name</span><b>${esc(st.name)}</b><span>Email</span><b>${esc(st.email)}</b><span>Cohort</span><b>${esc(Q.cohort)}</b></div></div>
+    <div class="card"><h2>Student</h2><div class="who"><span>Name</span><b>${esc(st.name)}</b><span>Email</span><b>${esc(st.email)}</b><span>Cohort</span><b>${esc(Q.cohort)}</b></div></div>
     <div class="card"><h2>Tuition</h2><div class="choices">
       <button class="choice ${st.plan === 'deposit' ? 'on' : ''}" data-plan="deposit"><b>Deposit ${money(Q.plans.deposit)}</b><small>The rest in two payments</small></button>
       <button class="choice ${st.plan === 'full' ? 'on' : ''}" data-plan="full"><b>Pay in full ${money(Q.plans.full)}</b><small>All tuition today</small></button></div>
@@ -100,7 +100,7 @@ function render(){
     <div class="card"><h2>Codes</h2>
       <div><small>Discount code</small><div class="code-row"><input id="code" value="${esc(st.code)}" placeholder="Optional" autocomplete="off" spellcheck="false"><button class="btn sec" data-apply="code">Apply</button></div>
         ${Q.code ? `<p class="msg ${Q.code.ok ? 'ok' : 'bad'}">${esc(Q.code.msg)}</p>` : ''}</div>
-      <div style="margin-top:10px"><small>Referral code (from a friend in the program)</small><div class="code-row"><input id="referral" value="${esc(st.referral)}" placeholder="Optional" autocomplete="off" spellcheck="false"><button class="btn sec" data-apply="referral">Apply</button></div>
+      <div style="margin-top:10px"><small>Referral code (from a previous student in our program)</small><div class="code-row"><input id="referral" value="${esc(st.referral)}" placeholder="Optional" autocomplete="off" spellcheck="false"><button class="btn sec" data-apply="referral">Apply</button></div>
         ${Q.referral ? `<p class="msg ${Q.referral.ok ? 'ok' : 'bad'}">${esc(Q.referral.msg)}</p>` : ''}</div></div>
     <div class="card"><h2>Today’s total</h2><table class="lines">${Q.lines.map(l => `<tr><td>${esc(l.name)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</td><td>${money(l.amount)}</td></tr>`).join('')}
       <tr class="total"><td>Total today</td><td>${money(Q.total)}</td></tr></table></div>
@@ -111,7 +111,7 @@ function render(){
       <div class="sig-wrap" id="sigWrap"><span class="sig-line"></span><span class="sig-label">Sign here</span><button class="sig-clear" id="sigClear" type="button">Clear</button></div></div>
     ${st.err ? `<p class="msg bad">${esc(st.err)}</p>` : ''}
     <button class="btn pay" id="pay" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Opening secure checkout…' : 'Continue to payment · ' + money(Q.total)}</button>
-    <p class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Card payment on Stripe’s secure page. We never see your card number.</p>`;
+    <p class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Payment will be collected using Stripe’s secure payment system.</p>`;
   // Keep the signature drawn so far (the page redraws when a choice changes).
   const wrap = document.getElementById('sigWrap');
   if(keepSig) wrap.prepend(keepSig); else wrap.prepend(makePad());
