@@ -1314,7 +1314,7 @@
 <script src="quizzes.js?v=48"></script>
 <script src="discussion.js?v=10"></script>
 <script src="skills.js?v=18"></script>
-<script src="starting.js?v=22"></script>
+<script src="starting.js?v=23"></script>
 </head>
 <body>
 
@@ -5419,6 +5419,7 @@ function siteSaveLogin(){
     name: siteName, cohort: siteCohort, cohortName: siteCohortName, access: siteAccess, orientAt: siteOrientAt, orientText: siteOrientText,
     qzPass: siteQzPass, qzPassExp: siteQzPassExp })); } // (Dec 28: opens at once next time, quizzes too)
   catch(err){ console.error("siteSaveLogin error:", err); }
+  if(/[?&]pay=1\b/.test(location.search) && siteLoginToken && !sitePreview && typeof NEW_PAYMENTS !== 'undefined' && NEW_PAYMENTS) location.replace('pay.html'); // (Jan 2027: the payment link in our emails: signed in → their Payments page)
 }
 function siteClearLogin(){
   try{ localStorage.removeItem(SITE_LOGIN_KEY); localStorage.removeItem('elevateQzCache'); } // (+ the saved quiz page: quizzes.js QZ_CACHE_KEY)
@@ -7984,7 +7985,7 @@ function resOpenTuition(){
   }else top = resTuitionDue ? `<p class="rs-due">Final payments due: <b>${escapeHtml_(resTuitionDue)} at 11:59 PM</b></p>` : '';
   // (with their own status shown, the "disregard if you've paid in full" line isn't needed)
   const policy = t ? ASSIGNMENT_INFO.tuitionLatePolicy.body.replace(/<p>You can disregard[\s\S]*?<\/p>/, '') : ASSIGNMENT_INFO.tuitionLatePolicy.body;
-  resOpenPop_('Tuition Payment Portal', top + policy + refund, 'Make a payment', 'https://tally.so/r/RGZ8A9');
+  resOpenPop_('Tuition Payment Portal', top + policy + refund, 'Make a payment', typeof PAYMENT_URL === 'string' ? PAYMENT_URL : 'https://tally.so/r/RGZ8A9'); // (Jan 2027: starting.js NEW_PAYMENTS picks Stripe or Tally)
 }
 // Phones (Dec 21): the Review Sessions pop-up's two sections fold (rs-shut; only applied ≤700 by resources.css). Opens with
 // Sign up open and Questions folded.

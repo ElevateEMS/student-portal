@@ -12,9 +12,12 @@
 // The textbook package: one place, so a change (Advantage → Essentials) is one edit here.
 const BOOK_TITLE = 'Emergency Care and Transportation of the Sick and Injured (13th ed.)';
 const BOOK_PACKAGE = 'Advantage Package';
-const BOOK_US_URL = 'https://tally.so/r/gDQJQJ';
+// Jan 2027: NEW_PAYMENTS = true sends the payment + textbook buttons to the Stripe checkout (pay.html) instead of the
+// Tally forms. Stays false until go-live day (the checkout is in Stripe's test mode until then).
+const NEW_PAYMENTS = false;
+const BOOK_US_URL = NEW_PAYMENTS ? 'pay.html?book=1' : 'https://tally.so/r/gDQJQJ';
 const BOOK_PUB_URL = 'https://www.psglearning.com/catalog/productdetails/9781284325232';
-const PAYMENT_URL = 'https://tally.so/r/RGZ8A9';
+const PAYMENT_URL = NEW_PAYMENTS ? 'pay.html' : 'https://tally.so/r/RGZ8A9';
 const VAOEMS_URL = 'https://vdhems.vdh.virginia.gov/emsapps/f?p=400:LOGIN_DESKTOP::::::';
 const JBL_URL = 'https://www2.jblearning.com//my-account/login';
 const STEPS_IMG = 'steps-to-become-an-emt.jpg';
