@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Review &amp; Pay | Elevate EMS Academy</title>
+<meta name="theme-color" content="#02273D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Review & pay (Jan 2027, payments step 3): the enrollment form sends people here with their answers in the link
+  (?name=&email=&cohort=&plan=&textbook=&code=&referral=). Prices, the discount and the total come only from the
+  Elevate EMS Payments Apps Script, so changing the link can't change what's charged. Stripe only takes the card.
+-->
+<style>
+  :root{ --navy:#02273D; --navy-light:#0b3a57; --orange:#EF892F; --gold:#F6D55B; --cream:#FBF6EC; --line:#e4dcc9; --ink:#1d2a33; --muted:#5f6b73; --ok:#2f7d44; --err:#b3261e; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--cream); color:var(--ink); font-family:'Manrope',sans-serif; font-size:16px; line-height:1.5; }
+  header{ background:var(--navy); color:#fff; padding:18px 16px; text-align:center; }
+  header b{ display:block; font-family:'Cinzel',serif; font-size:22px; letter-spacing:.06em; }
+  header span{ color:var(--gold); font-size:13px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+  main{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  h1{ font-family:'Cinzel',serif; font-size:26px; color:var(--navy); margin:4px 0 14px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:0 0 14px; }
+  .card h2{ font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--navy); margin:0 0 10px; }
+  .who{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:15px; }
+  .who span{ color:var(--muted); }
+  .choices{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .choice{ border:2px solid var(--line); border-radius:12px; background:#fff; padding:12px; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+  .choice b{ display:block; font-size:16px; } .choice small{ color:var(--muted); }
+  .choice.on{ border-color:var(--orange); background:#fff7ef; }
+  label.check{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin:8px 0 0; }
+  label.check input{ width:20px; height:20px; margin:2px 0 0; accent-color:var(--navy); flex:none; }
+  .code-row{ display:flex; gap:8px; margin:6px 0 0; }
+  .code-row input{ flex:1; min-width:0; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; text-transform:uppercase; }
+  .btn{ font:inherit; font-weight:700; border:0; border-radius:999px; padding:10px 18px; cursor:pointer; }
+  .btn.sec{ background:#fff; border:1px solid var(--navy); color:var(--navy); }
+  .btn.pay{ background:var(--orange); color:#fff; width:100%; font-size:18px; padding:14px; }
+  .btn:disabled{ opacity:.55; cursor:default; }
+  .msg{ font-size:14px; margin:6px 0 0; } .msg.ok{ color:var(--ok); } .msg.bad{ color:var(--err); }
+  .lines{ width:100%; border-collapse:collapse; }
+  .lines td{ padding:8px 0; border-bottom:1px solid #f0e9da; vertical-align:top; }
+  .lines td:last-child{ text-align:right; white-space:nowrap; padding-left:12px; font-weight:700; }
+  .lines small{ display:block; color:var(--muted); font-weight:500; }
+  .total td{ border-bottom:0; font-size:19px; font-weight:800; color:var(--navy); padding-top:12px; }
+  .policy{ font-size:14px; background:var(--cream); border-radius:10px; padding:10px 12px; margin:0 0 6px; }
+  .sig-wrap{ position:relative; margin:10px 0 0; }
+  canvas{ width:100%; height:150px; border:1.5px dashed #b9ae97; border-radius:12px; background:#fff; touch-action:none; display:block; }
+  .sig-line{ position:absolute; left:6%; right:6%; bottom:34px; border-top:1px solid #d8cfbd; pointer-events:none; }
+  .sig-label{ position:absolute; left:0; right:0; bottom:10px; text-align:center; color:var(--muted); font-size:13px; pointer-events:none; }
+  .sig-clear{ position:absolute; top:8px; right:10px; background:none; border:0; color:var(--muted); font:inherit; font-size:14px; cursor:pointer; text-decoration:underline; }
+  .test{ background:var(--gold); color:var(--navy); font-weight:800; text-align:center; padding:6px; font-size:13px; letter-spacing:.06em; }
+  .center{ text-align:center; color:var(--muted); }
+  .secure{ display:flex; align-items:center; justify-content:center; gap:6px; color:var(--muted); font-size:13px; margin:10px 0 0; }
+  .secure svg{ width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; }
+  @media (max-width:480px){ .choices{ grid-template-columns:1fr; } h1{ font-size:22px; } }
+</style>
+</head>
+<body>
+<div class="test" id="testBar" hidden>TEST MODE · no real charges</div>
+<header><b>ELEVATE EMS</b><span>Academy</span></header>
+<main id="app"><p class="center">Loading…</p></main>
+<script>
+const PAYMENTS_URL = 'https://script.google.com/macros/s/AKfycbyLBxwLmLeCIn8dnR4j9pDEaAkgG1zykcg1bGChbfDWF0A01k_0uQH17rgepCPdTg0/exec'; // (the Elevate EMS Payments Apps Script's web app link, …/exec)
+const q = new URLSearchParams(location.search);
+const yes = v => /^(1|y|yes|true|on)$|include|add/i.test(String(v || ''));
+const st = {
+  name: (q.get('name') || '').trim(), email: (q.get('email') || '').trim(), cohort: (q.get('cohort') || '').trim(),
+  plan: /full/i.test(q.get('plan') || '') ? 'full' : 'deposit', textbook: yes(q.get('textbook')),
+  code: (q.get('code') || '').trim(), referral: (q.get('referral') || '').trim(),
+  quote: null, busy: false, err: '', agree: false, bookAgree: false, signed: false
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const money = n => '$' + (Math.round(n * 100) % 100 ? n.toFixed(2) : Math.round(n).toLocaleString('en-US'));
+async function call(body){
+  const r = await fetch(PAYMENTS_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+async function requote(){
+  st.err = '';
+  try { st.quote = await call({ action:'quote', cohort: st.cohort, plan: st.plan, textbook: st.textbook, code: st.code, referral: st.referral }); }
+  catch(e){ st.err = e.message; }
+  render();
+}
+function render(){
+  const app = document.getElementById('app'), Q = st.quote;
+  if(!st.cohort || !st.email){ app.innerHTML = `<h1>Review &amp; Pay</h1><div class="card"><p>This page opens from the enrollment form. Please <a href="https://www.elevateemsacademy.com">start from our website</a>.</p></div>`; return; }
+  if(!Q){ app.innerHTML = st.err ? `<div class="card"><p class="msg bad">${esc(st.err)}</p></div>` : '<p class="center">Loading your total…</p>'; return; }
+  document.getElementById('testBar').hidden = Q.mode !== 'test';
+  const keepSig = document.getElementById('sig');
+  app.innerHTML = `<h1>Review &amp; Pay</h1>
+    <div class="card"><h2>You</h2><div class="who"><span>Name</span><b>${esc(st.name)}</b><span>Email</span><b>${esc(st.email)}</b><span>Cohort</span><b>${esc(Q.cohort)}</b></div></div>
+    <div class="card"><h2>Tuition</h2><div class="choices">
+      <button class="choice ${st.plan === 'deposit' ? 'on' : ''}" data-plan="deposit"><b>Deposit ${money(Q.plans.deposit)}</b><small>The rest in two payments</small></button>
+      <button class="choice ${st.plan === 'full' ? 'on' : ''}" data-plan="full"><b>Pay in full ${money(Q.plans.full)}</b><small>All tuition today</small></button></div>
+      <label class="check"><input type="checkbox" id="book" ${st.textbook ? 'checked' : ''}><span>Add the textbook through Elevate EMS (${money(Q.book.price)})<br><small style="color:var(--muted)">${esc(Q.book.name.replace(/^Textbook:\s*/, ''))}${Q.book.isbn ? ' · ISBN ' + esc(Q.book.isbn) : ''}</small></span></label></div>
+    <div class="card"><h2>Codes</h2>
+      <div><small>Discount code</small><div class="code-row"><input id="code" value="${esc(st.code)}" placeholder="Optional" autocomplete="off" spellcheck="false"><button class="btn sec" data-apply="code">Apply</button></div>
+        ${Q.code ? `<p class="msg ${Q.code.ok ? 'ok' : 'bad'}">${esc(Q.code.msg)}</p>` : ''}</div>
+      <div style="margin-top:10px"><small>Referral code (from a friend in the program)</small><div class="code-row"><input id="referral" value="${esc(st.referral)}" placeholder="Optional" autocomplete="off" spellcheck="false"><button class="btn sec" data-apply="referral">Apply</button></div>
+        ${Q.referral ? `<p class="msg ${Q.referral.ok ? 'ok' : 'bad'}">${esc(Q.referral.msg)}</p>` : ''}</div></div>
+    <div class="card"><h2>Today’s total</h2><table class="lines">${Q.lines.map(l => `<tr><td>${esc(l.name)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</td><td>${money(l.amount)}</td></tr>`).join('')}
+      <tr class="total"><td>Total today</td><td>${money(Q.total)}</td></tr></table></div>
+    <div class="card"><h2>Agreement</h2>
+      <p class="policy"><b>Refund policy:</b> ${esc(Q.refundPolicy)}</p>
+      <label class="check"><input type="checkbox" id="agree" ${st.agree ? 'checked' : ''}><span>I agree to the refund policy.</span></label>
+      ${Q.textbook ? `<p class="policy" style="margin-top:12px"><b>Textbook:</b> ${esc(Q.bookNote)}</p><label class="check"><input type="checkbox" id="bookAgree" ${st.bookAgree ? 'checked' : ''}><span>I understand.</span></label>` : ''}
+      <div class="sig-wrap" id="sigWrap"><span class="sig-line"></span><span class="sig-label">Sign here</span><button class="sig-clear" id="sigClear" type="button">Clear</button></div></div>
+    ${st.err ? `<p class="msg bad">${esc(st.err)}</p>` : ''}
+    <button class="btn pay" id="pay" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Opening secure checkout…' : 'Continue to payment · ' + money(Q.total)}</button>
+    <p class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Card payment on Stripe’s secure page. We never see your card number.</p>`;
+  // Keep the signature drawn so far (the page redraws when a choice changes).
+  const wrap = document.getElementById('sigWrap');
+  if(keepSig) wrap.prepend(keepSig); else wrap.prepend(makePad());
+}
+function makePad(){
+  const c = document.createElement('canvas'); c.id = 'sig';
+  let drawing = false, last = null;
+  const size = () => { const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1; if(!c.width || c.width !== Math.round(r.width * d)){ c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); const x = c.getContext('2d'); x.scale(d, d); x.lineWidth = 2.2; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#1d2a33'; } };
+  const pt = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  c.addEventListener('pointerdown', e => { size(); drawing = true; last = pt(e); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if(!drawing) return; const p = pt(e), x = c.getContext('2d'); x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p; st.signed = true; });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => c.addEventListener(t, () => { drawing = false; }));
+  setTimeout(size, 0);
+  return c;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.plan){ st.plan = t.dataset.plan; return requote(); }
+  if(t.dataset.apply){ st.code = document.getElementById('code').value.trim(); st.referral = document.getElementById('referral').value.trim(); return requote(); }
+  if(t.id === 'sigClear'){ const c = document.getElementById('sig'); c.getContext('2d').clearRect(0, 0, c.width, c.height); st.signed = false; return; }
+  if(t.id === 'pay'){
+    st.code = document.getElementById('code').value.trim(); st.referral = document.getElementById('referral').value.trim();
+    st.err = !st.agree ? 'Please tick that you agree to the refund policy.' : st.quote.textbook && !st.bookAgree ? 'Please tick that you understand the textbook note.' : !st.signed ? 'Please sign in the box.' : '';
+    if(st.err) return render();
+    st.busy = true; render();
+    try {
+      const r = await call({ action:'checkout', name: st.name, email: st.email, cohort: st.cohort, plan: st.plan, textbook: st.textbook, code: st.code, referral: st.referral,
+        agree: st.agree, bookAgree: st.bookAgree, signature: document.getElementById('sig').toDataURL('image/png'), back: location.href });
+      location.href = r.url;
+    } catch(err){ st.busy = false; st.err = err.message; render(); }
+  }
+});
+document.addEventListener('change', e => {
+  if(e.target.id === 'book'){ st.textbook = e.target.checked; requote(); }
+  if(e.target.id === 'agree') st.agree = e.target.checked;
+  if(e.target.id === 'bookAgree') st.bookAgree = e.target.checked;
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && (e.target.id === 'code' || e.target.id === 'referral')){ e.preventDefault(); document.querySelector(`[data-apply="${e.target.id}"]`).click(); } });
+if(st.cohort && st.email) requote(); else render();
+</script>
+</body>
+</html>
